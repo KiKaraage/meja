@@ -416,3 +416,9 @@ The harness prints PASS/FAIL per check and a final summary. It runs each scenari
 The verification run on 2026-12-05 passed all 5 host checks and all 23 scenario checks. The known limits are recorded in the harness output and in `docs/headless-testing.md`: no ScreenCast positive test on pixman, no locked-screen visual capture, and no real-seat input or Super+L test. The harness does not claim ScreenCast works headless.
 
 The X11 input probe is `tests/headless/xwayland-input.c`. It is a test binary, not a package. The harness builds it with the host gcc and X11/Xtst development files, or falls back to the `meja-build` container.
+
+## 18. Batch 1: safe P1 parity packages
+
+This pass adds 130 packages to `[desk]` in 10 groups: firmware and microcode, networking, fonts, command line tools, audio and Bluetooth, base and boot, file systems, power and monitoring, printing and scanning, and media and GPU. It does not add `power-profiles-daemon`. The image ships `tuned-ppd`, which provides `ppd-service`, and the two packages conflict.
+
+`podman build -t meja:test .` completed and reported `verified 185 contract packages and the DEsk session files`. The contract count moved from 55 to 185. The headless regression suite reported 5 host checks passed, 23 scenario checks passed, and `OVERALL: PASS`.

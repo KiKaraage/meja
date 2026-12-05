@@ -79,7 +79,7 @@ Date: 2026-12-05.
 ## D13. Add a declarative manifest and contract checks
 
 - Decision: Use `packages/base.toml`, `packages/meja.toml`, `scripts/install-packages.py`, and `scripts/verify-rpm-contract.py`.
-- Why: The image must be repeatable and the package set must be checked. The current manifest has 55 contract packages and 0 unavailable entries.
+- Why: The image must be repeatable and the package set must be checked. The current manifest has 185 contract packages and 0 unavailable entries.
 - Status: Current. Update the counts when the package set changes.
 
 ## D14. Keep build and decision records

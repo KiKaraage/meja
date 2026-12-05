@@ -163,7 +163,7 @@ Three packages are P1. Add `cryptsetup`, `veritysetup`, and `integritysetup` to 
 
 ### Power, sensors, and monitoring
 
-Six packages are P1. Add `power-profiles-daemon`, `thermald`, `lm_sensors`, `pciutils`, `sysstat`, and `powertop` to `[desk]`. These are the power and thermal controls that GNOME Settings exposes. DEsk may not have a settings panel for them, but the daemons and tools are still useful.
+Six names are P1 and five are manifest adds: `thermald`, `lm_sensors`, `pciutils`, `sysstat`, and `powertop`. `power-profiles-daemon` is not added because the image ships `tuned-ppd`, which provides `ppd-service`, and the two packages conflict.
 
 `lm_sensors`, `pciutils`, `power-profiles-daemon`, `powertop`, `sysstat`, `thermald`.
 

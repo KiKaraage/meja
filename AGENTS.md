@@ -1,0 +1,59 @@
+# AGENTS.md
+
+This repo builds Meja, a Hummingbird-based image that runs DEsk 0.2.2 on wlroots 0.18.3. Read `docs/decisions.md` and `docs/glossary.md` before changing package choices or architecture.
+
+## Priorities
+
+1. Check `docs/decisions.md` before a hard-to-reverse choice.
+2. Check `projectbluefin/utah-packages` first for desktop-neutral packages. Prefer Utah or TunaOS sources. Avoid Fedora runtime packages.
+
+## Rules
+
+- Do not use em dashes (U+2014). Use a colon, semicolon, comma, parentheses, or a rewrite.
+- Write prose in Simplified Technical English. Use short sentences. One idea per sentence. Use common words. Define acronyms on first use.
+- Use tmux for long-running processes. Start a named session, keep the log in `build/logs/`, and detach cleanly.
+- Keep the runtime image to Hummingbird, `projectbluefin/utah-packages`, and the Meja packages OCI. Disable build-time repositories after the install transaction.
+- Do not enable Fedora repositories in the runtime image.
+- Keep commits atomic by scope. Record the reason in the commit body or in `docs/decisions.md`.
+- Do not commit generated font RPMs or `repo/repodata`. Non-font Meja RPMs are tracked.
+- Do not claim screen sharing works on a pixman or headless desk. wlroots 0.18 needs linux-dmabuf for ScreenCast. Use a GL/DRM host for the positive test.
+
+## Build and check
+
+Use the existing `meja-build` container for RPMBUILD work. It has the toolchain; it may not have network or every devel package.
+
+```sh
+# inside the build container, with /work/meja bound to this repo
+packaging/build.sh
+
+# build the local packages OCI and the runtime image
+podman build -t meja-packages:latest -f packaging/meja-packages.Containerfile .
+podman build -t meja:test .
+
+# check the manifest without building
+python3 scripts/verify-rpm-contract.py --check packages/base.toml packages/meja.toml
+python3 scripts/install-packages.py --check packages/base.toml packages/meja.toml
+```
+
+The image must verify 55 contract packages and 0 unavailable. Update these numbers when the manifest changes.
+
+## Runtime tests
+
+Use headless DEsk for fast checks:
+
+```sh
+podman run --rm --network=none -v /tmp/shots:/shots meja:test bash -lc '
+  mkdir -p /tmp/runtime && chmod 700 /tmp/runtime
+  export XDG_RUNTIME_DIR=/tmp/runtime
+  desk --headless --size 1280x800 --screenshot /shots/desk.png --delay 10000 --exit-after-screenshot
+'
+```
+
+For screen sharing, start a session bus, PipeWire, and `xdg-desktop-portal`, then call the ScreenCast portal. The pixman/headless result is a known limit. See `docs/BUILD-LOG.md` section 14.
+
+## See also
+
+- `docs/decisions.md` - hard-to-reverse choices and why.
+- `docs/glossary.md` - project terms.
+- `docs/BUILD-LOG.md` - build history, failures, and fixes.
+- `docs/matrices/DEsk-WLROOTS-0.20.md` - wlroots 0.20 audit.

@@ -12,3 +12,4 @@ repo/repodata/
 __pycache__/
 *.py[cod]
 scripts/__pycache__/
+tests/headless/bin/xwayland-input

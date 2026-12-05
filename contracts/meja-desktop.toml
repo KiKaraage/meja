@@ -1,0 +1,27 @@
+# Meja desktop contract.
+#
+# The declarative half of the DEsk desktop: the session, the PAM service,
+# the portal configuration, and the built package versions. The RPM contract
+# in packages/meja.toml owns the package set; this file owns the user-visible
+# desktop wiring and is checked by the image build.
+
+[session]
+desktop = "DEsk"
+session_file = "/usr/share/wayland-sessions/desk.desktop"
+exec = "desk-session"
+try_exec = "desk-session"
+
+[pam]
+service = "/etc/pam.d/desk"
+
+[portals]
+config = "/usr/share/xdg-desktop-portal/desk-portals.conf"
+wlr_config = "/etc/xdg/xdg-desktop-portal-wlr/DEsk"
+
+[compositor]
+package = "wlroots0.18"
+version = "0.18.3"
+
+[desk]
+package = "desk"
+version = "0.2.2"

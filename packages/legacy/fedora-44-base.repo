@@ -1,0 +1,35 @@
+# Meja supplemental Fedora 44 base repository.
+#
+# Utah's policy is to install from Hummingbird plus the utah-packages factory
+# and never from Fedora runtime repositories. Meja needs a narrow exception:
+# the Hummingbird os-minimal/bootc-os base and the published utah-packages and
+# TunaOS indexes do not carry grim, slurp, the Google CJK fonts, or bluez.
+# Those are desktop-neutral base tools/fonts, not the desktop stack. This
+# repo is the last resort (priority 30), below Hummingbird (10), utah-packages
+# (1), and TunaOS (20). Remove it when the full Hummingbird/TunaOS base or
+# Meja's own build provides those packages.
+#
+# Buildroot-only Fedora repositories are different: this one is a runtime
+# exception and must be reviewed like any other runtime repo.
+
+[fedora-44-base]
+# meja-install: true
+name=Fedora 44 base (Meja supplemental)
+baseurl=https://dl.fedoraproject.org/pub/fedora/linux/releases/44/Everything/$basearch/os/
+enabled=1
+gpgcheck=1
+repo_gpgcheck=0
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-fedora-44-primary
+priority=30
+skip_if_unavailable=False
+
+[fedora-44-base-updates]
+# meja-install: true
+name=Fedora 44 base updates (Meja supplemental)
+baseurl=https://dl.fedoraproject.org/pub/fedora/linux/updates/44/Everything/$basearch/
+enabled=1
+gpgcheck=1
+repo_gpgcheck=0
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-fedora-44-primary
+priority=30
+skip_if_unavailable=False

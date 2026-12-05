@@ -1,0 +1,16 @@
+[tunaos-hummingbird]
+# meja-install: true
+name=TunaOS Hummingbird desktop packages
+baseurl=https://repo.tunaos.org/hummingbird/20251124-x86_64/
+enabled=1
+gpgcheck=1
+# TunaOS signs its RPMs with the subkey in public.gpg, but libdnf5 does not
+# accept that subkey for repomd.xml verification in this build root. RPM
+# package signatures stay checked; repository metadata is not. Replace with
+# repo_gpgcheck=1 and the correct metadata key before production.
+repo_gpgcheck=0
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-tunaos
+# Supplemental source for desktop-neutral base libraries that the Utah
+# factory does not publish (wayland, mesa). Utah remains first so its
+# Hummingbird-targeted rebuilds win when both carry a package.
+priority=20

@@ -399,3 +399,20 @@ The package was previously a payload repack of the TunaOS-built `libdisplay-info
 - Build image: `meja-build` and `meja-build-net` now have Meja's `libdisplay-info03` and `libdisplay-info03-devel` installed. Fedora's `libdisplay-info` and `libdisplay-info-devel` are removed. The update removed the Fedora packages, then installed the Meja runtime and devel, and reinstalled `wlroots0.18`, `wlroots0.18-devel`, and `desk` from the repo. The wlroots build log shows `Run-time dependency libdisplay-info found: YES 0.3.0` and links `/usr/lib64/libdisplay-info.so`, so the build uses Meja's devel and runtime.
 - Result: `libdisplay-info03-0.3.0-100.hum1.x86_64.rpm` and `libdisplay-info03-devel-0.3.0-100.hum1.x86_64.rpm`. The runtime library is stripped and has the same SONAME and the same exported symbol set as the old TunaOS build. Both RPMs are in `repo/` and `meja-packages:latest`.
 - Verification: `podman build -t meja:test .` completes and reports `verified 55 contract packages and the DEsk session files`. The headless DEsk screenshot test exits 0 and writes `/shots/desk.png`. The runtime image has the new packages, no TunaOS repository, and no devel package. `desk` and wlroots resolve `libdisplay-info.so.3` to the new runtime package. The contract checks pass: 55 packages, 0 unavailable.
+
+## 17. Add the headless regression harness
+
+This pass adds `scripts/test-headless.sh` and the in-container scenario runner `tests/headless/scenario.sh`. The harness keeps the existing image build and the 55-package contract unchanged. It does not change package provenance or the runtime image composition.
+
+The host harness checks the manifest contract, the install manifest, the installed image contract, the desk version, and the X11 input probe build. It runs four scenarios in separate `meja:test` containers with `--network=none`:
+
+- `boot`: runs DEsk with the built-in screenshot path. It checks the exit code, the pixman log lines, the `DEsk running` line, and the PNG size and color content.
+- `interactive`: starts DEsk with the session autostart path. It runs an X11 probe named `XWAYLAND-OK`, waits for Xwayland, sends an X11 XTest key, checks the window log line, tests the regular and primary clipboard selections with `wl-copy` and `wl-paste`, takes a `grim` screenshot, and waits for the desk to reach the up state.
+- `idle`: sets `DESK_IDLE_TEST_S=3`. It checks the `lock: locked` line and the idle dark line that says the door locked first. It checks that DEsk is still running.
+- `session`: starts `desk-session` with a temporary autostart config. It checks that DEsk starts, the autostart probe runs, the log contains the autostart entry, and a screenshot is valid.
+
+The harness prints PASS/FAIL per check and a final summary. It runs each scenario in a tmux session named `meja-headless-<pid>-<mode>` and keeps the scenario and DEsk logs under `build/logs/`. The full check list and the known limits are in `docs/headless-testing.md`.
+
+The verification run on 2026-12-05 passed all 5 host checks and all 23 scenario checks. The known limits are recorded in the harness output and in `docs/headless-testing.md`: no ScreenCast positive test on pixman, no locked-screen visual capture, and no real-seat input or Super+L test. The harness does not claim ScreenCast works headless.
+
+The X11 input probe is `tests/headless/xwayland-input.c`. It is a test binary, not a package. The harness builds it with the host gcc and X11/Xtst development files, or falls back to the `meja-build` container.

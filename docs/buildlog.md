@@ -643,7 +643,7 @@ The tests ran in throwaway containers started with `podman run --rm`. The base i
 
 ### What resolved
 
-The command `dnf install --assumeno --enablerepo=utah-packages oo7-daemon oo7-portal pam_oo7` resolved three packages, 14 MiB of inbound payload, and 0 bytes to remove. The actual `-y` install in an ephemeral container returned 0. The transaction installed three packages, removed none, and replaced none. The image still had gnome-keyring and gnome-keyring-pam. The install did not conflict on any RPM file path. The three-package install does not include `oo7-cli`. The separate `oo7-cli` package was installed for the CLI test in a second container transaction of four packages, also with 0 removals.
+The command `dnf install --assumeno --enablerepo=utah-packages oo7-daemon oo7-portal pam_oo7` resolved three packages, 4 MiB of inbound payload, 14 MiB of extra installed space, and 0 bytes to remove. The actual `-y` install in an ephemeral container returned 0. The transaction installed three packages, removed none, and replaced none. The image still had gnome-keyring and gnome-keyring-pam. The install did not conflict on any RPM file path. The three-package install does not include `oo7-cli`. The separate `oo7-cli` package was installed for the CLI test in a second container transaction of four packages, also with 0 removals.
 
 The install left the classic D-Bus files owned by gnome-keyring:
 

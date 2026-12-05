@@ -1,20 +1,19 @@
 # Meja package overlay.
 #
 # The base manifest owns the bootable base. This file owns the DEsk desktop
-# and the runtime it needs. The built packages (libseat, wlroots0.18, desk)
-# come from the local meja repository; the rest come from Hummingbird and the
-# pinned utah-packages factory, exactly as the Utah image composes them.
+# and the runtime it needs. The built packages (libseat, wlroots0.18, desk,
+# xdg-desktop-portal-wlr) come from the local meja repository; the rest come
+# from Hummingbird and the pinned utah-packages factory, exactly as the Utah
+# image composes them.
 #
 # Sections:
 #   [desk]        DEsk, wlroots 0.18, the desktop runtime and its apps
 #   [services]    desktop daemons/session components installed with the image
 #   [swap]        base package -> replacement, installed in one transaction
-#   [unavailable] tracked gaps with no source in Meja's repositories
 #
-# xdg-desktop-portal-wlr is deliberately absent: neither utah-packages nor
-# tunaos-packages publishes it for Hummingbird, and Meja is not enabling
-# Fedora runtime repositories. It becomes the next built package (or a
-# documented parity gap) once the 0.18 stack is booted.
+# xdg-desktop-portal-wlr is built from upstream by packaging/build.sh.
+# It uses wlroots 0.18's wlr-screencopy, not ext-image-copy-capture, so it
+# works with the 0.18 stack; per-window capture still needs wlroots 0.20.
 
 [desk]
 packages = [
@@ -69,6 +68,8 @@ packages = [
     # Settings and the drawer open.
     "xdg-desktop-portal",
     "xdg-desktop-portal-gtk",
+    # Built locally from upstream; uses wlr-screencopy on wlroots 0.18.
+    "xdg-desktop-portal-wlr",
     "wl-clipboard",
     "grim",
     "slurp",
@@ -100,12 +101,3 @@ packages = [
 
 [swap]
 # No base package is replaced by the desktop overlay in M1.
-
-[unavailable]
-packages = [
-    # xdg-desktop-portal-wlr: not published for Hummingbird by
-    # utah-packages or tunaos-packages. Full-screen sharing on wlroots 0.18
-    # needs it; per-window sharing also needs wlroots
-    # 0.20/ext-image-copy-capture. Build it next.
-    "xdg-desktop-portal-wlr",
-]

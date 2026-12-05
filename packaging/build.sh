@@ -196,6 +196,15 @@ if want fonts-klee || [ ${#ONLY[@]} -eq 0 ]; then
     build_spec fonts-klee fonts-klee.spec
 fi
 
+if want xdg-desktop-portal-wlr || [ ${#ONLY[@]} -eq 0 ]; then
+    fetch "https://github.com/emersion/xdg-desktop-portal-wlr/archive/refs/tags/v0.9.0.tar.gz" \
+        "$SOURCES/v0.9.0.tar.gz" \
+        b1ffd69748e565a2628ac2a6837f9e46697d6e44a0f11d2719b46d99572f1c13
+    build_one xdg-desktop-portal-wlr xdg-desktop-portal-wlr.spec \
+        "v0.9.0.tar.gz" \
+        b1ffd69748e565a2628ac2a6837f9e46697d6e44a0f11d2719b46d99572f1c13 || true
+fi
+
 if want fonts-dejavu-core || [ ${#ONLY[@]} -eq 0 ]; then
     fetch "https://github.com/dejavu-fonts/dejavu-fonts/releases/download/version_2_37/dejavu-fonts-ttf-2.37.tar.bz2" \
         "$SOURCES/dejavu-fonts-ttf-2.37.tar.bz2" \

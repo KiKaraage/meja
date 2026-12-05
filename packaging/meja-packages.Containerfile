@@ -8,4 +8,4 @@ FROM scratch
 COPY repo/ /repository
 
 LABEL org.meja.repository="meja-local" \
-      org.meja.packages="libseat,wlroots0.18,desk,libdisplay-info03,webrtc-audio-processing1,grim,slurp,google-noto-sans-cjk-fonts,google-noto-serif-cjk-fonts,fonts-klee,fonts-dejavu-core"
+      org.meja.packages="libseat,wlroots0.18,desk,xdg-desktop-portal-wlr,libdisplay-info03,webrtc-audio-processing1,grim,slurp,google-noto-sans-cjk-fonts,google-noto-serif-cjk-fonts,fonts-klee,fonts-dejavu-core"

@@ -21,9 +21,9 @@ for build-time devel packages.
 | Build libseat 0.9.3 | success after fix | `%setup` directory name was `seatd-0.9.3`, not `libseat-0.9.3` |
 | Build wlroots 0.18.3 | success after fix | first tarball had the wrong SHA-256; used the official GitLab release tarball |
 | Build desk 0.2.2 | success after fix | `%meson` already passes `--buildtype=plain`; adding `-Dbuildtype=release` conflicted |
-| Build local RPM repo | success | 11 main RPMs + repodata (libseat, wlroots0.18, desk, libdisplay-info03, webrtc-audio-processing1, grim, slurp, two CJK fonts) + devel/debug artifacts in `build/rpmbuild/RPMS` |
-| Manifest `--check` | success | 52 packages, 2 documented unavailable |
-| Full install resolve / image build | success with Meja-only runtime | 52 packages; installed from Hummingbird + utah-packages + meja-local; Fedora 44 supplemental repo removed; libdisplay-info03 and webrtc-audio-processing1 built for the soname gaps; Meja packages OCI consumed by the image; verifier passed |
+| Build local RPM repo | success | 13 RPMs + repodata (9 non-font Meja RPMs + 4 generated font RPMs) + devel/debug artifacts in build/rpmbuild/RPMS |
+| Manifest `--check` | success | 54 packages, 1 documented unavailable |
+| Full install resolve / image build | success with Meja-only runtime | 54 packages; installed from Hummingbird + utah-packages + meja-local; Fedora 44 supplemental repo removed; libdisplay-info03 and webrtc-audio-processing1 built for the soname gaps; fonts-klee and fonts-dejavu-core built from upstream TTFs; Meja packages OCI consumed by the image; verifier reports 54/1 |
 
 ## 1. Environment and tooling
 
@@ -461,10 +461,54 @@ runtime image has no Fedora or TunaOS repository enabled.
    repo is still `gpgcheck=0` in this scaffold. The TunaOS-derived
    `libdisplay-info03` payload should be rebuilt from the upstream 0.3.0
    source if zero TunaOS provenance is required.
-2. `xdg-desktop-portal-wlr` and `fonts-klee` remain documented unavailable.
+2. `xdg-desktop-portal-wlr` remains documented unavailable; `fonts-klee` is now built from the upstream TTFs with the OFL.
 3. Test a headless DEsk session, Xwayland apps, screen lock, and the 0.18
    screen-sharing limits.
 
+
+## 13. DEsk fonts: generated and packaged
+
+This supersedes the font and repo details in section 12.
+
+The DEsk Dockerfile needs Noto core/CJK, Noto Color Emoji, URW base 35,
+Klee One, and the DejaVu core fonts. The Noto core/CJK/emoji/URW families
+come from Hummingbird/utah-packages; the CJK fonts are rebuilt from source,
+and Klee One plus the DejaVu core fonts are packaged from the upstream TTF
+releases with their OFL/LICENSE attached. The full fontforge build for
+DejaVu was not needed for the core fonts.
+
+- CJK: `packaging/build.sh` fetches the Noto CJK OTF zips and copies the
+  fontconfig helper files from `packaging/fonts/`; the existing specs build
+  `google-noto-sans-cjk-fonts` and `google-noto-serif-cjk-fonts`.
+- Klee One: `packaging/fonts-klee.spec` packages the upstream
+  `KleeOne-Regular.ttf` and `KleeOne-SemiBold.ttf` with the OFL. It installs
+  `/usr/share/fonts/google-klee/` and
+  `/usr/share/licenses/fonts-klee/OFL.txt`.
+- DejaVu core: `packaging/fonts-dejavu-core.spec` packages the upstream
+  `dejavu-fonts-ttf-2.37.tar.bz2` core Sans/Serif/Mono TTFs, the fontconfig
+  files, and the LICENSE. The package is `fonts-dejavu-core`.
+
+The build script builds the four fonts and refreshes `repo/`. The font RPMs
+and `repo/repodata` are generated and ignored; the non-font Meja RPMs remain
+tracked. The manifest now has 54 contract packages and one unavailable
+(`xdg-desktop-portal-wlr`). The image build succeeds with:
+
+```text
+verified 54 contract packages and the DEsk session files
+```
+
+A runtime check shows:
+
+```text
+fonts-klee-1.0003-100.hum1.noarch
+fonts-dejavu-core-2.37-100.hum1.noarch
+google-noto-sans-cjk-fonts-1:2.004-100.hum1.noarch
+google-noto-serif-cjk-fonts-1:2.003-100.hum1.noarch
+Klee One,Klee One SemiBold,クレー One
+DejaVu Sans
+DejaVu Sans Mono
+DEsk v0.2.2 (BETA)
+```
 
 Run the build with the logging script:
 

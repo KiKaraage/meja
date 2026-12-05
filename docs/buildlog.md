@@ -619,3 +619,68 @@ usage: fido2-token -C [-d] device
 The new snapshot is `docs/matrices/meja-rpms.txt` with 1125 names. The regenerated TSV has 444 contract rows and 381 non-GNOME runtime rows. The new counts are 220 present, 161 gaps, 21 P1, 122 P2, and 18 P3. The 15 new packages close 15 P1 gaps. `libfprint`, `openpace`, `opensc-libs`, and `tpm2-tss-fapi` are dependencies that did not close Utah contract gaps. The manifest now explicitly lists 157 runtime packages. The component table and counts table in `docs/matrices/UTAH-PARITY.md` were updated to the TSV. `python3 scripts/utah-parity.py --check` and `./scripts/test-utah-parity.sh` both pass. The `scripts/test-utah-parity.sh` expected counts were updated to 220, 161, and 21.
 
 The contract count moved from 191 to 206 in `AGENTS.md`, `docs/glossary.md`, `docs/headless-testing.md` current-state lines, and the `scripts/test-headless.sh` header and three grep strings. Historical build log entries keep the original 191. The headless script now expects 206.
+
+## 21. U5b: oo7 Secret Service design spike and throwaway collision test
+
+The unit is a design spike plus a throwaway-container test. It did not modify `packages/meja.toml`, did not change the `meja:test` image, and did not install anything into the main image. The design note is `docs/spikes/oo7-secret-service.md`. The raw commands and outputs are `build/logs/oo7-spike.log`. The spike covers `oo7-cli`, `oo7-daemon`, `oo7-portal`, and `pam_oo7` from the utah-packages repository. The repo has no `oo7` meta package.
+
+### Exact NEVRAs
+
+The repo contains these four packages. The versions use the RPM caret form `0.7.0~beta^1.e91b98a`.
+
+```text
+oo7-cli-0.7.0~beta^1.e91b98a-1.hum1.bfin.x86_64
+oo7-daemon-0.7.0~beta^1.e91b98a-1.hum1.bfin.x86_64
+oo7-portal-0.7.0~beta^1.e91b98a-1.hum1.bfin.x86_64
+pam_oo7-0.7.0~beta^1.e91b98a-1.hum1.bfin.x86_64
+```
+
+The image has `gnome-keyring-50.0-1.hum1.bfin.x86_64` and `gnome-keyring-pam-50.0-1.hum1.bfin.x86_64`. The image has no oo7 package. The manifest has no oo7 entry. The `oo7-cli` binary reports `oo7-cli 0.7.0-alpha`.
+
+### Test setup
+
+The tests ran in throwaway containers started with `podman run --rm`. The base image is `localhost/meja:test` with ID `ce7a69e682cea02d800268836794cf981cb9a5f9f465a161b8353a343edb1aee`. The image has systemd 261.2. The utah-packages repo is at `file:///etc/utah-packages` and is disabled in the image. The spike enabled it only inside the throwaway container. The container had no systemd user manager, no login seat, no display, and no real login keyring. Those limits are why the systemd unit activation path, the PAM unlock path, and the GTK app path are not claimed as tested.
+
+### What resolved
+
+The command `dnf install --assumeno --enablerepo=utah-packages oo7-daemon oo7-portal pam_oo7` resolved three packages, 14 MiB of inbound payload, and 0 bytes to remove. The actual `-y` install in an ephemeral container returned 0. The transaction installed three packages, removed none, and replaced none. The image still had gnome-keyring and gnome-keyring-pam. The install did not conflict on any RPM file path. The three-package install does not include `oo7-cli`. The separate `oo7-cli` package was installed for the CLI test in a second container transaction of four packages, also with 0 removals.
+
+The install left the classic D-Bus files owned by gnome-keyring:
+
+```text
+/usr/share/dbus-1/services/org.freedesktop.secrets.service
+/usr/share/dbus-1/services/org.freedesktop.impl.portal.Secret.service
+```
+
+Both point to `/usr/bin/gnome-keyring-daemon --start --foreground --components=secrets`. The oo7 packages added `/usr/libexec/oo7-daemon`, `/usr/libexec/oo7-daemon-login`, `/usr/libexec/oo7-portal`, `/usr/lib64/security/pam_oo7.so`, the systemd user units, the oo7 D-Bus alias, and the oo7 portal files. They did not remove the gnome-keyring files and did not edit the PAM stacks.
+
+### What conflicted
+
+The conflict is name ownership and activation path, not an RPM file conflict.
+
+- `org.freedesktop.secrets` has two activation paths. gnome-keyring owns the classic `/usr/share/dbus-1/services/org.freedesktop.secrets.service`. oo7-daemon owns `/usr/lib/systemd/user/dbus-org.freedesktop.secrets.service`, a symlink to `oo7-daemon.service`, and that unit declares `BusName=org.freedesktop.secrets`. Both daemons can register the name. The first owner wins.
+- `org.freedesktop.impl.portal.Secret` is still owned by gnome-keyring's classic service file. oo7-portal owns a different name, `org.freedesktop.impl.portal.desktop.oo7`, and a portal config with `DBusName=org.freedesktop.impl.portal.desktop.oo7`, `Interfaces=org.freedesktop.impl.portal.Secret`, and `UseIn=gnome`. The oo7 portal does not take the portal Secret name.
+- The image's `gnome-keyring.portal` is also `UseIn=gnome`. The wlr portal has only Screenshot and ScreenCast. Neither `xdg-desktop-portal-gtk` nor `xdg-desktop-portal-gnome` ships a Secret backend. The portal Secret gap on a non-GNOME session is pre-existing and is not filled by oo7 as packaged.
+- gnome-keyring owns `/usr/lib/systemd/user/gnome-keyring-daemon.service`, `/usr/lib/systemd/user/gnome-keyring-daemon.socket`, and `/etc/xdg/autostart/gnome-keyring-secrets.desktop`. The oo7 install does not disable any of them. The gnome-keyring autostart can still start the old daemon at login.
+- The PAM modules are different files: `/usr/lib64/security/pam_gnome_keyring.so` and `/usr/lib64/security/pam_oo7.so`. There is no `/etc/pam.d/keyrings` file. The image's `/etc/pam.d/passwd`, `newusers`, and `chpasswd` reference the gnome-keyring module. The authselect `with-pam-gnome-keyring` feature is available but not enabled. If enabled in a throwaway container, it adds `optional pam_gnome_keyring.so only_if=login auto_start` to the auth and session stacks of `system-auth` and `password-auth`. It does not create a keyrings include and does not change `passwd`.
+- `pam_oo7` ships no PAM configuration. The upstream README example uses `auth optional pam_oo7.so` without a service guard. If inserted into `system-auth` unchanged, it would also run for `sudo` and other services. The gnome-keyring authselect feature uses `only_if=login`; the oo7 README does not show that guard.
+
+The runtime collision test in a `dbus-run-session` container showed first-owner-wins. Start gnome-keyring first, then oo7-daemon. gnome-keyring keeps `org.freedesktop.secrets`. oo7-daemon exits with `There is an instance already running. Run with --replace to replace it.` and `Zbus error name already taken on the bus`. Start oo7-daemon first, then gnome-keyring. oo7 keeps the name and gnome-keyring does not take it. Start a session bus with no daemon and run `oo7-cli list`. The classic service file activates gnome-keyring-daemon, not oo7-daemon, and the client then fails on a keyring prompt because the container has no display.
+
+### What started
+
+`oo7-daemon` starts and registers `org.freedesktop.secrets`. It creates a default Login collection when none exists. With an empty-password Login keyring, `oo7-cli store -s ""` and `oo7-cli lookup -s "" --secret-only` succeeded. `oo7-cli list -s ""` showed the item. Without `-s ""`, `list` exited 0 with no item. The `change-secret` command prompts for the current password and could not run without a TTY. The CLI is pre-1.0 and reports `0.7.0-alpha`.
+
+`oo7-portal` starts manually and registers `org.freedesktop.impl.portal.desktop.oo7`. The portal Secret name remains `(activatable)` and is backed by the gnome-keyring service file. The oo7 portal config is `UseIn=gnome`, so the portal daemon should not select it on a DEsk session.
+
+The oo7 PAM listener starts on `/run/user/1000/oo7-pam.sock` when `/run/user/1000` exists. The `pam_oo7` README says `$XDG_RUNTIME_DIR/oo7/pam.sock`. The binary uses `/run/user/$UID/oo7-pam.sock`. The README path is inaccurate. The package does not ship a tmpfiles.d entry for the socket; the daemon creates it at runtime.
+
+The valid PAM container test used a synthetic SHA-512 user, a logging PAM module, and these stacks. A fail-open stack with `required pam_unix`, `optional pam_log`, and `optional pam_oo7` and no trailing deny returned success for the correct password and authentication failure for the wrong password. The logging module ran. A stack with `required pam_oo7` and the daemon absent also returned success in this container, so the optional recommendation is still required by the upstream README, but the container did not reproduce a pam_oo7 failure. A stack with `sufficient pam_unix` and optional modules after it succeeded, but the modules after it did not run. That is the ordering risk.
+
+### What could not be tested and why
+
+The container has no systemd user manager, so the oo7 systemd user units, the `PrivateUsers=yes` sandbox, the `ImportCredential` handling, and the systemd D-Bus activation path were not tested. It has no display, so the GTK app test and the real keyring unlock prompt were not tested. It has no real login keyring, so the positive pam_oo7 unlock path with a login password and a matching keyring password was not tested. The portal daemon selection for a non-GNOME Secret request was not tested; only manual startup of oo7-portal was tested. Boot, first-user login, `sudo -i`, `sudo -u`, and a full rollback were not tested. Those require a VM or a real session. The container PAM test also did not reproduce a pam_oo7 failure, so the fail-open property was verified with a logging module and the correct and wrong passwords, not by forcing pam_oo7 to fail.
+
+### Recommendation
+
+Defer the swap. Do not ship oo7 as an add-on beside gnome-keyring. The RPM install is clean, but the runtime is a two-daemon collision and the portal remains on gnome-keyring. The only acceptable path is a replace: remove gnome-keyring and its autostart and units, install oo7-daemon and pam_oo7, rebuild or reconfigure oo7-portal for a non-GNOME session, add a real authselect feature or package-maintained PAM drop-in, run the VM test matrix, and prove the rollback. The risk I would accept is a beta Secret Service regression and a keyring migration failure, but only after the portal and PAM tests pass and the rollback is proven. Without those, I would not accept the risk of a login lockout or two secret stores.

@@ -1,10 +1,12 @@
 # Handoff: Utah parity implementation
 
-Status: batch 1 is merged and verified (commit f162d17). U3 is done and this commit records the matrix refresh. Date: 2026-12-05. Scope: Meja's non-GNOME Utah parity work.
+Status: batch 1 is merged and verified (commit f162d17). U3 is done and verified (commit 99042bb): the parity matrix now reflects the 185-package image. U4, Flatpak and containers, is next. Date: 2026-12-05. Scope: Meja's non-GNOME Utah parity work.
 
 This document is the work queue. Each unit below is one atomic commit and one apply/verify cycle. Work the units in order unless a dependency says otherwise. A unit is done only when its acceptance list passes and the result is committed.
 
-Batch 1 is merged and verified. Commit `f162d17` adds the 130 safe P1 packages. The image builds, the 185 package contract passes, and the headless suite passes. U1 is a documentation spike and is committed as `5e089d5`. U3 is the matrix refresh. U1 and U3 pass review on the working units. U2 passed its full verification, including a re-run of the headless suite and a second image build. After U3, the refresh units stay separate: each one touches only the snapshot, the matrix, and the counts.
+Batch 1 is merged and verified. Commit `f162d17` adds the 130 safe P1 packages. The image builds, the 185 package contract passes, and the headless suite passes. U1 is a documentation spike and is committed as `5e089d5`. U3 is the matrix refresh and is committed as `99042bb`. Both passed review. U2 passed its full verification, including a re-run of the headless suite and a second image build.
+
+After U3 the matrix refresh runs after every package batch. It stays separate from package changes. The refresh commits touch only `docs/matrices/meja-rpms.txt`, `docs/matrices/utah-parity.tsv`, `docs/matrices/UTAH-PARITY.md`, `scripts/test-utah-parity.sh`, `docs/decisions.md`, and this file.
 
 ## Verified facts for this pass
 
@@ -66,18 +68,23 @@ Acceptance: `podman build -t meja:test .` ends with `verified 185 contract packa
 
 Acceptance: `./scripts/test-utah-parity.sh` passes with the new counts, `python3 scripts/utah-parity.py --check` passes, and the doc counts match the TSV.
 
-Acceptance: `./scripts/test-utah-parity.sh` passes with the new counts, `python3 scripts/utah-parity.py --check` passes, and the doc counts match the TSV. Commit message: `docs: refresh the parity matrix after batch 1`.
+DONE: committed as `99042bb`. Verifier verdict: PASS, including a determinism diff and a re-export of the image snapshot. Real counts: 444 contract rows, 381 runtime rows, 198 present, 183 gaps, 42 P1, 123 P2, 18 P3. The image snapshot has 1078 names.
 
 ### U4: Batch 2a, Flatpak and containers
 
-- [ ] Add `flatpak`, `flatpak-spawn`, `buildah`, `distrobox`, `toolbox`, and `systemd-container` to `packages/meja.toml` under `[services]`.
+All six names are available on the current image: flatpak 1.19.0 and flatpak-spawn 1.0.6 from utah-packages, buildah 1.46.1, toolbox 0.3, and distrobox 1.8.2.6 from utah-packages, and systemd-container 261.2 from Hummingbird. None is installed yet.
+
+- [ ] Add `flatpak` and `flatpak-spawn` to `[services]`. Add `buildah`, `distrobox`, `toolbox`, and `systemd-container` to `[desk]`.
 - [ ] Build `meja:test` and run the headless suite.
 - [ ] Test the container tools in the image: `buildah --version`, `toolbox --version`, `distrobox --version`, `podman info`, and one rootless container with a mounted directory. Record a known limit if rootless nesting does not work in the test container.
 - [ ] Test Flatpak without changing policy: `flatpak --version`, `flatpak-spawn --help`, and one local or remote app if the sandbox works in the test container. Do not choose the app set or the remote policy here.
+- [ ] Refresh the matrix in the same commit: export the snapshot and run `python3 scripts/utah-parity.py --out docs/matrices/utah-parity.tsv`.
 - [ ] Update the contract counts, the docs, and `docs/buildlog.md`.
 - [ ] Do not add the VM host stack.
 
-Acceptance: build and headless suite pass, the container commands run, and the Flatpak result is recorded with its limits. Commit message: `packages: add Flatpak and container tooling`.
+Acceptance: build and headless suite pass, the container commands run, the Flatpak result is recorded with its limits, the contract count is 191, and the matrix check passes. Commit message: `packages: add Flatpak and container tooling`.
+
+DONE: committed as `<hash>` after U4 verification. Real counts go here.
 
 ### U5: Batch 3a, security and smartcard packages
 

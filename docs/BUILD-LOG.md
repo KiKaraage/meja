@@ -538,6 +538,12 @@ include `pipewire-devel`, `inih-devel`, `systemd-devel`,
 `wayland-protocols-devel`, `mesa-libgbm-devel`, and the usual meson/ninja
 toolchain. The build container needed `pipewire-devel` and `inih-devel`
 installed; those are now recorded as build requirements, not build steps.
+The buildroot resolved `pipewire-devel 1.6.1-100.fc43`, `inih-devel
+63-1.hum1`, `systemd-devel 261.2-1.1.hum1`, `wayland-protocols-devel
+1.50-1.fc44`, and `mesa-libgbm-devel 26.2.8-1.fc44`; the runtime image
+carries `pipewire 1.6.12-3.hum1.bfin`. The binary links
+`libpipewire-0.3.so.0`, so the gap is not expected to matter, but it is a
+build/runtime provenance difference worth watching.
 
 Result: `xdg-desktop-portal-wlr-0.9.0-100.hum1.x86_64.rpm`. The repo was
 refreshed (14 RPMs), the Meja packages OCI rebuilt, and `meja:test`
@@ -583,7 +589,10 @@ All runs used `meja:test`, `desk --headless --size 1280x800`, and the built-in
   screencast path needs a GL/DRM host (the 0.20 matrix notes GPU hosts
   work); per-window capture still needs wlroots 0.20/ext-image-copy. The
   package is built and installed, but screen sharing is **not** proven
-  end-to-end in this headless test.
+  end-to-end in this headless test. The portal test used a throwaway
+  container with `dbus-daemon`/`dbus-tools` installed only for
+  `dbus-run-session`; the runtime image keeps `dbus-broker` and does not
+  include `dbus-daemon`.
 
 ## 15. Current open items after 3 and 4
 

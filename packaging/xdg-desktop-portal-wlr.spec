@@ -30,6 +30,10 @@ PipeWire for streaming; it does not require wlroots 0.20 or ext-image-copy.
 %prep
 %autosetup -n xdg-desktop-portal-wlr-%{version}
 
+# systemd is disabled only for the user unit; the portal is D-Bus activated
+# by xdg-desktop-portal, and the image does not run a systemd user manager in
+# the session. sd-bus still uses libsystemd. Man pages are disabled to keep
+# the package to the backend and its portal file.
 %build
 %meson -Dsystemd=disabled -Dman-pages=disabled -Dsd-bus-provider=libsystemd
 %meson_build

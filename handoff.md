@@ -1,10 +1,23 @@
 # Handoff: Utah parity implementation
 
-Status: batch 1 is merged and verified (commit f162d17). U3 is done and verified (commit 99042bb): the parity matrix now reflects the 185-package image. U4, Flatpak and containers, is done and verified (commit c9f670e): the image has 191 contract packages, the headless suite passes, and the matrix reflects the 1106-package image. U5, security and smartcard packages, is next. Date: 2026-12-05. Scope: Meja's non-GNOME Utah parity work.
+Status: batch 1 and batch 2a are merged and verified. U1 is the text-input spike (`5e089d5`). U2 is the 130-package batch (`f162d17`). U3 is the matrix refresh (`99042bb`). U4 is Flatpak and containers (`c9f670e`) plus its doc fix (`6e7bcf1`). The image has 191 contract packages and the parity matrix shows 205 present and 176 gaps. U5a, the 15 security tools, is next. U5b, oo7, is a separate high-risk unit. Date: 2026-12-05. Scope: Meja's non-GNOME Utah parity work.
 
 This document is the work queue. Each unit below is one atomic commit and one apply/verify cycle. Work the units in order unless a dependency says otherwise. A unit is done only when its acceptance list passes and the result is committed.
 
 Batch 1 is merged and verified. Commit `f162d17` adds the 130 safe P1 packages. The image builds, the 185 package contract passes, and the headless suite passes. U1 is a documentation spike and is committed as `5e089d5`. U3 is the matrix refresh and is committed as `99042bb`. Both passed review. U2 passed its full verification, including a re-run of the headless suite and a second image build.
+
+U4 is merged and verified. Commit `c9f670e` adds Flatpak and the four container tools, takes the contract to 191, and passes the headless suite. Its first pass left the parity document with a stale section 6 table and several old counts. Commit `6e7bcf1` fixes those and the independent review passed all twelve checks, including a full recompute of every number in the document.
+
+Two lessons apply to the remaining units. A docs-only refresh still needs a review pass that recomputes every number. And a batch that installs a replacement service must not be mixed with the packages of the service it replaces.
+
+Suggested run order: U5a, then U5b, then U7, then U6, then U8, then U9. U7 is independent of the login work, so it can run while a spare image is being prepared for U5b and U6.
+
+### U5: split into two units
+
+Pre-flight on the 191-package image: the 21 P1 security packages reduce to 19 manifest additions, because `pkcs11-helper` and `xmlsec1` are already installed as dependencies. The image also ships `gnome-keyring`, which is a Secret Service implementation. `oo7` is meant to replace it, so the four oo7 packages are not a plain add. Split the batch:
+
+- U5a: the 15 non-oo7 security tools. Plain adds, no PAM change.
+- U5b: the four oo7 packages (`oo7-cli`, `oo7-daemon`, `oo7-portal`, `pam_oo7`). High risk. Needs a spare image, a portal smoke test, and a decision on gnome-keyring.
 
 After U3 the matrix refresh runs after every package batch. It stays separate from package changes. The refresh commits touch only `docs/matrices/meja-rpms.txt`, `docs/matrices/utah-parity.tsv`, `docs/matrices/UTAH-PARITY.md`, `scripts/test-utah-parity.sh`, `docs/decisions.md`, and this file.
 
@@ -84,19 +97,36 @@ All six names are available from the enabled repositories and are installed in t
 
 Acceptance: build and headless suite pass, the container commands run, the Flatpak result is recorded with its limits, the contract count is 191, and the matrix check passes. Commit message: `packages: add Flatpak and container tooling`.
 
-DONE: committed as `c9f670ee12c549af8947759b65823911e96aec77`. Verifier verdict: PASS. Real counts: 444 contract rows, 381 runtime rows, 205 present, 176 gaps, 36 P1, 122 P2, 18 P3. The image snapshot has 1106 names. The build added six manifest packages and capstone as a buildah dependency. Known limits: toolbox is not runnable in the test container because its ELF interpreter points to `/run/host/usr/lib64/ld-linux-x86-64.so.2`; rootless podman nesting is blocked by the test container's single UID/GID mapping and missing `/etc/subuid` and `/etc/subgid`; the rootless mount test is not verified.
+DONE: committed as `c9f670ee12c549af8947759b65823911e96aec77`, doc fix as `6e7bcf1639a4f758aee853007dbb24d57c2d8c9a`. Verifier verdict: PASS on the unit, then PASS on the doc fix after a full recompute. Real counts: 444 contract rows, 381 runtime rows, 205 present, 176 gaps, 36 P1, 122 P2, 18 P3. The image snapshot has 1106 names. The build added six manifest packages and capstone as a buildah dependency. Known limits: toolbox is not runnable in the test container because its ELF interpreter points to `/run/host/usr/lib64/ld-linux-x86-64.so.2`; rootless podman nesting is blocked by the test container's single UID/GID mapping and empty `/etc/subuid` and `/etc/subgid`, which the image inherits from Hummingbird's `setup` package and which `useradd` populates; the rootless mount test is not verified; no Flatpak app or remote was installed.
 
-### U5: Batch 3a, security and smartcard packages
+### U5a: the 15 non-oo7 security tools
 
-- [ ] Add the 21 P1 security packages from the matrix to `[desk]`: the 17 tools plus the four `oo7` packages. Do not configure PAM or the portal.
+All 15 resolve on the current image: cracklib-dicts, crypto-policies-scripts, fido2-tools, fprintd, fprintd-pam, gnupg2-utils, gnutls-utils, keyutils, opensc, openssh-askpass, pam-u2f, pamu2fcfg, pcsc-lite, pcsc-lite-ccid, and tpm2-tools. `pkcs11-helper` and `xmlsec1` stay out because they are already installed.
+
+- [ ] Add the 15 names to `[desk]` with a one-line comment per tool group: fingerprint, TPM, smartcard and CCID, FIDO2 and U2F, GnuPG and crypto, and PAM askpass.
+- [ ] Do not add the four oo7 packages. They are U5b.
 - [ ] Do not swap `sudo` for `sudo-rs` in this unit.
-- [ ] Build `meja:test`, run the headless suite, and check that PAM is unchanged: compare `/etc/pam.d` before and after the build.
-- [ ] Check that `fprintd`, `pcsc-lite`, `tpm2-tools`, and `gnupg2-utils` run `--version` or `--help` in the image.
-- [ ] Update the contract counts, the docs, and `docs/buildlog.md`.
+- [ ] Build `meja:test` and run the headless suite.
+- [ ] Check that PAM is unchanged: compare `/etc/pam.d` before and after the build, and confirm no PAM config is written.
+- [ ] Check the tools run: `fprintd --version`, `tpm2-tools --version` or the version of `tpm2_getrandom`, `pcsc_scan --version`, `gnutls-cli --version`, `gpg --version`, `pamu2fcfg --help`, `fido2-token --help`.
+- [ ] Refresh the matrix in the same commit and update the counts in the doc, the test script, and `docs/buildlog.md`. The contract becomes 206.
 
-Acceptance: build and headless suite pass, PAM files are unchanged, and the tool commands run. Commit message: `packages: add the security and smartcard surface`.
+Acceptance: build and headless suite pass, PAM files are byte-identical before and after, the tool commands run, and the matrix check passes. Commit message: `packages: add the security tools`.
+
+### U5b: oo7 Secret Service redesign (high risk)
+
+This is a redesign, not a package batch. `gnome-keyring` is already installed and provides the Secret Service. `oo7` is a replacement. Do not install the four oo7 packages on the main image without a plan for which provider owns the interface.
+
+- [ ] Write a short design note in `docs/spikes/oo7-secret-service.md`. State who owns the Secret Service interface, how `pam_oo7` is wired into PAM, how the portal preference changes, and how to roll back.
+- [ ] Build a spare image, not `meja:test`. Keep console access and a rollback plan.
+- [ ] Test boot, first-user setup, `sudo -i`, secret storage, the portal, and one Flatpak or GTK app that reads a secret.
+- [ ] Record the result and the rollback command in `docs/decisions.md` and `docs/buildlog.md`.
+
+Acceptance: a tested rollback path and a written decision on gnome-keyring. Do not merge this into the main image without the design note and the test result.
 
 ### U6: `sudo-rs` swap pilot
+
+Run U6 after U5b, not before. Both touch PAM and the login path, and doing them in the wrong order wastes the spare-image setup.
 
 - [ ] Do this only on a spare image with console access and a rollback plan.
 - [ ] Add the `[swap]` entry `sudo = "sudo-rs"` and build a test image that is not tagged `meja:test`.

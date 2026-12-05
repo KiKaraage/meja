@@ -1,10 +1,10 @@
-# DEsk on wlroots 0.20 — compatibility audit
+# DEsk on wlroots 0.20 Compatibility Audit
 
 Status: **done, empirical**. Date: 2026-12-05. Supersedes the "unknown, probably API changes" note in `TUNAOS-HUMMINGBIRD-WLROOTS.md`.
 
 ## Verdict
 
-DEsk **does not build** against wlroots 0.20.2 as-is. It is **15 call sites across 12 distinct APIs, all in `src/wm.c`** — every one of them mechanical except `wlr_output_state_set_gamma_lut` (night light) and `wlr_xwayland_set_cursor`. No other translation unit uses a removed symbol.
+DEsk **does not build** against wlroots 0.20.2 as-is. It is **15 call sites across 12 distinct APIs, all in `src/wm.c`**. Every one of them is mechanical except `wlr_output_state_set_gamma_lut` (night light) and `wlr_xwayland_set_cursor`. No other translation unit uses a removed symbol.
 
 So the choice is not "0.20 is incompatible" but "0.20 costs a small, bounded patch series". Details below; recommendation at the end.
 
@@ -42,7 +42,7 @@ Notes on the harness:
 | 4 | 8843, 8845 | `wlr_output_state_set_gamma_lut(st, n, r, g, b)` | removed → `wlr_output_state_set_color_transform(st, tr)` with `wlr_color_transform_init_lut_3x1d()` | rewrite `night_commit()` |
 | 5 | 23895 | `wlr_swapchain_acquire(sc, &age)` | `wlr_swapchain_acquire(sc)` | drop the `NULL` |
 | 6 | 26912 | `so->pending_commit_damage` | moved into `WLR_PRIVATE` | `so->damage_ring.current` (public, same meaning: current vs. previous buffer) |
-| 7 | 26964 | `so->pending_commit_damage` | same | `wlr_scene_output_needs_frame(so)` — public, and its body is exactly DEsk's check plus `gamma_lut_changed` |
+| 7 | 26964 | `so->pending_commit_damage` | same | `wlr_scene_output_needs_frame(so)`: public, and its body is exactly DEsk's check plus `gamma_lut_changed` |
 | 8 | 31609 | `wlr_surface_accepts_touch(seat, surface)` | `(surface, seat)` | swap args |
 | 9 | 32062 | `wlr_surface_accepts_tablet_v2(tablet, surface)` | `(surface, tablet)` | swap args |
 | 10 | 34228 | `XDG_TOPLEVEL_CONFIGURE_BOUNDS_SINCE_VERSION` via 0.18's `wlr_xdg_shell.h` → `#include "xdg-shell-protocol.h"` | 0.20 includes `<wayland-protocols/xdg-shell-enum.h>` instead; the scanner macro is no longer transitive | include our generated `xdg-shell-protocol.h` in `wm.c`, or drop the version test |
@@ -71,7 +71,7 @@ Checked and fine on 0.20.2: every wlroots header DEsk includes still exists (onl
 | wlroots 0.18.3 | ≥ 1.23 | ≥ 2.4.122 | ≥ 0.42 | no floor |
 | wlroots 0.20.2 | ≥ 1.23 | ≥ 2.4.129 | ≥ 0.42 | ≥ 1.8.0 |
 
-0.18.3 is the easier thing to build on an older base; 0.20.2 needs a newer libdrm and xkbcommon. The `tunaos-hummingbird` repo already publishes 0.20.2, which proves the Hummingbird base *can* satisfy those floors — but that repo carries its own dependency set, so it does not prove the stock base does.
+0.18.3 is the easier thing to build on an older base; 0.20.2 needs a newer libdrm and xkbcommon. The `tunaos-hummingbird` repo already publishes 0.20.2, which proves the Hummingbird base *can* satisfy those floors, but that repo carries its own dependency set, so it does not prove the stock base does.
 
 ## Recommendation
 
@@ -84,7 +84,7 @@ Checked and fine on 0.20.2: every wlroots header DEsk includes still exists (onl
 
 **Milestone 3: the 0.20 move, as a deliberate experiment.** The 15-site series above, plus verifying the two Xwayland holes upstream, plus pixman-path testing for night light. Payoff: working screen sharing and per-window capture. Do not do this before the image boots.
 
-**Do not** take `tunaos-hummingbird`'s published 0.20.2 RPM for M1 even though it exists — that trades one spec file for a 15-site fork on day one, and drags the untested Xwayland path in with it.
+**Do not** take `tunaos-hummingbird`'s published 0.20.2 RPM for M1 even though it exists. That trades one spec file for a 15-site fork on day one, and drags the untested Xwayland path in with it.
 
 ## Next check
 

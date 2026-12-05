@@ -124,12 +124,12 @@ The repository is unsigned in this scaffold. Production must sign the RPMs and s
 
 Created to follow Utah's package-contract shape:
 
-- `packages/base.toml` — desktop-neutral base (`bootc`, `bootupd`, `kernel`, `dracut`, `systemd`, `sudo`, `passwd`, `NetworkManager`).
-- `packages/meja.toml` — `[desk]`, `[services]`, `[swap]`, `[unavailable]`.
-- `scripts/install-packages.py` — Utah-style `# meja-install: true` repo discovery, `--check`/`--resolve`/`--resolve-one`, contract recording, user marking, excluded removal.
-- `scripts/verify-rpm-contract.py` — manifest check and installed-contract check, including the DEsk session/PAM/portal files and `desk --version`.
-- `Containerfile` — pinned Hummingbird base, pinned utah-packages image, local Meja repo, install/verify, disable build-only repos, enable GDM.
-- `contracts/meja-desktop.toml` — session, PAM, portal, and built-package version pins.
+- `packages/base.toml`: desktop-neutral base (`bootc`, `bootupd`, `kernel`, `dracut`, `systemd`, `sudo`, `passwd`, `NetworkManager`).
+- `packages/meja.toml`: `[desk]`, `[services]`, `[swap]`, `[unavailable]`.
+- `scripts/install-packages.py`: Utah-style `# meja-install: true` repo discovery, `--check`/`--resolve`/`--resolve-one`, contract recording, user marking, excluded removal.
+- `scripts/verify-rpm-contract.py`: manifest check and installed-contract check, including the DEsk session/PAM/portal files and `desk --version`.
+- `Containerfile`: pinned Hummingbird base, pinned utah-packages image, local Meja repo, install/verify, disable build-only repos, enable GDM.
+- `contracts/meja-desktop.toml`: session, PAM, portal, and built-package version pins.
 
 Result: `install-packages.py --check` and `verify-rpm-contract.py --check` both pass with 48 packages and 2 unavailable entries:
 

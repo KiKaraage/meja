@@ -1,0 +1,112 @@
+# Meja package overlay.
+#
+# The base manifest owns the bootable base. This file owns the DEsk desktop
+# and the runtime it needs. The built packages (libseat, wlroots0.18, desk)
+# come from the local meja repository; the rest come from Hummingbird and the
+# pinned utah-packages factory, exactly as the Utah image composes them.
+#
+# Sections:
+#   [desk]        DEsk, wlroots 0.18, the desktop runtime and its apps
+#   [services]    desktop daemons/session components installed with the image
+#   [swap]        base package -> replacement, installed in one transaction
+#   [unavailable] tracked gaps with no source in Meja's repositories
+#
+# xdg-desktop-portal-wlr is deliberately absent: neither utah-packages nor
+# tunaos-packages publishes it for Hummingbird, and Meja is not enabling
+# Fedora runtime repositories. It becomes the next built package (or a
+# documented parity gap) once the 0.18 stack is booted.
+
+[desk]
+packages = [
+    # Built here: the seat library, the wlroots 0.18 compatibility library,
+    # and DEsk itself.
+    "libseat",
+    "wlroots0.18",
+    "desk",
+
+    # wlroots 0.18 and DEsk runtime. utah-packages builds the desktop stack;
+    # Hummingbird carries the libraries it does not.
+    # Source gap: utah-packages has the libwayland-* binary packages but not
+    # the wayland-protocols XML package. Hummingbird os-minimal and the full
+    # bootc-os image do not carry it either. Build or source wayland-protocols
+    # separately; the libwayland-* libraries are the runtime libraries.
+    "libwayland-client",
+    "libwayland-server",
+    "libwayland-cursor",
+    "libwayland-egl",
+    "libdrm",
+    "pixman",
+    "libinput",
+    # Do not add libdisplay-info explicitly here. wlroots 0.18.3 links
+    # libdisplay-info.so.3; Utah's 0.4.0 provides .so.4 and would conflict.
+    # The dependency on wlroots0.18 must resolve to the 0.3.0 provider
+    # (TunaOS/Fedora 44), not Utah's soname-bumped rebuild.
+    "hwdata",
+    "xcb-util-renderutil",
+    "xcb-util-wm",
+    "libglvnd",
+    # mesa is a source package name; the installed binary packages are the
+    # libEGL/libgbm/DRI split. utah-packages publishes those.
+    "mesa-libEGL",
+    "mesa-libgbm",
+    "mesa-dri-drivers",
+    "gtk3",
+    "cairo",
+    "pango",
+    "pulseaudio",
+    "xorg-x11-server-Xwayland",
+
+    # Hummingbird base libraries that are not in the desktop factories.
+    "libxkbcommon",
+    "libxcb",
+    "libX11",
+    "freetype",
+    "fontconfig",
+    "systemd",
+    "pam",
+
+    # Portals, clipboard, screenshots, and the basic desktop tools Shell
+    # Settings and the drawer open.
+    "xdg-desktop-portal",
+    "xdg-desktop-portal-gtk",
+    "wl-clipboard",
+    "grim",
+    "slurp",
+    "libnotify",
+    "ffmpeg-free",
+
+    # Fonts: the desk's own URW base plus the Noto families its text paths
+    # select. Klee One is absent from Fedora/Hummingbird; the memo pad falls
+    # back to Noto Serif CJK.
+    "google-noto-sans-fonts",
+    "google-noto-serif-fonts",
+    "google-noto-sans-cjk-fonts",
+    "google-noto-serif-cjk-fonts",
+    "google-noto-color-emoji-fonts",
+    "urw-base35-fonts",
+]
+
+[services]
+packages = [
+    "gdm",
+    "NetworkManager",
+    "cups",
+    # Fedora's package is bluez; "bluetooth" is a virtual/distro name elsewhere.
+    "bluez",
+]
+
+[swap]
+# No base package is replaced by the desktop overlay in M1.
+
+[unavailable]
+packages = [
+    # xdg-desktop-portal-wlr: not published for Hummingbird by
+    # utah-packages or tunaos-packages. Full-screen sharing on wlroots 0.18
+    # needs it; per-window sharing also needs wlroots
+    # 0.20/ext-image-copy-capture. Build it next.
+    "xdg-desktop-portal-wlr",
+    # fonts-klee: not in Fedora/Hummingbird; the memo pad falls back to
+    # Noto Serif CJK. Package from Google Fonts only if the exact
+    # handwriting font is required.
+    "fonts-klee",
+]

@@ -1,0 +1,21 @@
+# Meja base manifest: the desktop-neutral elements.
+#
+# Meja keeps the Hummingbird bootable base and the bootc/ostree runtime here,
+# and the DEsk desktop in meja.toml. Nothing in this section names a
+# compositor, a session, or a desktop application.
+
+[base]
+packages = [
+    "bootc",
+    "bootupd",
+    "kernel",
+    "dracut",
+    "systemd",
+    "sudo",
+    "shadow-utils",
+    "NetworkManager",
+]
+
+[excluded]
+# Packages the base image or the MEJA overlay must not leave installed.
+packages = []

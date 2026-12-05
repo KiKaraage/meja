@@ -1,0 +1,11 @@
+[meja-local]
+# meja-install: true
+name=Meja local RPMs
+baseurl=file:///etc/pki/meja/repo
+enabled=1
+# Local packages use release 100 so they outrank the Fedora/TunaOS copies of
+# libseat and wlroots during the buildroot install.
+priority=0
+# The local build repo is unsigned until the meja signing key is wired into
+# the Containerfile. Production images must sign the RPMs and set gpgcheck=1.
+gpgcheck=0

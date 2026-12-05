@@ -1,6 +1,6 @@
 # Handoff: Utah parity implementation
 
-Status: batch 1 is merged and verified (commit f162d17). U3 is done and verified (commit 99042bb): the parity matrix now reflects the 185-package image. U4, Flatpak and containers, is done and this commit records the build, headless, and matrix verification. Date: 2026-12-05. Scope: Meja's non-GNOME Utah parity work.
+Status: batch 1 is merged and verified (commit f162d17). U3 is done and verified (commit 99042bb): the parity matrix now reflects the 185-package image. U4, Flatpak and containers, is done and verified (commit c9f670e): the image has 191 contract packages, the headless suite passes, and the matrix reflects the 1106-package image. U5, security and smartcard packages, is next. Date: 2026-12-05. Scope: Meja's non-GNOME Utah parity work.
 
 This document is the work queue. Each unit below is one atomic commit and one apply/verify cycle. Work the units in order unless a dependency says otherwise. A unit is done only when its acceptance list passes and the result is committed.
 
@@ -72,7 +72,7 @@ DONE: committed as `99042bb`. Verifier verdict: PASS, including a determinism di
 
 ### U4: Batch 2a, Flatpak and containers
 
-All six names are available on the current image: flatpak 1.19.0 and flatpak-spawn 1.0.6 from utah-packages, buildah 1.46.1, toolbox 0.3, and distrobox 1.8.2.6 from utah-packages, and systemd-container 261.2 from Hummingbird. None is installed yet.
+All six names are available from the enabled repositories and are installed in the new image: flatpak 1.19.0 and flatpak-spawn 1.0.6 from utah-packages, buildah 1.46.1, toolbox 0.3, and distrobox 1.8.2.6 from utah-packages, and systemd-container 261.2 from Hummingbird.
 
 - [x] Add `flatpak` and `flatpak-spawn` to `[services]`. Add `buildah`, `distrobox`, `toolbox`, and `systemd-container` to `[desk]`.
 - [x] Build `meja:test` and run the headless suite.
@@ -84,7 +84,7 @@ All six names are available on the current image: flatpak 1.19.0 and flatpak-spa
 
 Acceptance: build and headless suite pass, the container commands run, the Flatpak result is recorded with its limits, the contract count is 191, and the matrix check passes. Commit message: `packages: add Flatpak and container tooling`.
 
-DONE: committed after U4 verification. The commit hash is recorded in the close commit.
+DONE: committed as `c9f670ee12c549af8947759b65823911e96aec77`. Verifier verdict: PASS. Real counts: 444 contract rows, 381 runtime rows, 205 present, 176 gaps, 36 P1, 122 P2, 18 P3. The image snapshot has 1106 names. The build added six manifest packages and capstone as a buildah dependency. Known limits: toolbox is not runnable in the test container because its ELF interpreter points to `/run/host/usr/lib64/ld-linux-x86-64.so.2`; rootless podman nesting is blocked by the test container's single UID/GID mapping and missing `/etc/subuid` and `/etc/subgid`; the rootless mount test is not verified.
 
 ### U5: Batch 3a, security and smartcard packages
 

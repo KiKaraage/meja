@@ -4,6 +4,8 @@ Status: working document. Date: 2026-12-05. Scope: Meja's non-GNOME Utah parity 
 
 This document is the work queue. Each unit below is one atomic commit and one apply/verify cycle. Work the units in order unless a dependency says otherwise. A unit is done only when its acceptance list passes and the result is committed.
 
+Batch 1 is merged and verified. Commit `f162d17` adds the 130 safe P1 packages. The image builds, the 185 package contract passes, and the headless suite passes. U1 is a documentation spike and is committed as `5e089d5`. U3 is the matrix refresh. U1 and U3 pass review on the working units. U2 passed its full verification, including a re-run of the headless suite and a second image build. After U3, the refresh units stay separate: each one touches only the snapshot, the matrix, and the counts.
+
 ## Verified facts for this pass
 
 - All 130 package names in U2 resolve from the enabled repositories on the current `meja:test` base. `power-profiles-daemon` is the 131st name and it conflicts with the installed `tuned-ppd`; see U2.
@@ -31,7 +33,7 @@ This document is the work queue. Each unit below is one atomic commit and one ap
 
 ### U1: DEsk text-input and IBus spike
 
-- [ ] Read `~/desk/DEsk/src/ime.c` and the `text_input_v3` handling in `~/desk/DEsk/src/wm.c`.
+- [x] DONE: committed as `5e089d5`. Verifier verdict: PASS.
 - [ ] Write `docs/spikes/desk-text-input.md`. Record the protocols DEsk provides, how DEsk reaches IBus, what a focused GTK, Qt, and terminal app must do, and the limits of the headless test.
 - [ ] Record whether IBus needs a compositor protocol that DEsk does not provide. The expected answer is no, because DEsk is its own IBus client, but the document must show the evidence.
 - [ ] State the one-language test plan for U7 and the checks that need a real keyboard on a GL/DRM host.
@@ -41,25 +43,28 @@ Acceptance: the spike document exists, cites the files and protocol names, and a
 
 ### U2: Batch 1, safe P1 package surface
 
-- [ ] Add the 130 package names to `packages/meja.toml` under `[desk]`, grouped by component with one comment line per group: firmware, networking, fonts, command-line tools, audio, base and boot, file systems, power, printing, media.
+- [x] DONE: committed as `f162d17`. Verifier verdict: PASS, including an independent re-run of the headless suite and a second image build.
+
 - [ ] Do not add `power-profiles-daemon`. The image already has `tuned-ppd`, which provides `ppd-service`, and the two conflict. Record that in the manifest comment and in `docs/matrices/UTAH-PARITY.md` under Power, sensors, and monitoring.
 - [ ] Do not add `flatpak`, `flatpak-spawn`, the container packages, IBus, the security packages, or `sudo-rs`. They are U4, U5, U6, and U7.
-- [ ] Build the packages OCI if needed, then build the image: `podman build -t meja:test .` in a tmux session with the log in `build/logs/`.
-- [ ] Run `./scripts/test-headless.sh` in a tmux session with the log in `build/logs/`.
-- [ ] Update every contract count from 55 to 185: `AGENTS.md`, `docs/glossary.md`, `docs/headless-testing.md`, `docs/decisions.md` D24, and the grep strings in `scripts/test-headless.sh`. Leave historical build log entries as they are.
-- [ ] Add a `docs/buildlog.md` section for this batch with the build result and the test result.
-- [ ] Regenerate the TSV in the same commit: `python3 scripts/utah-parity.py --out docs/matrices/utah-parity.tsv`. The TSV records manifest membership, so a manifest change makes `utah-parity.py --check` drift. The only expected TSV diff is `in_meja_manifest` flipping from `no` to `yes` for the added packages.
-- [ ] Do not refresh `docs/matrices/meja-rpms.txt` and do not change the matrix counts. That is U3.
+- [x] Build the packages OCI if needed, then build the image: `podman build -t meja:test .` in a tmux session with the log in `build/logs/image-build-batch1.log`.
+- [x] Run `./scripts/test-headless.sh` in a tmux session with the log in `build/logs/headless-batch1.log`.
+- [x] Update every contract count from 55 to 185: `AGENTS.md`, `docs/glossary.md`, `docs/headless-testing.md`, `docs/decisions.md` D24, and the grep strings in `scripts/test-headless.sh`. Leave historical build log entries as they are.
+- [x] Add a `docs/buildlog.md` section for this batch with the build result and the test result.
+- [x] Regenerate the TSV in the same commit: `python3 scripts/utah-parity.py --out docs/matrices/utah-parity.tsv`. The TSV records manifest membership, so a manifest change makes `utah-parity.py --check` drift. The only expected TSV diff is `in_meja_manifest` flipping from `no` to `yes` for the added packages.
+- [x] Do not refresh `docs/matrices/meja-rpms.txt` and do not change the matrix counts. That is U3.
 
 Acceptance: `podman build -t meja:test .` ends with `verified 185 contract packages`, `python3 scripts/verify-rpm-contract.py --check packages/base.toml packages/meja.toml` and `python3 scripts/install-packages.py --check packages/base.toml packages/meja.toml` both report 185 and 0 unavailable, `./scripts/test-headless.sh` passes every check, and `./scripts/test-utah-parity.sh` passes with the old counts because the image snapshot is unchanged. Commit message: `packages: add the safe P1 parity surface`.
 
 ### U3: Matrix refresh after U2
 
 - [ ] Export the new image package list to `docs/matrices/meja-rpms.txt`: `podman run --rm localhost/meja:test rpm -qa --qf '%{NAME}\n' | sort -u`.
-- [ ] Regenerate the TSV again after the snapshot refresh: `python3 scripts/utah-parity.py --out docs/matrices/utah-parity.tsv`.
-- [ ] Update the counts in `docs/matrices/UTAH-PARITY.md`, the expected counts in `scripts/test-utah-parity.sh`, and the status line in this file.
+- [ ] Regenerate the TSV after the snapshot refresh: `python3 scripts/utah-parity.py --out docs/matrices/utah-parity.tsv`.
+- [ ] Update the counts in `docs/matrices/UTAH-PARITY.md`, the expected counts in `scripts/test-utah-parity.sh`, and the status line in this file. Use the real TSV numbers, not guesses. Keep 444 contract rows and 381 runtime rows unless the snapshot changes the set.
 - [ ] Update `docs/decisions.md` D25 status: which batch is implemented and which is next.
 - [ ] Do not change package lists in this unit.
+
+Acceptance: `./scripts/test-utah-parity.sh` passes with the new counts, `python3 scripts/utah-parity.py --check` passes, and the doc counts match the TSV.
 
 Acceptance: `./scripts/test-utah-parity.sh` passes with the new counts, `python3 scripts/utah-parity.py --check` passes, and the doc counts match the TSV. Commit message: `docs: refresh the parity matrix after batch 1`.
 

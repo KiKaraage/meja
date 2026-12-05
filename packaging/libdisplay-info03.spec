@@ -29,19 +29,28 @@ mutter/GDM's libdisplay-info 0.4.0 in the same image.
 
 %install
 %meson_install
-# This package carries the runtime soname only. The headers, unversioned
-# link, pkgconfig file, and command-line tool belong to development or
-# tooling packages, not this compatibility package.
-rm -rf %{buildroot}/usr/include/libdisplay-info
+# The command-line tool is not part of the runtime or devel packages.
 rm -f %{buildroot}/usr/bin/di-edid-decode
-rm -f %{buildroot}/usr/lib64/libdisplay-info.so
-rm -f %{buildroot}/usr/lib64/pkgconfig/libdisplay-info.pc
 
 %files
 %{_libdir}/libdisplay-info.so.0.3.0
 %{_libdir}/libdisplay-info.so.3
 %license LICENSE
 
+%package devel
+Summary: Development files for libdisplay-info03
+Requires: %{name}%{?_isa} = %{version}-%{release}
+
+%description devel
+The libdisplay-info03-devel package contains the headers, the unversioned
+shared library link, and the pkg-config file needed to build against
+libdisplay-info 0.3.0.
+
+%files devel
+%{_includedir}/libdisplay-info
+%{_libdir}/libdisplay-info.so
+%{_libdir}/pkgconfig/libdisplay-info.pc
+
 %changelog
 * Sat Dec 05 2026 Meja <meja@example.invalid> - 0.3.0-100
-- Build from the upstream 0.3.0 source. Replace the TunaOS payload repack.
+- Build from the upstream 0.3.0 source. Add the devel subpackage.

@@ -145,15 +145,7 @@ if want libseat || [ ${#ONLY[@]} -eq 0 ]; then
         302564d54d8e28191fadfd734f2675ecb0c9e0615a58011b89ef15dfa4dbaa96 || true
 fi
 
-if want wlroots || [ ${#ONLY[@]} -eq 0 ]; then
-    fetch "https://gitlab.freedesktop.org/wlroots/wlroots/-/releases/0.18.3/downloads/wlroots-0.18.3.tar.gz" \
-        "$SOURCES/wlroots-0.18.3.tar.gz" \
-        164a7c8bf9f8ae2c1fb00e7bddb6f08cad7e81b3eb35577b48483b1ac265a087
-    build_one wlroots0.18 wlroots0.18.spec "wlroots-0.18.3.tar.gz" \
-        164a7c8bf9f8ae2c1fb00e7bddb6f08cad7e81b3eb35577b48483b1ac265a087 || true
-fi
-
-if want libdisplay-info03 || [ ${#ONLY[@]} -eq 0 ]; then
+if want libdisplay-info03 || want wlroots || [ ${#ONLY[@]} -eq 0 ]; then
     # Build the 0.3.0 soname from the upstream source. This package is on
     # the critical path. Stop on failure so the repo is not refreshed with
     # a partial or stale build.
@@ -163,6 +155,14 @@ if want libdisplay-info03 || [ ${#ONLY[@]} -eq 0 ]; then
     build_one libdisplay-info03 libdisplay-info03.spec \
         libdisplay-info-0.3.0.tar.xz \
         6ae77cd937f9cf7d1321d35c116062c4911e8447010a6a713ac4286f7a9d5987
+fi
+
+if want wlroots || [ ${#ONLY[@]} -eq 0 ]; then
+    fetch "https://gitlab.freedesktop.org/wlroots/wlroots/-/releases/0.18.3/downloads/wlroots-0.18.3.tar.gz" \
+        "$SOURCES/wlroots-0.18.3.tar.gz" \
+        164a7c8bf9f8ae2c1fb00e7bddb6f08cad7e81b3eb35577b48483b1ac265a087
+    build_one wlroots0.18 wlroots0.18.spec "wlroots-0.18.3.tar.gz" \
+        164a7c8bf9f8ae2c1fb00e7bddb6f08cad7e81b3eb35577b48483b1ac265a087 || true
 fi
 
 if want desk || [ ${#ONLY[@]} -eq 0 ]; then

@@ -3,8 +3,9 @@
 # This follows Utah's composition: a digest-pinned Hummingbird base, the
 # digest-pinned utah-packages factory repository, and a Meja packages OCI
 # holding the packages Meja builds itself (libseat, wlroots0.18, desk,
-# libdisplay-info03, webrtc-audio-processing1, xdg-desktop-portal-wlr,
-# grim, slurp, and the two Google CJK font packages).
+# libdisplay-info03, libdisplay-info03-devel, webrtc-audio-processing1,
+# xdg-desktop-portal-wlr, grim, slurp, and the two Google CJK font
+# packages).
 # The Meja packages OCI is copied by digest in production; the local default
 # is meja-packages:latest.
 # Only Hummingbird, utah-packages, and meja-local are used at runtime.

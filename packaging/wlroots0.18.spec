@@ -24,7 +24,7 @@ BuildRequires:  libdrm-devel
 BuildRequires:  libinput-devel
 BuildRequires:  libxkbcommon-devel
 BuildRequires:  libseat-devel
-BuildRequires:  libdisplay-info-devel
+BuildRequires:  libdisplay-info03-devel
 BuildRequires:  hwdata-devel
 BuildRequires:  libX11-devel
 BuildRequires:  libxcb-devel

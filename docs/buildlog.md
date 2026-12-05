@@ -249,7 +249,7 @@ libdisplay-info03  provides libdisplay-info.so.3
 libdisplay-info    provides libdisplay-info.so.4
 ```
 
-The spec is `packaging/libdisplay-info03.spec`. The next cleanup is to build it from the upstream 0.3.0 source instead of the Hummingbird payload, if the goal is zero TunaOS provenance.
+The spec is `packaging/libdisplay-info03.spec`. The next cleanup is to build it from the upstream 0.3.0 source instead of the Hummingbird payload, if the goal is zero TunaOS provenance. That cleanup is done in section 16.
 
 Similarly, `pulseaudio` needs `libwebrtc-audio-processing-1.so.3`. Meja built `webrtc-audio-processing1-1.3-100.hum1.x86_64` from the upstream 1.3.1 source using `packaging/webrtc-audio-processing1.spec` (adapted from the Fedora 44 source spec). The build root uses Fedora 44 devel packages, but the package is Meja-built and no Fedora repository is enabled in the image.
 
@@ -303,7 +303,7 @@ The `libdisplay-info03` package provides `libdisplay-info.so.3`, while the Utah 
 
 ### Open issues
 
-1. Sign the Meja-built RPMs and set `gpgcheck=1` in production. The local repo is still `gpgcheck=0` in this scaffold. The TunaOS-derived `libdisplay-info03` payload should be rebuilt from the upstream 0.3.0 source if zero TunaOS provenance is required.
+1. Sign the Meja-built RPMs and set `gpgcheck=1` in production. The local repo is still `gpgcheck=0` in this scaffold. The `libdisplay-info03` package was rebuilt from the upstream 0.3.0 source; see section 16.
 2. `xdg-desktop-portal-wlr` remains documented unavailable; `fonts-klee` is now built from the upstream TTFs with the OFL.
 3. Test a headless DEsk session, Xwayland apps, screen lock, and the 0.18 screen-sharing limits.
 
@@ -386,5 +386,16 @@ Still open:
 
 1. Test ScreenCast on a GL/DRM host (or a nested GL compositor) to prove the positive path; the headless pixman run hits the documented no-linux-dmabuf limit. Test a real browser/video-call client and the `desk-screen-chooser` on that host.
 2. Test lock/unlock and the Super+L binding on a real seat; the headless test used idle lock and could not capture the locked screen.
-3. Sign the Meja-built RPMs and set `gpgcheck=1` in production; rebuild `libdisplay-info03` from upstream 0.3.0 if zero TunaOS provenance is required.
+3. Sign the Meja-built RPMs and set `gpgcheck=1` in production.
 4. The wlroots 0.20 migration remains optional (15 `src/wm.c` call sites, payoff screen sharing/per-window capture); do not do it before the image boots.
+
+## 16. Build `libdisplay-info03` from upstream source
+
+The package was previously a payload repack of the TunaOS-built `libdisplay-info-0.3.0-2.1.bfin1` RPM. That gave the runtime the right soname but not a Meja build. The package is now built from the upstream source.
+
+- Source: `libdisplay-info-0.3.0.tar.xz` from `https://gitlab.freedesktop.org/emersion/libdisplay-info/-/releases/0.3.0/downloads/`. SHA-256 `6ae77cd937f9cf7d1321d35c116062c4911e8447010a6a713ac4286f7a9d5987`.
+- Spec: `packaging/libdisplay-info03.spec` now uses `%autosetup`, `%meson`, `%meson_build`, and `%meson_install`. It builds a shared library and removes the headers, unversioned link, pkgconfig file, and `di-edid-decode` tool from the buildroot. The package ships `libdisplay-info.so.0.3.0`, the `.so.3` symlink, and the MIT license.
+- Build script: `packaging/build.sh` fetches the tarball with the pinned SHA-256 and builds the package. The build stops on failure before refreshing `repo/`, so a failed build cannot add a new repository entry.
+- Result: `libdisplay-info03-0.3.0-100.hum1.x86_64.rpm`. The library is stripped and has the same SONAME and the same exported symbol set as the old TunaOS build. The new RPM is in `repo/` and in `meja-packages:latest`.
+- Verification: `podman build -t meja:test .` completes and reports `verified 55 contract packages and the DEsk session files`. The headless DEsk screenshot test exits 0 and writes `/shots/desk.png`. The runtime image has the new package and no TunaOS repository. `desk` and wlroots resolve `libdisplay-info.so.3` to the new package.
+- The build root still uses Fedora's `libdisplay-info-devel` 0.3.0 to build wlroots. That is build-time only. The runtime package is Meja-built.

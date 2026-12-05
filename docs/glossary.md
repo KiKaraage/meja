@@ -57,8 +57,8 @@ This file defines terms used in the repo and its docs. Read it with `AGENTS.md` 
 ## Package sources and compatibility
 
 - **desktop-neutral**: A package that does not depend on a specific desktop shell. Utah is the first place to look for these.
-- **libdisplay-info03**: A Meja compatibility package that provides `libdisplay-info.so.3`. Utah's `libdisplay-info` 0.4.0 provides `.so.4`.
-- **provenance**: Where a package or build came from. `libdisplay-info03` currently has TunaOS-derived provenance.
+- **libdisplay-info03**: A Meja-built compatibility package that provides `libdisplay-info.so.3`. It is built from the upstream 0.3.0 source. Utah's `libdisplay-info` 0.4.0 provides `.so.4`.
+- **provenance**: Where a package or build came from. Meja-built packages come from the Meja build script. Packages from Utah or TunaOS come from those repositories.
 - **Utah or projectbluefin/utah-packages**: The desktop package factory and repository. It is the main source for desktop-neutral packages. Check it first.
 - **TunaOS or tunaos-packages**: Another Hummingbird package source. It has some packages that Utah does not.
 

@@ -50,7 +50,7 @@ Date: 2026-12-05.
 
 - Decision: Build and install `libdisplay-info03` for `libdisplay-info.so.3` alongside Utah's `libdisplay-info` 0.4.0 for `.so.4`.
 - Why: wlroots 0.18 needs `.so.3`. Utah's 0.4.0 only provides `.so.4`. Both sonames are needed.
-- Status: Current. The payload is TunaOS-derived for now. Rebuild from upstream 0.3.0 if zero TunaOS provenance is required.
+- Status: Current. Meja builds the package from the upstream 0.3.0 source.
 
 ## D9. Build fonts as Meja RPMs
 
@@ -112,11 +112,11 @@ Date: 2026-12-05.
 - Why: Signing adds key, CI, and verification work. It should not block iteration. An unsigned repo is acceptable for the development scaffold, not for production.
 - Status: Deferred until the daily-drive gate. Do not ship an unsigned repo as production. See `docs/rpm-signing.md` for the release procedure.
 
-## D19. Rebuild `libdisplay-info03` from upstream if zero TunaOS provenance is required
+## D19. Build `libdisplay-info03` from the upstream 0.3.0 source
 
-- Decision: Keep the TunaOS-derived payload for now. Rebuild from upstream 0.3.0 if provenance matters.
-- Why: The compatibility package works. An upstream rebuild removes the TunaOS dependency.
-- Status: Conditional open item.
+- Decision: Build `libdisplay-info03` from the upstream 0.3.0 release. Do not repackage the TunaOS-built RPM.
+- Why: The package is a compatibility shim for the 0.3.0 soname. A source build gives Meja full build ownership, removes the TunaOS payload, and makes the build script the single path to the artifact. The upstream version fixes the ABI.
+- Status: Current.
 
 ## D20. Keep TunaOS metadata verification at repo_gpgcheck=0 in the scaffold
 

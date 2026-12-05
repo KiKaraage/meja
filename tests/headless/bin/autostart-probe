@@ -1,0 +1,4 @@
+#!/bin/sh
+# Test autostart probe. It records that DEsk's session autostart ran.
+printf 'autostart-ran %s\n' "$(date -u +%s)" > /tmp/autostart-probe.out
+exit 0

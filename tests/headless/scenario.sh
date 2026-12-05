@@ -1,0 +1,308 @@
+#!/usr/bin/env bash
+# Run the headless DEsk checks inside the meja:test image.
+#
+# Usage (inside the container):
+#   bash /tests/scenario.sh <boot|interactive|idle|session>
+#
+# The script starts DEsk itself, waits for its log lines, runs the checks
+# that the headless pixman backend supports, and prints one CHECK line per
+# assertion. It prints RESULT PASS or RESULT FAIL as its last line.
+#
+# It does not start a seat, a real keyboard, or a real pointer. It tests the
+# compositor, Xwayland, the clipboard, screenshots, and idle lock. ScreenCast
+# and a locked-screen visual capture are known limits; see the host harness.
+
+set -u
+
+MODE=${1:-}
+SHOTS=/shots
+TESTBIN=/testbin
+TESTCONFIG=/testconfig
+RUNTIME=${XDG_RUNTIME_DIR:-/tmp/runtime}
+DESK_LOG=/tmp/desk.log
+WLDISPLAY=wayland-0
+mkdir -p "$RUNTIME"
+chmod 700 "$RUNTIME"
+export XDG_RUNTIME_DIR=$RUNTIME
+PASS=0
+FAIL=0
+FAILED=()
+
+pass() {
+    PASS=$((PASS + 1))
+    printf 'CHECK %-30s PASS  %s\n' "$1" "$2"
+}
+
+fail() {
+    FAIL=$((FAIL + 1))
+    FAILED+=("$1")
+    printf 'CHECK %-30s FAIL  %s\n' "$1" "$2"
+}
+
+finish() {
+    # Keep the full DEsk log on the host next to the scenario log. The
+    # container's /shots is a host build/headless/shots directory.
+    cp "$DESK_LOG" /shots/desk.log 2>/dev/null || true
+    if [ "$FAIL" -ne 0 ] || [ "${MEJA_VERBOSE:-0}" != 0 ]; then
+        printf '\n--- desk log (last 80 lines) ---\n'
+        tail -80 "$DESK_LOG" 2>/dev/null | sed 's/^/  /' || true
+    fi
+    if [ "$FAIL" -eq 0 ]; then
+        printf 'RESULT PASS (%d checks)\n' "$PASS"
+        exit 0
+    fi
+    printf 'RESULT FAIL (%d passed, %d failed: %s)\n' "$PASS" "$FAIL" "${FAILED[*]}"
+    exit 1
+}
+
+wait_log() {
+    local pattern=$1 timeout=${2:-30}
+    local end=$((SECONDS + timeout))
+    while [ "$SECONDS" -lt "$end" ]; do
+        if grep -Fq -- "$pattern" "$DESK_LOG" 2>/dev/null; then
+            return 0
+        fi
+        if [ -n "${DESK_PID:-}" ] && ! kill -0 "$DESK_PID" 2>/dev/null; then
+            return 1
+        fi
+        sleep 0.2
+    done
+    return 1
+}
+
+expect_log() {
+    local name=$1 pattern=$2
+    if grep -Fq -- "$pattern" "$DESK_LOG" 2>/dev/null; then
+        pass "$name" "found: $pattern"
+    else
+        fail "$name" "missing: $pattern"
+    fi
+}
+
+check_png() {
+    local name=$1 file=$2 want_w=$3 want_h=$4
+    if [ ! -s "$file" ]; then
+        fail "$name" "missing or empty: $file"
+        return
+    fi
+    local out
+    if out=$(python3 /tests/check-png.py "$file" "$want_w" "$want_h" 2>&1); then
+        pass "$name" "$out"
+    else
+        fail "$name" "$out"
+    fi
+}
+
+start_desk() {
+    : > "$DESK_LOG"
+    desk --headless --size 1280x800 "$@" >>"$DESK_LOG" 2>&1 &
+    DESK_PID=$!
+    export WAYLAND_DISPLAY=$WLDISPLAY
+    export DISPLAY=:0
+    export XDG_RUNTIME_DIR=$RUNTIME
+}
+
+stop_desk() {
+    if [ -n "${DESK_PID:-}" ] && kill -0 "$DESK_PID" 2>/dev/null; then
+        kill -TERM "$DESK_PID" 2>/dev/null || true
+        local i
+        for i in $(seq 1 50); do
+            kill -0 "$DESK_PID" 2>/dev/null || break
+            sleep 0.1
+        done
+        kill -KILL "$DESK_PID" 2>/dev/null || true
+        wait "$DESK_PID" 2>/dev/null || true
+    fi
+    DESK_PID=
+    pkill -TERM -f '/testbin/xwayland-input' 2>/dev/null || true
+}
+
+mode_boot() {
+    rm -f /shots/boot.png
+    : > "$DESK_LOG"
+    local rc=0
+    desk --headless --size 1280x800 \
+        --screenshot /shots/boot.png --delay 3000 --exit-after-screenshot \
+        >"$DESK_LOG" 2>&1 || rc=$?
+    if [ "$rc" -eq 0 ]; then
+        pass boot-exit "exit 0"
+    else
+        fail boot-exit "exit $rc"
+    fi
+    expect_log boot-version "DEsk v0.2.2 (BETA)"
+    expect_log boot-pixman "the screen is put together on the processor (pixman)"
+    expect_log boot-first-frame "the first frame"
+    expect_log boot-start "a first start"
+    expect_log boot-running "DEsk running on WAYLAND_DISPLAY=wayland-0"
+    expect_log boot-capture "capturing screenshot to /shots/boot.png"
+    check_png boot-screenshot /shots/boot.png 1280 800
+}
+
+mode_interactive() {
+    rm -f /shots/interactive.png
+    : > "$DESK_LOG"
+    # DESK_SESSION runs DEsk's autostart path without the login wrapper.
+    export DESK_SESSION=1
+    start_desk
+
+    if wait_log "DEsk running on WAYLAND_DISPLAY=wayland-0" 30; then
+        pass session-start "DEsk is running on $WLDISPLAY"
+    else
+        fail session-start "DEsk did not report a running display"
+    fi
+
+    # The input probe opens the display. That connection is also what starts
+    # Xwayland, so wait for the log line that says Xwayland is ready before
+    # judging the window and input checks.
+    rm -f /tmp/xwayland-client.out /tmp/xwayland-client.log
+    timeout 60 /testbin/xwayland-input /tmp/xwayland-client.out \
+        >/tmp/xwayland-client.log 2>&1 &
+    local client_pid=$!
+    if wait_log "X11 programs: Xwayland is up on DISPLAY=:0" 40; then
+        pass xwayland-up "Xwayland is up on DISPLAY=:0"
+    else
+        fail xwayland-up "Xwayland did not become ready"
+    fi
+
+    local i
+    for i in $(seq 1 150); do
+        if grep -Fq 'RESULT_OK' /tmp/xwayland-client.out 2>/dev/null; then
+            break
+        fi
+        if ! kill -0 "$client_pid" 2>/dev/null; then
+            break
+        fi
+        sleep 0.2
+    done
+    wait "$client_pid" 2>/dev/null
+    local crc=$?
+    if [ "$crc" -eq 0 ] && grep -Fq 'RESULT_OK' /tmp/xwayland-client.out 2>/dev/null \
+        && grep -Fq 'XINPUT-OK' /tmp/xwayland-client.out 2>/dev/null; then
+        pass input-probe "X11 XTest key reached the client (XINPUT-OK)"
+    else
+        fail input-probe "client rc=$crc: $(tr '\n' ' ' </tmp/xwayland-client.out 2>/dev/null)"
+    fi
+    expect_log xwayland-window "an X11 window comes onto the desk: XWAYLAND-OK"
+
+    if wait_log "the desk is up" 40; then
+        pass desktop-up "the desk is up"
+    else
+        fail desktop-up "the desk did not reach the up state"
+    fi
+
+    # Clipboard: regular and primary selections, the two data paths DEsk
+    # creates for wl-clipboard and middle-click paste.
+    wl-copy "MEJA-CLIPBOARD" 2>/dev/null &
+    local copy_pid=$!
+    sleep 1
+    local got
+    got=$(timeout 5 wl-paste 2>/dev/null || true)
+    if [ "$got" = "MEJA-CLIPBOARD" ]; then
+        pass clipboard-regular "wl-copy/wl-paste roundtrip"
+    else
+        fail clipboard-regular "got '${got}', expected 'MEJA-CLIPBOARD'"
+    fi
+    wl-copy --primary "MEJA-PRIMARY" 2>/dev/null &
+    local primary_pid=$!
+    sleep 1
+    got=$(timeout 5 wl-paste --primary 2>/dev/null || true)
+    if [ "$got" = "MEJA-PRIMARY" ]; then
+        pass clipboard-primary "primary selection roundtrip"
+    else
+        fail clipboard-primary "got '${got}', expected 'MEJA-PRIMARY'"
+    fi
+    kill "$copy_pid" "$primary_pid" 2>/dev/null || true
+    wait "$copy_pid" "$primary_pid" 2>/dev/null || true
+
+    if WAYLAND_DISPLAY=$WLDISPLAY XDG_RUNTIME_DIR=$RUNTIME \
+        grim /shots/interactive.png 2>/tmp/grim.err; then
+        check_png interactive-screenshot /shots/interactive.png 1280 800
+    else
+        fail interactive-screenshot "grim failed: $(tr '\n' ' ' </tmp/grim.err 2>/dev/null)"
+    fi
+
+    stop_desk
+}
+
+mode_idle() {
+    : > "$DESK_LOG"
+    export DESK_IDLE_TEST_S=3
+    start_desk
+
+    if wait_log "lock: locked" 20; then
+        pass idle-lock "DEsk logged lock: locked"
+    else
+        fail idle-lock "no lock: locked in the log"
+    fi
+    if wait_log "screen: nobody has touched anything for 3 s: dark, the door locked first" 20; then
+        pass idle-dark "idle dark confirms the door locked first"
+    else
+        fail idle-dark "missing the idle dark log line"
+    fi
+    if kill -0 "${DESK_PID:-}" 2>/dev/null; then
+        pass idle-alive "DEsk is still running while locked"
+    else
+        fail idle-alive "DEsk exited while locked"
+    fi
+    stop_desk
+}
+
+mode_session() {
+    rm -f /shots/session.png
+    : > "$DESK_LOG"
+    # The login wrapper runs DEsk as a child, sets DESK_SESSION, and logs to
+    # stderr because DESK_LOG=- is set. Copy the test config to a writable
+    # directory: the wrapper may add GTK settings there.
+    mkdir -p /tmp/testconfig
+    cp -a /testconfig/. /tmp/testconfig/
+    export XDG_CONFIG_HOME=/tmp/testconfig
+    rm -f /tmp/autostart-probe.out
+
+    # DESK_LOG=- is an environment value for desk-session only. The shell
+    # variable DESK_LOG still names the file this scenario checks.
+    DESK_LOG=- desk-session --headless --size 1280x800 >>"$DESK_LOG" 2>&1 &
+    DESK_PID=$!
+
+    if wait_log "DEsk running on WAYLAND_DISPLAY=wayland-0" 30; then
+        pass session-start "desk-session started DEsk"
+    else
+        fail session-start "desk-session did not report a running display"
+    fi
+
+    local ok=0 i
+    for i in $(seq 1 50); do
+        if [ -f /tmp/autostart-probe.out ]; then
+            ok=1
+            break
+        fi
+        sleep 0.2
+    done
+    if [ "$ok" -eq 1 ]; then
+        pass session-autostart "autostart probe ran: $(tr '\n' ' ' </tmp/autostart-probe.out)"
+    else
+        fail session-autostart "autostart probe did not run"
+    fi
+    expect_log session-autostart-log "autostart: Meja autostart probe"
+
+    if WAYLAND_DISPLAY=$WLDISPLAY XDG_RUNTIME_DIR=$RUNTIME \
+        grim /shots/session.png 2>/tmp/grim.err; then
+        check_png session-screenshot /shots/session.png 1280 800
+    else
+        fail session-screenshot "grim failed: $(tr '\n' ' ' </tmp/grim.err 2>/dev/null)"
+    fi
+
+    stop_desk
+}
+
+case "$MODE" in
+    boot) mode_boot ;;
+    interactive) mode_interactive ;;
+    idle) mode_idle ;;
+    session) mode_session ;;
+    *)
+        printf 'CHECK %-30s FAIL  unknown mode: %s\n' "mode" "${MODE:-<empty>}"
+        finish
+        ;;
+esac
+
+finish

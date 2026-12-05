@@ -26,30 +26,39 @@ This file defines terms used in the repo and its docs. Read it with `AGENTS.md` 
 - **seat**: The session that connects a user to input and output devices. DEsk uses libseat.
 - **seatd**: The reference seat daemon. Meja builds it from seatd 0.9.3.
 
-## Build and packages
+## Project and image
 
+- **Meja**: This project. It builds a Hummingbird-based image with DEsk.
+- **Hummingbird**: The base operating system and repository. The image uses `quay.io/hummingbird-community/os-minimal` as its base. It is Fedora-based.
+- **Fedora 44**: The upstream Fedora release used as a build source. It is not enabled in the runtime image.
+- **Fedora runtime repository**: A Fedora package repository enabled in the runtime image. Meja does not enable one.
+- **Meja packages OCI**: A local Open Container Initiative image that holds Meja-built RPMs. The build copies `repo/`. The image name is `meja-packages:latest`.
+- **OCI**: Open Container Initiative. It defines container image formats.
+- **podman**: A daemonless container engine. Meja uses it to build and run images.
+- **scaffold**: The early development image and repository. It is not for daily driving.
+
+## Build
+
+- **RPM**: The package format used by Fedora and Hummingbird.
 - **build root**: The container or environment used to build RPMs. The persistent build container is `meja-build`.
 - **build script**: `packaging/build.sh`. It builds Meja RPMs and refreshes `repo/`.
 - **BuildRequires**: RPM metadata that lists tools and packages needed to build a package.
-- **contract**: The checked package and session files. The verifier compares the image with the manifest.
 - **devel package**: A package that provides headers and build files for compiling other software.
-- **desktop-neutral**: A package that does not depend on a specific desktop shell. Utah is the first place to look for these.
-- **Fedora 44**: The upstream Fedora release used as a build source. It is not enabled in the runtime image.
-- **Fedora runtime repository**: A Fedora package repository enabled in the runtime image. Meja does not enable one.
-- **Hummingbird**: The base operating system and repository. The image uses `quay.io/hummingbird-community/os-minimal` as its base. It is Fedora-based.
-- **libdisplay-info03**: A Meja compatibility package that provides `libdisplay-info.so.3`. Utah's `libdisplay-info` 0.4.0 provides `.so.4`.
-- **Meja**: This project. It builds a Hummingbird-based image with DEsk.
-- **Meja packages OCI**: A local Open Container Initiative image that holds Meja-built RPMs. The build copies `repo/`. The image name is `meja-packages:latest`.
-- **manifest**: A declarative package list. The Meja overlay is `packages/meja.toml`.
-- **NEVRA**: Name, Epoch, Version, Release, and Architecture of an RPM. It identifies a build.
-- **OCI**: Open Container Initiative. It defines container image formats.
-- **podman**: A daemonless container engine. Meja uses it to build and run images.
-- **provenance**: Where a package or build came from. `libdisplay-info03` currently has TunaOS-derived provenance.
-- **repo/**: The local RPM repository. It contains Meja-built RPMs and repodata. Font RPMs and repodata are generated and ignored.
 - **rpmbuild**: The command that builds RPMs. The build container uses it.
-- **scaffold**: The early development image and repository. It is not for daily driving.
 - **spec file**: An RPM build description. It lists sources, build steps, files, and metadata.
-- **tmux**: A terminal multiplexer. Use it for long-running builds and tests.
+
+## Package metadata and repository
+
+- **manifest**: A declarative package list. The Meja overlay is `packages/meja.toml`.
+- **contract**: The checked package and session files. The verifier compares the image with the manifest.
+- **NEVRA**: Name, Epoch, Version, Release, and Architecture of an RPM. It identifies a build.
+- **repo/**: The local RPM repository. It contains Meja-built RPMs and repodata. Font RPMs and repodata are generated and ignored.
+
+## Package sources and compatibility
+
+- **desktop-neutral**: A package that does not depend on a specific desktop shell. Utah is the first place to look for these.
+- **libdisplay-info03**: A Meja compatibility package that provides `libdisplay-info.so.3`. Utah's `libdisplay-info` 0.4.0 provides `.so.4`.
+- **provenance**: Where a package or build came from. `libdisplay-info03` currently has TunaOS-derived provenance.
 - **Utah or projectbluefin/utah-packages**: The desktop package factory and repository. It is the main source for desktop-neutral packages. Check it first.
 - **TunaOS or tunaos-packages**: Another Hummingbird package source. It has some packages that Utah does not.
 
@@ -88,5 +97,6 @@ This file defines terms used in the repo and its docs. Read it with `AGENTS.md` 
 - **headless**: Running without a physical display. DEsk can use a virtual headless output for tests.
 - **meja-build**: The persistent build container. It has the rpmbuild toolchain. It may not have network or every devel package.
 - **meja:test**: The local runtime image name. It should verify 55 contract packages and 0 unavailable.
+- **tmux**: A terminal multiplexer. Use it for long-running builds and tests.
 - **BUILD-LOG**: `docs/BUILD-LOG.md`. It records builds, failures, fixes, and evidence.
 - **decisions**: `docs/decisions.md`. It records hard-to-reverse choices.

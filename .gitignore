@@ -1,0 +1,7 @@
+# Build trees and transient outputs
+build/
+
+# Python
+__pycache__/
+*.py[cod]
+scripts/__pycache__/

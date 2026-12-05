@@ -551,7 +551,7 @@ $ echo $?
 0
 ```
 
-The build added no `/etc/pam.d` file and changed no existing one. The before snapshot records 12 packages that own `/etc/pam.d` files; `/etc/pam.d/switchable-auth` is not owned by any package. The full before list is `build/logs/pam-owners-before.txt`. The after owner list was not needed because the byte diff is empty.
+The build added no `/etc/pam.d` file and changed no existing one. The before snapshot covers 12 files, owned by 11 packages; `/etc/pam.d/switchable-auth` is not owned by any package. The full before list is `build/logs/pam-owners-before.txt`. The after owner list was not needed because the byte diff is empty.
 
 ### In-image tool checks
 

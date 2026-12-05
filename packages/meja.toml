@@ -273,7 +273,6 @@ packages = [
     "toolbox",
     # systemd-container runs systemd as the init in a container.
     "systemd-container",
-# total 130
 ]
 
 [services]

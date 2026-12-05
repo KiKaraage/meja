@@ -49,7 +49,7 @@ The measurements are snapshots, not a live query. They are reproducible with the
 | Meja runtime image | `localhost/meja:test`, image ID `ce7a69e682ce` | 1125 packages |
 | Utah runtime image | `ghcr.io/projectbluefin/utah:testing@sha256:dca043cffd1fd97646cc609916369539cad0ea39309e4c9de7ca937fb621ba02` | 1,544 packages |
 | Shared package names | set intersection | 1084 |
-| Utah-only package names | set difference | 472 |
+| Utah-only package names | set difference | 460 |
 | Meja-only package names | set difference | 41 |
 | Utah contract rows | manifests, including 5 unavailable | 444 |
 | Utah installable contract rows | manifests, excluding 5 unavailable | 439 |

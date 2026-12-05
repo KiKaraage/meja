@@ -24,6 +24,22 @@ Out of scope:
 - Build-time tools that exist to build GNOME extensions: `meson`, `sassc`, `dbus-devel`, `glib2-devel`, `gcc`, `make`, and the rest of the build closure.
 - Any package that needs a Fedora runtime repository. Meja does not enable one.
 
+### 1.1. Scope decisions
+
+These are the owner's decisions for the next matrix pass.
+
+- Flatpak is in scope. The P1 packages are `flatpak` and `flatpak-spawn`. The app set, remote, runtime policy, and preinstall hooks are a separate workstream.
+- Start with PulseAudio. The PipeWire migration is P3. The P1 PipeWire diagnostics remain P1 because they are diagnostics, not the server.
+- Containers are first-class. The P1 packages are `buildah`, `distrobox`, `toolbox`, and `systemd-container`. The minimum VM host stack for a Flatpak VMM pilot is P2. The full VM and guest-agent stack is P3.
+- Multilingual input is in scope, starting with IBus. The P1 stack is the IBus framework integration, `ibus-gtk4`, `ibus-typing-booster`, `emoji-picker`, and the Korean, Japanese, and Chinese engines. Confirm the first language list. Fcitx is P3.
+- `kanata`, `ydotool`, and `brltty` are P1.
+- The auth packages are P1: `fprintd`, `fprintd-pam`, `tpm2-tools`, `pcsc-lite`, `pcsc-lite-ccid`, `opensc`, `pkcs11-helper`, `pam-u2f`, `pamu2fcfg`, `fido2-tools`, and the GnuPG utilities.
+- `sudo-rs` is P1 as a swap for GNU `sudo`. The image still has GNU `sudo`; the manifest change is a separate pull request. It needs a `[swap]` entry and boot and PAM tests.
+- `oo7-daemon`, `oo7-portal`, `oo7-cli`, and `pam_oo7` are P1. This is a Secret Service redesign, not a package add. It needs PAM and portal configuration.
+- Meja bundles Podman and containerd, like Utah and Dakota. The matrix does not list `containerd` because it is not a Utah contract package; it is part of Meja's runtime bundle. The P1 container set is the container toolchain, not containerd.
+- VMM from Flatpak is a pilot. The minimum VM host stack is P2: QEMU/KVM, libvirt, the default network, Virtiofsd, and the guest agent. The full VM and guest-agent stack is P3. The VMM Flatpak app and its permission set are still open.
+- Implementation status: the matrix and this decision record are updated. The image manifest is not changed yet. The next implementation pull requests are the sudo swap, the oo7 PAM and portal configuration, Flatpak policy, container tooling, the IBus engine set, and the VMM Flatpak pilot.
+
 ## 2. How the numbers were measured
 
 The measurements are snapshots, not a live query. They are reproducible with the commands in this section.
@@ -38,12 +54,12 @@ The measurements are snapshots, not a live query. They are reproducible with the
 | Utah installable contract rows | manifests, excluding 5 unavailable | 439 |
 | Meja image contract rows | packages present in the Meja image | 69 |
 | Utah contract gaps | absent from the Meja image | 370 |
-| Non-GNOME runtime rows | not GNOME, not build-time, not unavailable | 377 |
+| Non-GNOME runtime rows | not GNOME, not build-time, not unavailable | 381 |
 | Non-GNOME runtime present | in the Meja image | 56 |
-| Non-GNOME runtime gaps | absent from the Meja image | 321 |
-| Non-GNOME runtime P1 gaps | first wave | 145 |
-| Non-GNOME runtime P2 gaps | second wave | 160 |
-| Non-GNOME runtime P3 gaps | deferred or decision-gated | 16 |
+| Non-GNOME runtime gaps | absent from the Meja image | 325 |
+| Non-GNOME runtime P1 gaps | first wave after the scope decisions | 174 |
+| Non-GNOME runtime P2 gaps | second wave | 133 |
+| Non-GNOME runtime P3 gaps | deferred or decision-gated | 24 |
 
 The package availability check uses the real repodata, not the manifests:
 
@@ -56,35 +72,36 @@ The important result is that every non-GNOME gap is available from a repository 
 
 ## 3. Component matrix
 
-The table covers the 377-package non-GNOME runtime surface. P1 is the recommended first wave. P2 is a feature area that may need a scope decision. P3 is deferred or optional. The package-level detail is in [`utah-parity.tsv`](utah-parity.tsv).
+The table covers the 381-package non-GNOME runtime surface. P1 is the recommended first wave after the scope decisions. P2 is a feature area that may need a scope decision. P3 is deferred or optional. The package-level detail is in [`utah-parity.tsv`](utah-parity.tsv).
 
 | Component | Runtime | Present | Gap | P1 gap | P2 gap | P3 gap |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Networking | 54 | 6 | 48 | 23 | 25 | 0 |
-| Fonts and languages | 16 | 1 | 15 | 15 | 0 | 0 |
-| Command-line tools | 48 | 4 | 44 | 31 | 13 | 0 |
 | Firmware and microcode | 11 | 0 | 11 | 11 | 0 | 0 |
+| Networking | 54 | 6 | 48 | 23 | 25 | 0 |
 | Audio and Bluetooth | 33 | 8 | 25 | 17 | 8 | 0 |
-| Input methods and remap | 22 | 0 | 22 | 0 | 20 | 2 |
-| File systems and storage | 17 | 2 | 15 | 3 | 10 | 2 |
-| Desktop integration and applications | 15 | 5 | 10 | 0 | 5 | 5 |
-| Device and peripheral support | 5 | 3 | 2 | 0 | 0 | 2 |
-| Base, boot, and system | 30 | 9 | 21 | 8 | 10 | 3 |
-| Power, sensors, and monitoring | 29 | 0 | 29 | 6 | 23 | 0 |
-| Virtualisation and containers | 14 | 0 | 14 | 0 | 14 | 0 |
 | Printing and scanning | 32 | 8 | 24 | 16 | 8 | 0 |
-| Security and smartcard | 18 | 2 | 16 | 14 | 2 | 0 |
-| Configuration and service files | 23 | 0 | 23 | 0 | 22 | 1 |
+| Input, remap, and accessibility | 17 | 0 | 17 | 15 | 1 | 1 |
+| Security and smartcard | 25 | 2 | 23 | 21 | 2 | 0 |
 | Media, codecs, and GPU | 10 | 8 | 2 | 1 | 0 | 1 |
-| **Total** | **377** | **56** | **321** | **145** | **160** | **16** |
+| Containers | 4 | 0 | 4 | 4 | 0 | 0 |
+| Virtual machines and guest agents | 10 | 0 | 10 | 0 | 6 | 4 |
+| File systems and storage | 17 | 2 | 15 | 3 | 10 | 2 |
+| Power, sensors, and monitoring | 29 | 0 | 29 | 6 | 23 | 0 |
+| Base, boot, and system | 30 | 9 | 21 | 11 | 8 | 2 |
+| Command-line tools | 48 | 4 | 44 | 31 | 13 | 0 |
+| Fonts and languages | 16 | 1 | 15 | 15 | 0 | 0 |
+| Configuration and service files | 23 | 0 | 23 | 0 | 22 | 1 |
+| Desktop integration and applications | 15 | 5 | 10 | 0 | 5 | 5 |
+| Device and peripheral support | 7 | 3 | 4 | 0 | 2 | 2 |
+| **Total** | **381** | **56** | **325** | **174** | **133** | **18** |
 
-The largest gaps are networking (48), command-line tools (44), power and monitoring (29), audio (25), printing (24), input methods (22), fonts (15), and virtualisation (14). The smallest are media and GPU (2) and device and peripheral support (2).
+The largest gaps are networking (48), command-line tools (44), power and monitoring (29), audio (25), printing (24), and configuration and security (23 each). The smallest are media and GPU (2), containers (4), and device and peripheral support (4).
 
 ## 4. First wave
 
-The first wave is 145 packages. It is cheap, non-GNOME, and useful without a product-scope decision. The action is mostly `add to desk` or `add to hardware`. Two packages often mistaken for first-wave items are P2: `flatpak` and `flatpak-spawn`, which need an app policy. `sudo-rs` is P3 because it replaces the base `sudo` rather than adding to it.
+The first wave is 174 packages. It is cheap, non-GNOME, and useful without a product-scope decision. Flatpak, the sudo swap, oo7, containers, and IBus are included. Flatpak still needs an app policy. `sudo-rs` is a swap, not an add. `oo7` is a Secret Service redesign. Containers and IBus need configuration and testing. Those items are P1 because the scope is approved, not because they are simple package adds.
 
-The P1 lists are grouped by component. Package names are the exact RPM names. The action map is in the TSV.
+The P1 lists are grouped by component. Package names are the exact RPM names. The action map is in the TSV. The Base row includes `flatpak`, `flatpak-spawn`, and `sudo-rs`. The Flatpak subsection is a subset of that row. The totals use the component table, not a sum of the subsection headings.
 
 ### Firmware and microcode
 
@@ -112,15 +129,31 @@ Thirty-one packages are P1. Add them to `[desk]`. This is the broadest perceived
 
 ### Audio and Bluetooth
 
-Seventeen packages are P1. Add the ALSA tools, PipeWire diagnostics, the BlueZ printer backend, the media thumbnailers, and the VA-API and camera utilities to `[desk]`. These are diagnostics and codec support. They do not switch Meja from PulseAudio to PipeWire. That is a separate stack decision.
+Seventeen packages are P1. Add the ALSA tools, PipeWire diagnostics, the BlueZ printer backend, the media thumbnailers, and the VA-API and camera utilities to `[desk]`. These are diagnostics and codec support. They do not switch Meja from PulseAudio to PipeWire. That migration is P3.
 
 `alsa-ucm`, `alsa-ucm-utils`, `alsa-utils`, `bluez-cups`, `gst-thumbnailers`, `gstreamer1-plugin-openh264`, `intel-gmmlib`, `libcamera-tools`, `libcamera-v4l2`, `libva-intel-media-driver`, `libva-utils`, `pipewire-config-raop`, `pipewire-libs-extra`, `pipewire-utils`, `pulseaudio-utils`, `totem-pl-parser`, `v4l-utils`.
 
 ### Base, boot, and system
 
-Eight packages are P1. Add `dbus-daemon`, `dbus-tools`, `systemd-resolved`, `systemd-boot-unsigned`, and `dnf5daemon-server` to `[services]` or `[desk]`. Add `plymouth`, `util-linux-script`, and `xdg-terminal-exec` to `[desk]`. `plymouth` is the boot splash package; the theme packages are P3.
+The Base row has 11 P1 packages. Eight are core base packages. Add `dbus-daemon`, `dbus-tools`, `dnf5daemon-server`, `plymouth`, `systemd-boot-unsigned`, `systemd-resolved`, `util-linux-script`, and `xdg-terminal-exec` to `[desk]` or `[services]`.
 
 `dbus-daemon`, `dbus-tools`, `dnf5daemon-server`, `plymouth`, `systemd-boot-unsigned`, `systemd-resolved`, `util-linux-script`, `xdg-terminal-exec`.
+
+The Base row also counts `flatpak`, `flatpak-spawn`, and `sudo-rs` as P1. Flatpak is covered below. `sudo-rs` is a swap, not an add.
+
+### Flatpak
+
+`flatpak` and `flatpak-spawn` are P1. Add them to `[services]` and plan the app policy separately. Meja has `flatpak-libs` as a dependency, but it does not have the Flatpak CLI, session helper, SELinux support, or `flatpak-spawn`. The app set, remote, runtime versions, and preinstall hooks are not chosen yet.
+
+`flatpak`, `flatpak-spawn`.
+
+### IBus and input
+
+Fifteen packages are P1. This is the IBus first wave. It covers the IBus stack, the GTK4 module, the typing booster, the emoji picker, and the Korean, Japanese, and Chinese engines. The exact language list is still open. Confirm it before the implementation PR. Fcitx is P3.
+
+`anthy-unicode`, `brltty`, `emoji-picker`, `ibus-anthy`, `ibus-gtk4`, `ibus-hangul`, `ibus-libpinyin`, `ibus-typing-booster`, `kanata`, `libhangul`, `libpinyin`, `m17n-db`, `m17n-lib`, `mozc`, `ydotool`.
+
+`kanata` and `ydotool` are keyboard remapping. `brltty` is braille. They are in this component because they share the input and device surface.
 
 ### File systems and storage
 
@@ -134,6 +167,12 @@ Six packages are P1. Add `power-profiles-daemon`, `thermald`, `lm_sensors`, `pci
 
 `lm_sensors`, `pciutils`, `power-profiles-daemon`, `powertop`, `sysstat`, `thermald`.
 
+### Containers
+
+Four packages are P1. Add `buildah`, `distrobox`, `toolbox`, and `systemd-container` to `[desk]`. Meja already has Podman and Podman Sequoia. These packages add rootless image building and desktop container workflows. They do not add a VM stack. The minimum VM host stack for a VMM Flatpak pilot is P2. The full VM and guest-agent stack is P3.
+
+`buildah`, `distrobox`, `systemd-container`, `toolbox`.
+
 ### Printing and scanning
 
 Sixteen packages are P1. Add the CUPS filter stack, the HPLIP and GutenPrint driver packages, the SANE backends, and the foomatic and Foo2ZJS engines to `[desk]`. Meja already has CUPS, CUPS filters, Ghostscript, IPP USB, and Poppler. This closes the driver gap without changing the printing architecture.
@@ -142,9 +181,11 @@ Sixteen packages are P1. Add the CUPS filter stack, the HPLIP and GutenPrint dri
 
 ### Security and smartcard
 
-Fourteen packages are P1. Add the fingerprint, TPM, smartcard, PAM, and crypto utilities to `[desk]`. This is the security surface that is completely absent today.
+Twenty-one packages are P1. Add the fingerprint, TPM, smartcard, PAM, FIDO2, U2F, and crypto utilities to `[desk]`. This is the security surface that is mostly absent today. The list also includes the four `oo7` packages. They are a Secret Service redesign. They need PAM and portal configuration, not just an install.
 
-`cracklib-dicts`, `crypto-policies-scripts`, `fprintd`, `fprintd-pam`, `gnupg2-utils`, `gnutls-utils`, `keyutils`, `opensc`, `openssh-askpass`, `pcsc-lite`, `pcsc-lite-ccid`, `pkcs11-helper`, `tpm2-tools`, `xmlsec1`.
+`cracklib-dicts`, `crypto-policies-scripts`, `fido2-tools`, `fprintd`, `fprintd-pam`, `gnupg2-utils`, `gnutls-utils`, `keyutils`, `oo7-cli`, `oo7-daemon`, `oo7-portal`, `opensc`, `openssh-askpass`, `pam-u2f`, `pam_oo7`, `pamu2fcfg`, `pcsc-lite`, `pcsc-lite-ccid`, `pkcs11-helper`, `tpm2-tools`, `xmlsec1`.
+
+`sudo-rs` is the swap for GNU `sudo`. It is in the Base row, not this list. It needs a `[swap]` entry and boot, PAM, and wheel-group tests.
 
 ### Media, codecs, and GPU
 
@@ -152,32 +193,32 @@ One package is P1: `mesa-libGLU`. The rest of the media and GPU surface is alrea
 
 ## 5. Second wave and deferred
 
-The second wave is 160 P2 gaps. The deferred wave is 16 P3 gaps. These are real gaps, but they need a product decision or a larger integration. The table summarizes the area; the full package list is in the TSV.
+The second wave is 133 P2 gaps. The deferred wave is 18 P3 gaps. These are real gaps, but they need a product decision or a larger integration. The table summarizes the area; the full package list is in the TSV.
 
 | Area | P2 gap | P3 gap | Scope question |
 | --- | ---: | ---: | --- |
 | Networking | 25 | 0 | NFS, CIFS, Samba, iSCSI, and directory tools. Are they in Meja storage story? |
 | Command-line tools | 13 | 0 | BSD tar and cpio aliases, fzf, just, mtr, syncthing, and the remaining CLI tools. |
 | Audio and Bluetooth | 8 | 0 | GStreamer codecs, LCMS, Argyll, and the remaining camera plugins. |
-| Input methods and remap | 20 | 2 | IBus and Fcitx engines, M17N, Mozc, Hangul, Pinyin, and emoji picker. Is input localization in scope? |
-| File systems and storage | 10 | 2 | FUSE, EROFS, quota, blockdev layers, and kmscon. cryptsetup, veritysetup, and integritysetup are P1. |
-| Desktop integration and applications | 5 | 5 | App indicators, Qt6, Zenity, Malcontent, and the Utah/Bluefin identity tools. |
-| Device and peripheral support | 0 | 2 | libratbag and OpenRGB. Device-specific, not core desktop. |
-| Base, boot, and system | 10 | 3 | Flatpak, FWUPD, DracUT live, ISO tools, sudo-rs, and Plymouth themes. |
-| Power, sensors, and monitoring | 23 | 0 | Observability, NVMe, SMBIOS, tracing, and the remaining profiling tools. |
-| Virtualisation and containers | 14 | 0 | QEMU, libvirt, Toolbox, Distrobox, Buildah, Waypipe, SPICE, and the VM agents. |
-| Printing and scanning | 8 | 0 | Vendor scanner and printer drivers. Add only the drivers your users need. |
+| Input, remap, and accessibility | 1 | 1 | The remaining input and accessibility tools. Fcitx is the P3 item. |
 | Security and smartcard | 2 | 0 | GnuPG SmIME and smartcard support. The P1 core is already listed. |
+| File systems and storage | 10 | 2 | FUSE, EROFS, quota, blockdev layers, and kmscon. cryptsetup, veritysetup, and integritysetup are P1. |
+| Base, boot, and system | 8 | 2 | Flatpak policy, FWUPD, DracUT live, ISO tools, and Plymouth themes. |
+| Power, sensors, and monitoring | 23 | 0 | Observability, NVMe, SMBIOS, tracing, and the remaining profiling tools. |
+| Printing and scanning | 8 | 0 | Vendor scanner and printer drivers. Add only the drivers your users need. |
 | Configuration and service files | 22 | 1 | The non-GNOME dakota-config and gnome-os-config files. They ship files, not daemons. |
+| Desktop integration and applications | 5 | 5 | App indicators, Qt6, Zenity, Malcontent, and the Utah/Bluefin identity tools. |
+| Device and peripheral support | 2 | 2 | libratbag and OpenRGB. Device-specific, not core desktop. |
 | Media, codecs, and GPU | 0 | 1 | DVB is the P3 item. The rest are codec and media plugins. |
+| Virtual machines and guest agents | 6 | 4 | The minimum host stack is P2 for the VMM Flatpak pilot. Waypipe, SPICE, VMware, and Hyper-V guest agents are P3. |
 
-The deferred or decision-gated items include `kanata`, `ydotool`, `libratbag-ratbagd`, `openrgb-udev-rules`, `dvb-tools`, `kmscon`, `kmscon-pango`, `plymouth-system-theme`, `plymouth-theme-spinner`, `sudo-rs`, the four `oo7-*` packages, `pam_oo7`, `bluefin-cli`, `fastfetch`, `fish`, `gum`, `ptyxis`, and `dakota-config-custom-command-menu-dconf`.
+The deferred or decision-gated items include `dvb-tools`, `kmscon`, `kmscon-pango`, `plymouth-system-theme`, `plymouth-theme-spinner`, `bluefin-cli`, `fastfetch`, `fish`, `gum`, `ptyxis`, `openrgb-udev-rules`, `libratbag-ratbagd`, `dakota-config-custom-command-menu-dconf`, `fcitx5-gtk`, and the four deferred VM packages: `waypipe`, `spice-vdagent`, `open-vm-tools`, and `hyperv-daemons`. The minimum VM host stack (`qemu-kvm`, `qemu-guest-agent`, `libvirt-client`, `libvirt-daemon-kvm`, `libvirt-daemon-config-network`, and `virtiofsd`) is P2 for the VMM Flatpak pilot.
 
-The `oo7-*` and `pam_oo7` packages are a Secret Service redesign. They replace `gnome-keyring`, which Meja does not use in the same way. They are a decision, not a package add. `sudo-rs` replaces the base `sudo`. It is a swap, not an add. Meja has no `[swap]` section today.
+The `oo7` packages and `sudo-rs` are P1. They need configuration work, not a decision to defer. `oo7` needs the PAM stack, the portal preference, and session integration. `sudo-rs` needs a `[swap]` entry and boot, PAM, and wheel-group tests.
 
 ## 6. What Meja already has
 
-The Meja image has 56 of the 377 non-GNOME runtime packages. Only 6 are explicit in Meja's manifest. The other 50 arrived as dependencies of the desktop, the portal, or the base image. That is good for parity, but it means the manifest does not describe the full runtime surface. The matrix treats "present in the image" as the real test.
+The Meja image has 56 of the 381 non-GNOME runtime packages. Only 6 are explicit in Meja's manifest. The other 50 arrived as dependencies of the desktop, the portal, or the base image. That is good for parity, but it means the manifest does not describe the full runtime surface. The matrix treats "present in the image" as the real test.
 
 | Component | Present packages |
 | --- | --- |
@@ -197,7 +238,7 @@ The Meja manifest explicitly lists 6 runtime packages: `bootc`, `bootupd`, `cups
 
 ## 7. Out of scope
 
-These rows are in the 444-row TSV but are not part of the 377-package runtime surface. They are recorded so the matrix is complete and so nobody mistakes them for gaps.
+These rows are in the 444-row TSV but are not part of the 381-package runtime surface. They are recorded so the matrix is complete and so nobody mistakes them for gaps.
 
 ### GNOME stack (47 rows, 13 present, 34 gaps)
 
@@ -213,9 +254,9 @@ This is the most important identity decision in the matrix. Meja currently has a
 
 `anaconda-live`, `firefox`, `grub2-efi-x64-cdboot`, `ibus-rime`, and `slitherer`. Utah documents these as unavailable from its enabled repositories. Meja inherits the same repositories, so the same applies. Each has a tracking issue in Utah. They are not first-wave work.
 
-### GNOME-adjacent and build-time rows in Security (5 rows)
+### Build-time row in Security (1 row)
 
-`oo7-cli`, `oo7-daemon`, `oo7-portal`, `pam_oo7`, and `setools-console`. The four `oo7` packages are a Secret Service redesign. `setools-console` is a build-time SELinux policy tool. They are not part of the 377-package runtime surface.
+`setools-console` is a build-time SELinux policy tool. It is not part of the 381-package runtime surface. The `oo7` packages moved into the runtime surface by decision, so they are no longer in this list.
 
 ## 8. Cross-cutting blockers and decisions
 
@@ -233,15 +274,19 @@ Meja's image has `gnome-shell`, `mutter`, `gnome-control-center`, `gtk4`, and `l
 
 ### sudo and the Secret Service
 
-Utah uses `sudo-rs` and `oo7-daemon` plus `pam_oo7` in place of GNU `sudo` and `gnome-keyring`. Meja uses GNU `sudo` and does not use the GNOME keyring stack. Adding `sudo-rs` would conflict with the base `sudo`; it needs a `[swap]` entry. Adding `oo7` is a session and Secret Service redesign. Both are Utah identity decisions. They are not first-wave non-GNOME gaps.
+The decision is to swap to `sudo-rs` and use `oo7` for secrets. Meja currently uses GNU `sudo` and does not use the GNOME keyring stack. This is a P1 package and configuration project.
+
+`sudo-rs` replaces the base `sudo`. It needs a `[swap]` entry so the install transaction removes GNU `sudo` and installs `sudo-rs` together. It needs tests for `sudo`, `sudo -i`, `sudo -u`, PAM, and the wheel group. It must not break boot or the first user setup.
+
+`oo7-daemon`, `oo7-portal`, `oo7-cli`, and `pam_oo7` replace the GNOME Secret Service and keyring path. They need the PAM module in the passwd and GDM stacks, the portal preference in `gnome-portals.conf`, and a session startup path. They also need a migration or rekey story for existing secrets. This is more than a package add.
 
 ### Audio stack
 
-Meja uses PulseAudio. Utah uses PipeWire with a PulseAudio compatibility layer. The P1 audio packages include PipeWire diagnostics (`pipewire-utils`, `pipewire-libs-extra`, `pipewire-config-raop`) and ALSA tools. They do not switch the default sound server. Decide whether Meja stays on PulseAudio or moves to PipeWire. If it moves, the migration is a project, not a package list.
+Meja starts with PulseAudio. The P1 audio packages include PipeWire diagnostics (`pipewire-utils`, `pipewire-libs-extra`, `pipewire-config-raop`) and ALSA tools. They do not switch the default sound server. The PipeWire migration is P3. Decide whether Meja stays on PulseAudio or moves later. If it moves, the migration is a project, not a package list.
 
 ### Flatpak
 
-Utah ships `flatpak` and uses Flatpak for apps. Meja does not. This is a large operational parity item: app installation, runtimes, permissions, and the preinstall hooks. `flatpak` and `flatpak-spawn` are P2. Add them only with an app policy and a remote strategy. They are not a drop-in package add.
+Flatpak is in scope. Meja has `flatpak-libs` as a dependency, but not the Flatpak CLI, session helper, SELinux support, or `flatpak-spawn`. The P1 packages are `flatpak` and `flatpak-spawn`. The app set, remote, runtime versions, and preinstall hooks are a separate workstream. This is a large operational item: app installation, runtimes, permissions, and the portal. Add the packages first, then plan the app policy.
 
 ### Firmware and microcode
 
@@ -251,42 +296,68 @@ The 11 firmware packages are high value and low effort. Add them to `[hardware]`
 
 Meja has NetworkManager and `NetworkManager-wifi`. The gap is the Bluetooth, WWAN, OpenVPN, OpenConnect, TUI, and connectivity-config packages. These are low effort and high value. Add them to `[desk]`. `ModemManager` is the mobile broadband daemon and is a separate decision.
 
+### Input methods
+
+Multilingual input is in scope, starting with IBus. The P1 stack is the IBus framework integration, `ibus-gtk4`, `ibus-typing-booster`, `emoji-picker`, and the Korean, Japanese, and Chinese engines. Fcitx is P3. The exact language list is still open.
+
+The hard part is DEsk, not the RPM list. DEsk must forward the Wayland text-input and virtual-keyboard protocols to clients. The IBus and Fcitx packages need that path. Test one language and one framework on a GL/DRM host with a real keyboard. Check the candidate window, commit, and GTK, Qt, and terminal apps. If DEsk does not implement the protocols, that is a DEsk feature task, not a package task.
+
+### Containers and virtual machines
+
+Containers are first-class. Meja already has Podman and Podman Sequoia. The P1 container packages are `buildah`, `distrobox`, `toolbox`, and `systemd-container`. They add rootless image building and desktop container workflows. They do not add a VM stack.
+
+The minimum VM host stack for a Flatpak VMM pilot is P2: `qemu-kvm`, `libvirt-daemon-kvm`, `libvirt-client`, `libvirt-daemon-config-network`, `virtiofsd`, and `qemu-guest-agent`. It needs `/dev/kvm`, a host that supports virtualization, and a network and SELinux policy. Keep the libvirt daemon off by default. The full VM and guest-agent stack is P3: `waypipe`, `spice-vdagent`, `open-vm-tools`, and `hyperv-daemons`.
+
+Meja bundles Podman and containerd, like Utah and Dakota. The matrix does not list `containerd` because it is not a Utah contract package; it is part of Meja's runtime bundle.
+
+### VMM from Flatpak
+
+A Flatpak VMM app needs more than the host packages. The exact minimum depends on the app. The pilot should use one VMM Flatpak, one VM image, and a host stack with KVM acceleration. Check the Flatpak manifest for the permissions it needs: `/dev/kvm`, the libvirt socket or D-Bus name, the disk image paths, and the host command access it expects. `flatpak-spawn` is already P1. If the app runs QEMU inside the sandbox, the Flatpak must bundle or expose the QEMU runtime. If it uses host QEMU and libvirt, the host needs the P2 VM stack and the Flatpak permission to reach the libvirt socket. Test a tiny VM, a shared directory, and clipboard or file transfer. Do not assume the app works from the host RPM package list alone.
+
 ## 9. Recommended sequence
 
 ### Tier 0: lock the matrix
 
 - Add `scripts/utah-parity.py` and the TSV and snapshot files.
-- Run `python3 scripts/utah-parity.py --check` in CI or before each manifest change.
+- Run `./scripts/test-utah-parity.sh` and `python3 scripts/utah-parity.py --check` in CI or before each manifest change.
 - Record the current counts in this document. Update the counts when the Meja image or the Utah baseline changes.
 - Make the script fail when a package is unassigned, when a runtime row appears without a priority, or when the TSV drifts.
 
-### Tier 1A: firmware and base system
+### Tier 1A: firmware, base system, and the sudo swap
 
-Add the 11 firmware packages, `dbus-daemon`, `dbus-tools`, `systemd-resolved`, `systemd-boot-unsigned`, `dnf5daemon-server`, `plymouth`, `util-linux-script`, and `xdg-terminal-exec`. Verify the transaction and the boot. This is small and low risk.
+Add the 11 firmware packages, the 8 core base packages, and `sudo-rs` as a swap. Verify the transaction, boot, `sudo`, `sudo -i`, PAM, and the wheel group. This is small and low risk if the swap is tested on a spare image first.
 
 ### Tier 1B: command-line tools and fonts
 
 Add the 31 CLI packages and the 15 font and language packages. These are broad wins. Run the headless suite and a font-coverage check for Arabic, CJK, math, symbol, and emoji. Do not add every font at once if the image size matters; group them by script.
 
-### Tier 1C: security and printing
+### Tier 1C: security, printing, and secrets
 
-Add the 14 security packages and the 16 printing packages. These are the biggest functional gaps in their areas. Test fingerprint enrollment, TPM enrollment, smartcard login, printing a test page, and scanning a test page. Some of these need hardware. The matrix can prove package presence; it cannot prove the device works.
+Add the 21 security packages and the 16 printing packages. This includes the `oo7` Secret Service packages and the auth stack. Test fingerprint enrollment, TPM enrollment, smartcard login, FIDO2 and U2F, printing a test page, and scanning a test page. Some of these need hardware. The matrix can prove package presence; it cannot prove the device works. Test the oo7 PAM and portal path on a fresh user.
 
 ### Tier 1D: networking, audio, file systems, power, and Mesa GLU
 
-Add the 23 Networking packages, the 17 Audio packages, the 3 file system packages, the 6 power packages, and `mesa-libGLU`. Test Wi-Fi, Bluetooth, VPN, and audio output. Test encrypted volumes and verified-boot tooling on a spare disk. The NetworkManager plugins are low risk. The VPN clients need a server to test. The audio packages are diagnostics; the stack decision comes first.
+Add the 23 Networking packages, the 17 Audio packages, the 3 file system packages, the 6 power packages, and `mesa-libGLU`. Test Wi-Fi, Bluetooth, VPN, and audio output. Test encrypted volumes and verified-boot tooling on a spare disk. The NetworkManager plugins are low risk. The VPN clients need a server to test. The audio packages are diagnostics; the PipeWire migration is P3.
 
-### Tier 1E: virtualisation, if in scope
+### Tier 1E: Flatpak and containers
 
-If Meja users need containers or VMs, add the 14 virtualisation packages. This includes QEMU, libvirt, Toolbox, Distrobox, Buildah, Virtiofsd, and the guest agents. If not, mark the area out of scope. Do not add a half-virtualisation image.
+Add `flatpak` and `flatpak-spawn`, then plan the app policy. Add `buildah`, `distrobox`, `toolbox`, and `systemd-container` for the container workflow. Test a Flatpak app with a file picker and a screenshot. Test a rootless container with a mounted directory. Keep VMs out of this tier.
+
+### Tier 1F: IBus and input
+
+Add the 15 IBus packages. Confirm the first language list before the implementation PR. Test one language and one framework on a GL/DRM host with a real keyboard. Check the candidate window, commit, and GTK, Qt, and terminal apps. If DEsk lacks the Wayland text-input path, make that a separate feature task.
+
+### Tier 2A: VMM from Flatpak pilot
+
+Use the P2 VM host stack and one Flatpak VMM app. Test a tiny VM, a shared directory, and file or clipboard integration. Record the Flatpak permissions and the host commands the app needs. If the app needs a different host stack, adjust the P2 and P3 split. Keep the full VM stack out of this pilot.
 
 ### Tier 2: feature areas
 
-After Tier 1, choose the remaining P2 areas by user need: input methods, storage and file sharing, power and monitoring, desktop integration, and the configuration packages. The configuration packages are cheap but they ship files. Test each one on a fresh install.
+After Tier 1, choose the remaining P2 areas by user need: storage and file sharing, power and monitoring, desktop integration, configuration packages, and the remaining networking and printing drivers. The configuration packages are cheap but they ship files. Test each one on a fresh install.
 
-### Tier 3: decisions
+### Tier 3: deferred and decision work
 
-Decide on `sudo-rs`, `oo7`, the audio stack, Flatpak, the GNOME/GDM stack, input methods, and the Utah/Bluefin identity packages. These are product decisions. They should not be buried in a package manifest.
+The minimum VM host stack is P2 for the VMM Flatpak pilot. The full VM and guest-agent stack is P3. PipeWire is P3. Fcitx is P3. The GNOME and GDM stack is a separate identity project. The containerd question is resolved: Meja bundles Podman and containerd. The VMM Flatpak app and permission set are the remaining VM question. The IBus language list is the remaining input question. These should not be buried in a package manifest.
 
 ## 10. Conflicts and resolution checks
 
@@ -300,19 +371,26 @@ Or use DNF directly in the build container. Check these specific risks:
 
 - `libdisplay-info`: both `.so.3` and `.so.4` may be present. Verify that no new package requires the wrong soname.
 - `wlroots`: keep 0.18.3. Verify that no new package requires 0.20 symbols.
-- `sudo`: `sudo-rs` is a swap. Do not add it as a normal package.
-- `flatpak`: adding the daemon is safe, but the first app install needs a remote and runtimes. Plan the policy separately.
+- `sudo`: `sudo-rs` is a swap. Check the transaction removes GNU `sudo`, keeps the PAM stacks, and does not break boot or first-user setup.
+- `oo7`: check the PAM module, the portal preference, the session startup, and the secrets migration. Do not treat it as a plain package add.
+- `flatpak`: adding the daemon is safe, but the first app install needs a remote, runtimes, and a policy. Check SELinux and `/var/lib/flatpak` permissions.
+- `containers`: check rootless Podman, Buildah, and Distrobox together. Meja bundles Podman and containerd. Do not add a third runtime without a reason.
+- `vmm-flatpak`: check the VMM Flatpak manifest for `/dev/kvm`, the libvirt socket, disk image paths, and host command access. Confirm the P2 host stack before the pilot.
 - `pipewire`: adding PipeWire libraries does not switch the sound server. Do not add a conflicting sound stack without a migration plan.
+- IBus: check the Wayland text-input and virtual-keyboard path in DEsk before adding the engines. The RPM list is not the desktop integration.
 - GNOME dependencies: some non-GNOME packages may pull GNOME libraries. That is acceptable if they are already present. Check that no new package pulls `gnome-shell` or `mutter` for a non-GNOME reason.
 
 ## 11. Acceptance criteria
 
-- The matrix is generated from the manifests and the two RPM snapshots. `python3 scripts/utah-parity.py --check` passes.
+- The matrix is generated from the manifests and the two RPM snapshots. `./scripts/test-utah-parity.sh` and `python3 scripts/utah-parity.py --check` pass.
 - Every Utah contract row is marked present, gap, out of scope, or unavailable. There are no unassigned packages.
 - The first wave resolves in a Meja transaction and passes the headless suite.
+- The sudo swap and oo7 configuration pass boot, PAM, and fresh-user tests on a spare image.
+- Flatpak and container workflows pass a small pilot: one Flatpak app, one VMM Flatpak app with a tiny guest, one rootless container, and a mounted directory.
+- The IBus pilot passes one language, one framework, and a real keyboard on a GL/DRM host.
 - The image still boots and the DEsk session starts.
 - The matrix records the snapshot date and the image IDs. It is refreshed when the Meja image or the Utah baseline changes.
-- Package presence is not treated as functional parity. Firmware, Bluetooth, printing, scanning, VPN, and audio still need device tests.
+- Package presence is not treated as functional parity. Firmware, Bluetooth, printing, scanning, VPN, audio, and input still need device tests.
 
 ## 12. Non-goals and open questions
 
@@ -325,12 +403,12 @@ Non-goals:
 
 Open questions for the owner:
 
-1. Is Flatpak in scope for Meja? This changes the app story and the image size.
-2. Is PipeWire in scope, or does Meja stay on PulseAudio?
-3. Are virtualisation and containers in scope for Meja users?
-4. Is the GDM and GNOME dependency stack in scope for removal?
-5. Are input methods in scope? DEsk can use IBus and Fcitx, but the desktop integration matters.
-6. Are `sudo-rs` and `oo7` in scope? They are Utah identity decisions, not non-GNOME package gaps.
+1. Which languages and engines are in the first IBus wave? The matrix assumes Korean, Japanese, and Chinese.
+2. Which Flatpak VMM app and permission set should the pilot use? The minimum host stack is QEMU/KVM, libvirt, the default network, Virtiofsd, and the guest agent. The app and its Flatpak permissions are not chosen.
+3. What is the Flatpak app set and remote policy? Flatpak is in scope, but the apps and runtime versions are not chosen.
+4. What triggers the PipeWire migration? Start with PulseAudio. Revisit with a test that shows a real audio, Bluetooth, or latency need.
+5. Is the GDM and GNOME dependency stack in scope for removal?
+6. What is the rollout plan for the sudo swap and oo7? Both are P1, but they need a test image and a rollback plan.
 
 ## 13. Regenerating the matrix
 
@@ -350,6 +428,12 @@ Check it without writing:
 
 ```sh
 python3 scripts/utah-parity.py --check
+```
+
+Run the full matrix test:
+
+```sh
+./scripts/test-utah-parity.sh
 ```
 
 Refresh the Meja snapshot from a built image:
@@ -378,7 +462,9 @@ The script is a reporting and drift-check tool. It does not install packages. It
 - Utah manifests: `packages/base.toml` and `packages/utah.toml` at commit `8dc0154ff4d45c0037bc0318cbff7c59188cc6be`.
 - Hummingbird repodata: `public-hummingbird-x86_64-rpms`, 38,940 names.
 - Utah factory repodata: the pinned `utah-packages` OCI image at `sha256:0bdb5f0fab650cb946b9cc26f5ca2138d27f20b9c23f76f1d775516584f9da1e`, 2,943 names.
+- Decisions: `docs/decisions.md` D24 and D25.
 - Script: `scripts/utah-parity.py`.
+- Test: `scripts/test-utah-parity.sh`.
 - Appendix: `docs/matrices/utah-parity.tsv`.
 
 The matrix is a snapshot. The Utah image and the Meja image move. Refresh the snapshots and rerun the check when either changes. The component map is the part a human reviews. The counts are generated.

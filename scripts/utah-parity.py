@@ -61,8 +61,8 @@ gnome-keyring gnome-keyring-pam
 # "optional" or "decision" in the matrix. They are not counted as non-GNOME
 # parity gaps.
 GNOME_ADJACENT = set("""
-oo7-cli oo7-daemon oo7-portal pam_oo7 speech-dispatcher speech-dispatcher-espeak-ng
-speech-dispatcher-utils papers-libs papers-nautilus papers-thumbnailer
+speech-dispatcher speech-dispatcher-espeak-ng speech-dispatcher-utils
+papers-libs papers-nautilus papers-thumbnailer
 """.split())
 
 # Build-time packages. They are in Utah's manifests but not in its runtime
@@ -83,10 +83,11 @@ COMPONENTS = (
     "Networking",
     "Audio and Bluetooth",
     "Printing and scanning",
-    "Input methods and remap",
+    "Input, remap, and accessibility",
     "Security and smartcard",
     "Media, codecs, and GPU",
-    "Virtualisation and containers",
+    "Containers",
+    "Virtual machines and guest agents",
     "File systems and storage",
     "Power, sensors, and monitoring",
     "Base, boot, and system",
@@ -147,18 +148,17 @@ COMPONENT_MAP: dict[str, set[str]] = {
         system-config-printer-udev libieee1284 ipp-usb poppler-utils
         ghostscript
     """.split()),
-    "Input methods and remap": set("""
+    "Input, remap, and accessibility": set("""
         anthy-unicode fcitx5-gtk ibus-anthy ibus-gtk4 ibus-hangul
         ibus-libpinyin ibus-typing-booster libhangul libpinyin m17n-db
-        m17n-lib mozc emoji-picker fido2-tools pam-u2f pamu2fcfg kanata
-        ydotool brltty evtest libimobiledevice-utils ifuse
+        m17n-lib mozc emoji-picker kanata ydotool brltty evtest
     """.split()),
     "Security and smartcard": set("""
         opensc pcsc-lite pcsc-lite-ccid pkcs11-helper tpm2-tools fprintd
         fprintd-pam pam_oo7 oo7-cli oo7-daemon oo7-portal cracklib-dicts
         crypto-policies-scripts keyutils gnupg2-scdaemon gnupg2-smime
         gnupg2-utils gnutls-utils xmlsec1 openssh-askpass stoken-libs
-        setools-console
+        setools-console pam-u2f pamu2fcfg fido2-tools
     """.split()),
     "Media, codecs, and GPU": set("""
         mesa-libGLU ffmpeg-free libavcodec-free libavdevice-free
@@ -171,11 +171,13 @@ COMPONENT_MAP: dict[str, set[str]] = {
         gstreamer1-plugins-ugly-free libcamera-gstreamer libcamera-tools
         libcamera-v4l2 v4l-utils
     """.split()),
-    "Virtualisation and containers": set("""
+    "Containers": set("""
+        buildah distrobox toolbox systemd-container
+    """.split()),
+    "Virtual machines and guest agents": set("""
         qemu-kvm qemu-guest-agent libvirt-client libvirt-daemon-kvm
-        libvirt-daemon-config-network virtiofsd systemd-container toolbox
-        distrobox buildah waypipe spice-vdagent open-vm-tools
-        hyperv-daemons
+        libvirt-daemon-config-network virtiofsd waypipe spice-vdagent
+        open-vm-tools hyperv-daemons
     """.split()),
     "File systems and storage": set("""
         fuse-libs bindfs exfatprogs f2fs-tools squashfs-tools erofs-utils
@@ -370,8 +372,10 @@ def parity_surface(pkg: str, sections: list[str]) -> str:
     if "dakota-config-custom-command-menu-dconf" in pkg:
         return "optional (GNOME extension)"
     if "oo7" in pkg or pkg == "pam_oo7":
-        return "decision (Secret Service)"
-    if pkg in {"sudo-rs", "fish", "ptyxis", "bluefin-cli", "gum", "fastfetch"}:
+        return "yes (Secret Service, approved)"
+    if pkg == "sudo-rs":
+        return "yes (swap, approved)"
+    if pkg in {"fish", "ptyxis", "bluefin-cli", "gum", "fastfetch"}:
         return "decision (Utah/Bluefin identity)"
     if pkg in {"kmscon", "kmscon-pango", "plymouth-system-theme", "plymouth-theme-spinner"}:
         return "optional (console/splash)"
@@ -428,13 +432,21 @@ sane-backends sane-backends-libs sane-backends-drivers-scanners
 sane-backends-drivers-cameras hplip hplip-common hplip-libs gutenprint
 gutenprint-cups gutenprint-libs foomatic-db-filesystem foo2zjs c2esp
 system-config-printer-libs system-config-printer-udev libieee1284
+
+flatpak flatpak-spawn
+ibus-gtk4 ibus-anthy ibus-hangul ibus-libpinyin ibus-mozc
+ibus-typing-booster anthy-unicode libhangul libpinyin m17n-db m17n-lib
+mozc emoji-picker brltty kanata ydotool pam-u2f pamu2fcfg fido2-tools
+oo7-cli oo7-daemon oo7-portal pam_oo7 sudo-rs
+buildah distrobox toolbox systemd-container
 """.split())
 
 P3 = set("""
 dvb-tools kmscon kmscon-pango plymouth-system-theme plymouth-theme-spinner
-sudo-rs oo7-cli oo7-daemon oo7-portal pam_oo7 bluefin-cli fastfetch fish gum
-ptyxis kanata ydotool openrgb-udev-rules libratbag-ratbagd
-dakota-config-custom-command-menu-dconf
+bluefin-cli fastfetch fish gum ptyxis openrgb-udev-rules
+libratbag-ratbagd dakota-config-custom-command-menu-dconf
+fcitx5-gtk
+waypipe spice-vdagent open-vm-tools hyperv-daemons
 """.split())
 
 
@@ -460,8 +472,20 @@ def action_for(pkg: str, status: str, parity: str, meja_present: bool) -> str:
         return "decision (optional)"
     if parity.startswith("decision"):
         return "decision (not a package add)"
-    if pkg in {"sudo-rs"}:
+    if pkg == "sudo-rs":
         return "swap, not add"
+    if pkg in {"oo7-cli", "oo7-daemon", "oo7-portal", "pam_oo7"}:
+        return "add to desk/services, configure PAM and portal"
+    if pkg in {"buildah", "distrobox", "toolbox", "systemd-container"}:
+        return "add to desk"
+    if pkg in {"qemu-kvm", "qemu-guest-agent", "libvirt-client",
+               "libvirt-daemon-kvm", "libvirt-daemon-config-network",
+               "virtiofsd"}:
+        return "pilot with VMM Flatpak"
+    if pkg in {"waypipe", "spice-vdagent", "open-vm-tools", "hyperv-daemons"}:
+        return "defer until VM use case is confirmed"
+    if pkg == "fcitx5-gtk":
+        return "defer until IBus is proven"
     if pkg in {"flatpak", "flatpak-spawn"}:
         return "add to services, plan app policy"
     if pkg in {"linux-firmware", "microcode_ctl"} or "firmware" in pkg.lower():

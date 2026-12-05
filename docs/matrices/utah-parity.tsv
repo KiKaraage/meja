@@ -20,7 +20,7 @@ alsa-ucm	parity	gap	Audio and Bluetooth	yes	P1	add to desk	no	no	no
 alsa-ucm-utils	parity	gap	Audio and Bluetooth	yes	P1	add to desk	no	no	no
 alsa-utils	parity	gap	Audio and Bluetooth	yes	P1	add to desk	no	no	no
 anaconda-live	base,unavailable	unavailable	Unavailable / installer	unavailable (documented)	-	unavailable, document	no	no	no
-anthy-unicode	parity	gap	Input methods and remap	yes	P2	add to desk	no	no	no
+anthy-unicode	parity	gap	Input, remap, and accessibility	yes	P1	add to desk	no	no	no
 argyllcms	parity	gap	Audio and Bluetooth	yes	P2	add to desk	no	no	no
 attr	parity	gap	Command-line tools	yes	P1	add to desk	no	no	no
 autofs	parity	gap	Networking	yes	P2	add to desk	no	no	no
@@ -38,12 +38,12 @@ bootupd	base	present	Base, boot, and system	yes	P2	already present	no	no	yes
 borgbackup	parity	gap	Power, sensors, and monitoring	yes	P2	add to desk	no	no	no
 bpftool	parity	gap	Power, sensors, and monitoring	yes	P2	add to desk	no	no	no
 bpftop	parity	gap	Power, sensors, and monitoring	yes	P2	add to desk	no	no	no
-brltty	parity	gap	Input methods and remap	yes	P2	add to desk	no	no	no
+brltty	parity	gap	Input, remap, and accessibility	yes	P1	add to desk	no	no	no
 bsdcat	parity	gap	Command-line tools	yes	P2	add to desk	no	no	no
 bsdcpio	parity	gap	Command-line tools	yes	P2	add to desk	no	no	no
 bsdtar	parity	gap	Command-line tools	yes	P2	add to desk	no	no	no
 bsdunzip	parity	gap	Command-line tools	yes	P2	add to desk	no	no	no
-buildah	parity	gap	Virtualisation and containers	yes	P2	add to desk if virtualisation is in scope	no	no	no
+buildah	parity	gap	Containers	yes	P1	add to desk	no	no	no
 bzip2	parity	gap	Command-line tools	yes	P1	add to desk	no	no	no
 c2esp	parity	gap	Printing and scanning	yes	P1	add to desk	no	no	no
 capstone	parity	gap	Power, sensors, and monitoring	yes	P2	add to desk	no	no	no
@@ -81,28 +81,28 @@ default-fonts-core-mono	parity	gap	Fonts and languages	yes	P1	add to desk	no	no	
 default-fonts-core-sans	parity	present	Fonts and languages	yes	P2	already present	no	no	no
 default-fonts-core-serif	parity	gap	Fonts and languages	yes	P1	add to desk	no	no	no
 desktop-file-utils	parity	present	Base, boot, and system	yes	P2	already present	no	no	no
-distrobox	base	gap	Virtualisation and containers	yes	P2	add to desk if virtualisation is in scope	no	no	no
+distrobox	base	gap	Containers	yes	P1	add to desk	no	no	no
 dnf5daemon-server	parity	gap	Base, boot, and system	yes	P1	add to desk	no	no	no
 dnsmasq	parity	gap	Networking	yes	P2	add to desk	no	no	no
 dracut-live	base	gap	Base, boot, and system	yes	P2	add to desk	no	no	no
 dvb-tools	parity	gap	Media, codecs, and GPU	optional (DVB)	P3	decision (optional)	no	no	no
 dymo-cups-drivers	parity	gap	Printing and scanning	yes	P2	add to desk	no	no	no
-emoji-picker	parity	gap	Input methods and remap	yes	P2	add to desk	no	no	no
+emoji-picker	parity	gap	Input, remap, and accessibility	yes	P1	add to desk	no	no	no
 erofs-utils	parity	gap	File systems and storage	yes	P2	add to desk	no	no	no
 ethtool	parity	present	Device and peripheral support	yes	P2	already present	no	no	no
-evtest	base	gap	Input methods and remap	yes	P2	add to desk	no	no	no
+evtest	base	gap	Input, remap, and accessibility	yes	P2	add to desk	no	no	no
 exfatprogs	parity	present	File systems and storage	yes	P2	already present	no	no	no
 f2fs-tools	parity	present	File systems and storage	yes	P2	already present	no	no	no
 fastfetch	base	gap	Desktop integration and applications	decision (Utah/Bluefin identity)	P3	decision (not a package add)	no	no	no
-fcitx5-gtk	parity	gap	Input methods and remap	yes	P2	add to desk	no	no	no
+fcitx5-gtk	parity	gap	Input, remap, and accessibility	yes	P3	defer until IBus is proven	no	no	no
 ffmpeg-free	parity	present	Media, codecs, and GPU	yes	P2	already present	no	no	yes
-fido2-tools	parity	gap	Input methods and remap	yes	P2	add to desk	no	no	no
+fido2-tools	parity	gap	Security and smartcard	yes	P1	add to desk	no	no	no
 file	parity	present	Command-line tools	yes	P2	already present	no	no	no
 firefox	unavailable	unavailable	Unavailable / installer	unavailable (documented)	-	unavailable, document	no	no	no
 firewall-config	base	gap	Networking	yes	P1	add to desk	no	no	no
 fish	base	gap	Desktop integration and applications	decision (Utah/Bluefin identity)	P3	decision (not a package add)	no	no	no
-flatpak	services	gap	Base, boot, and system	yes	P2	add to services, plan app policy	no	no	no
-flatpak-spawn	base	gap	Base, boot, and system	yes	P2	add to services, plan app policy	no	no	no
+flatpak	services	gap	Base, boot, and system	yes	P1	add to services, plan app policy	no	no	no
+flatpak-spawn	base	gap	Base, boot, and system	yes	P1	add to services, plan app policy	no	no	no
 foo2zjs	parity	gap	Printing and scanning	yes	P1	add to desk	no	no	no
 foomatic-db-filesystem	parity	gap	Printing and scanning	yes	P1	add to desk	no	no	no
 fpaste	parity	gap	Command-line tools	yes	P2	add to desk	no	no	no
@@ -191,16 +191,16 @@ hplip	parity	gap	Printing and scanning	yes	P1	add to desk	no	no	no
 hplip-common	parity	gap	Printing and scanning	yes	P1	add to desk	no	no	no
 hplip-libs	parity	gap	Printing and scanning	yes	P1	add to desk	no	no	no
 htop	parity	gap	Command-line tools	yes	P1	add to desk	no	no	no
-hyperv-daemons	parity	gap	Virtualisation and containers	yes	P2	add to desk	no	no	no
-ibus-anthy	parity	gap	Input methods and remap	yes	P2	add to desk	no	no	no
-ibus-gtk4	parity	gap	Input methods and remap	yes	P2	add to desk	no	no	no
-ibus-hangul	parity	gap	Input methods and remap	yes	P2	add to desk	no	no	no
-ibus-libpinyin	parity	gap	Input methods and remap	yes	P2	add to desk	no	no	no
+hyperv-daemons	parity	gap	Virtual machines and guest agents	yes	P3	defer until VM use case is confirmed	no	no	no
+ibus-anthy	parity	gap	Input, remap, and accessibility	yes	P1	add to desk	no	no	no
+ibus-gtk4	parity	gap	Input, remap, and accessibility	yes	P1	add to desk	no	no	no
+ibus-hangul	parity	gap	Input, remap, and accessibility	yes	P1	add to desk	no	no	no
+ibus-libpinyin	parity	gap	Input, remap, and accessibility	yes	P1	add to desk	no	no	no
 ibus-mozc	base	gap	GNOME	no (GNOME)	-	out of scope (GNOME)	yes	no	no
 ibus-rime	unavailable	unavailable	Unavailable / installer	unavailable (documented)	-	unavailable, document	no	no	no
-ibus-typing-booster	parity	gap	Input methods and remap	yes	P2	add to desk	no	no	no
+ibus-typing-booster	parity	gap	Input, remap, and accessibility	yes	P1	add to desk	no	no	no
 ibus-unikey	base	gap	GNOME	no (GNOME)	-	out of scope (GNOME)	yes	no	no
-ifuse	parity	gap	Input methods and remap	yes	P2	add to desk	no	no	no
+ifuse	parity	gap	Device and peripheral support	yes	P2	add to desk	no	no	no
 igt-gpu-tools	base	gap	Power, sensors, and monitoring	yes	P2	add to desk	no	no	no
 integritysetup	parity	gap	File systems and storage	yes	P1	add to desk	no	no	no
 intel-gmmlib	parity	gap	Audio and Bluetooth	yes	P1	add to desk	no	no	no
@@ -219,7 +219,7 @@ iwlwifi-dvm-firmware	hardware	gap	Firmware and microcode	yes	P1	add to hardware	
 iwlwifi-mld-firmware	hardware	gap	Firmware and microcode	yes	P1	add to hardware	no	no	no
 iwlwifi-mvm-firmware	hardware	gap	Firmware and microcode	yes	P1	add to hardware	no	no	no
 just	base	gap	Command-line tools	yes	P2	add to desk	no	no	no
-kanata	parity	gap	Input methods and remap	yes	P3	add to desk	no	no	no
+kanata	parity	gap	Input, remap, and accessibility	yes	P1	add to desk	no	no	no
 keyutils	parity	gap	Security and smartcard	yes	P1	add to desk	no	no	no
 kmscon	parity	gap	File systems and storage	optional (console/splash)	P3	decision (optional)	no	no	no
 kmscon-pango	parity	gap	File systems and storage	optional (console/splash)	P3	decision (optional)	no	no	no
@@ -244,12 +244,12 @@ libcamera-gstreamer	base	gap	Audio and Bluetooth	yes	P2	add to desk	no	no	no
 libcamera-tools	base	gap	Audio and Bluetooth	yes	P1	add to desk	no	no	no
 libcamera-v4l2	parity	gap	Audio and Bluetooth	yes	P1	add to desk	no	no	no
 libertas-firmware	hardware	gap	Firmware and microcode	yes	P1	add to hardware	no	no	no
-libhangul	parity	gap	Input methods and remap	yes	P2	add to desk	no	no	no
+libhangul	parity	gap	Input, remap, and accessibility	yes	P1	add to desk	no	no	no
 libieee1284	parity	gap	Printing and scanning	yes	P1	add to desk	no	no	no
-libimobiledevice-utils	parity	gap	Input methods and remap	yes	P2	add to desk	no	no	no
+libimobiledevice-utils	parity	gap	Device and peripheral support	yes	P2	add to desk	no	no	no
 libnma	parity	gap	Networking	yes	P1	add to desk	no	no	no
 libpcap	parity	gap	Networking	yes	P1	add to desk	no	no	no
-libpinyin	parity	gap	Input methods and remap	yes	P2	add to desk	no	no	no
+libpinyin	parity	gap	Input, remap, and accessibility	yes	P1	add to desk	no	no	no
 libratbag-ratbagd	base	gap	Device and peripheral support	yes	P3	add to desk	no	no	no
 libsane-airscan	parity	gap	Printing and scanning	yes	P2	add to desk	no	no	no
 libsane-hpaio	parity	gap	Printing and scanning	yes	P2	add to desk	no	no	no
@@ -258,9 +258,9 @@ libswscale-free	parity	present	Media, codecs, and GPU	yes	P2	already present	no	
 libuser	parity	gap	Networking	yes	P2	add to desk	no	no	no
 libva-intel-media-driver	parity	gap	Audio and Bluetooth	yes	P1	add to desk	no	no	no
 libva-utils	base	gap	Audio and Bluetooth	yes	P1	add to desk	no	no	no
-libvirt-client	parity	gap	Virtualisation and containers	yes	P2	add to desk if virtualisation is in scope	no	no	no
-libvirt-daemon-config-network	parity	gap	Virtualisation and containers	yes	P2	add to desk if virtualisation is in scope	no	no	no
-libvirt-daemon-kvm	parity	gap	Virtualisation and containers	yes	P2	add to desk if virtualisation is in scope	no	no	no
+libvirt-client	parity	gap	Virtual machines and guest agents	yes	P2	pilot with VMM Flatpak	no	no	no
+libvirt-daemon-config-network	parity	gap	Virtual machines and guest agents	yes	P2	pilot with VMM Flatpak	no	no	no
+libvirt-daemon-kvm	parity	gap	Virtual machines and guest agents	yes	P2	pilot with VMM Flatpak	no	no	no
 libvpl	parity	present	Audio and Bluetooth	yes	P2	already present	no	no	no
 libxcrypt-compat	base	gap	Base, boot, and system	yes	P2	add to desk	no	no	no
 linux-atm-libs	parity	gap	Base, boot, and system	yes	P2	add to desk	no	no	no
@@ -272,8 +272,8 @@ lshw	parity	gap	Power, sensors, and monitoring	yes	P2	add to desk	no	no	no
 lsof	parity	gap	Power, sensors, and monitoring	yes	P2	add to desk	no	no	no
 lz4	parity	gap	Command-line tools	yes	P1	add to desk	no	no	no
 lzip	parity	gap	Command-line tools	yes	P1	add to desk	no	no	no
-m17n-db	parity	gap	Input methods and remap	yes	P2	add to desk	no	no	no
-m17n-lib	parity	gap	Input methods and remap	yes	P2	add to desk	no	no	no
+m17n-db	parity	gap	Input, remap, and accessibility	yes	P1	add to desk	no	no	no
+m17n-lib	parity	gap	Input, remap, and accessibility	yes	P1	add to desk	no	no	no
 m4	parity	gap	Build tooling	no (build-time)	-	out of scope (build-time)	no	yes	no
 make	base	gap	Build tooling	no (build-time)	-	out of scope (build-time)	no	yes	no
 malcontent-tools	parity	gap	Desktop integration and applications	yes	P2	add to desk	no	no	no
@@ -282,7 +282,7 @@ man-pages	parity	gap	Command-line tools	yes	P1	add to desk	no	no	no
 mesa-libGLU	base	gap	Media, codecs, and GPU	yes	P1	add to desk	no	no	no
 meson	build	gap	Build tooling	no (build-time)	-	out of scope (build-time)	no	yes	no
 microcode_ctl	hardware	gap	Firmware and microcode	yes	P1	add to hardware	no	no	no
-mozc	base	gap	Input methods and remap	yes	P2	add to desk	no	no	no
+mozc	base	gap	Input, remap, and accessibility	yes	P1	add to desk	no	no	no
 mpage	parity	gap	Printing and scanning	yes	P2	add to desk	no	no	no
 mtr	parity	gap	Command-line tools	yes	P2	add to desk	no	no	no
 mutter	gnome	present	GNOME	no (GNOME)	-	already present	yes	no	no
@@ -304,10 +304,10 @@ nss-mdns	services	present	Networking	yes	P2	already present	no	no	no
 numactl	parity	gap	Power, sensors, and monitoring	yes	P2	add to desk	no	no	no
 nvme-cli	parity	gap	Power, sensors, and monitoring	yes	P2	add to desk	no	no	no
 nvtop	parity	gap	Power, sensors, and monitoring	yes	P2	add to desk	no	no	no
-oo7-cli	parity	gap	Security and smartcard	optional (GNOME-adjacent)	P3	decision (optional)	yes	no	no
-oo7-daemon	parity	gap	Security and smartcard	optional (GNOME-adjacent)	P3	decision (optional)	yes	no	no
-oo7-portal	parity	gap	Security and smartcard	optional (GNOME-adjacent)	P3	decision (optional)	yes	no	no
-open-vm-tools	parity	gap	Virtualisation and containers	yes	P2	add to desk	no	no	no
+oo7-cli	parity	gap	Security and smartcard	yes (Secret Service, approved)	P1	add to desk/services, configure PAM and portal	no	no	no
+oo7-daemon	parity	gap	Security and smartcard	yes (Secret Service, approved)	P1	add to desk/services, configure PAM and portal	no	no	no
+oo7-portal	parity	gap	Security and smartcard	yes (Secret Service, approved)	P1	add to desk/services, configure PAM and portal	no	no	no
+open-vm-tools	parity	gap	Virtual machines and guest agents	yes	P3	defer until VM use case is confirmed	no	no	no
 openal-soft	parity	present	Audio and Bluetooth	yes	P2	already present	no	no	no
 openconnect	parity	gap	Networking	yes	P1	add to desk	no	no	no
 openh264	parity	present	Audio and Bluetooth	yes	P2	already present	no	no	no
@@ -319,9 +319,9 @@ openvpn	parity	gap	Networking	yes	P1	add to desk	no	no	no
 orca	parity	gap	GNOME	no (GNOME)	-	out of scope (GNOME)	yes	no	no
 ostree	parity	present	Base, boot, and system	yes	P2	already present	no	no	no
 ostree-libs	parity	present	Base, boot, and system	yes	P2	already present	no	no	no
-pam-u2f	parity	gap	Input methods and remap	yes	P2	add to desk	no	no	no
-pam_oo7	parity	gap	Security and smartcard	optional (GNOME-adjacent)	P3	decision (optional)	yes	no	no
-pamu2fcfg	parity	gap	Input methods and remap	yes	P2	add to desk	no	no	no
+pam-u2f	parity	gap	Security and smartcard	yes	P1	add to desk	no	no	no
+pam_oo7	parity	gap	Security and smartcard	yes (Secret Service, approved)	P1	add to desk/services, configure PAM and portal	no	no	no
+pamu2fcfg	parity	gap	Security and smartcard	yes	P1	add to desk	no	no	no
 papers-libs	parity	gap	GNOME	no (GNOME)	-	out of scope (GNOME)	yes	no	no
 papers-nautilus	parity	gap	GNOME	no (GNOME)	-	out of scope (GNOME)	yes	no	no
 papers-thumbnailer	parity	gap	GNOME	no (GNOME)	-	out of scope (GNOME)	yes	no	no
@@ -353,8 +353,8 @@ python3-charset-normalizer	parity	gap	Command-line tools	yes	P1	add to desk	no	n
 python3-gnome-ponytail-daemon	base	gap	GNOME	no (GNOME)	-	out of scope (GNOME)	yes	no	no
 python3-idna	parity	gap	Command-line tools	yes	P1	add to desk	no	no	no
 python3-pip	parity	gap	Command-line tools	yes	P1	add to desk	no	no	no
-qemu-guest-agent	parity	gap	Virtualisation and containers	yes	P2	add to desk	no	no	no
-qemu-kvm	parity	gap	Virtualisation and containers	yes	P2	add to desk if virtualisation is in scope	no	no	no
+qemu-guest-agent	parity	gap	Virtual machines and guest agents	yes	P2	pilot with VMM Flatpak	no	no	no
+qemu-kvm	parity	gap	Virtual machines and guest agents	yes	P2	pilot with VMM Flatpak	no	no	no
 qt6-qtbase	parity	gap	Desktop integration and applications	yes	P2	add to desk	no	no	no
 quota	parity	gap	File systems and storage	yes	P2	add to desk	no	no	no
 rc-tools	parity	gap	Power, sensors, and monitoring	yes	P2	add to desk	no	no	no
@@ -380,13 +380,13 @@ soundtouch	parity	present	Audio and Bluetooth	yes	P2	already present	no	no	no
 speech-dispatcher	parity	gap	GNOME	no (GNOME)	-	out of scope (GNOME)	yes	no	no
 speech-dispatcher-espeak-ng	parity	gap	GNOME	no (GNOME)	-	out of scope (GNOME)	yes	no	no
 speech-dispatcher-utils	parity	gap	GNOME	no (GNOME)	-	out of scope (GNOME)	yes	no	no
-spice-vdagent	parity	gap	Virtualisation and containers	yes	P2	add to desk	no	no	no
+spice-vdagent	parity	gap	Virtual machines and guest agents	yes	P3	defer until VM use case is confirmed	no	no	no
 splix	parity	gap	Printing and scanning	yes	P2	add to desk	no	no	no
 sqlite	parity	gap	Command-line tools	yes	P1	add to desk	no	no	no
 squashfs-tools	base	gap	File systems and storage	yes	P2	add to desk	no	no	no
 stix-fonts	parity	gap	Fonts and languages	yes	P1	add to desk	no	no	no
 stoken-libs	parity	gap	Networking	yes	P1	add to desk	no	no	no
-sudo-rs	parity	gap	Base, boot, and system	decision (Utah/Bluefin identity)	P3	decision (not a package add)	no	no	no
+sudo-rs	parity	gap	Base, boot, and system	yes (swap, approved)	P1	swap, not add	no	no	no
 switcheroo-control	base	present	Desktop integration and applications	yes	P2	already present	no	no	no
 syncthing	parity	gap	Command-line tools	yes	P2	add to desk	no	no	no
 sysprof-cli	parity	gap	Power, sensors, and monitoring	yes	P2	add to desk	no	no	no
@@ -394,7 +394,7 @@ sysstat	parity	gap	Power, sensors, and monitoring	yes	P1	add to desk	no	no	no
 system-config-printer-libs	parity	gap	Printing and scanning	yes	P1	add to desk	no	no	no
 system-config-printer-udev	parity	gap	Printing and scanning	yes	P1	add to desk	no	no	no
 systemd-boot-unsigned	services	gap	Base, boot, and system	yes	P1	add to desk	no	no	no
-systemd-container	parity	gap	Virtualisation and containers	yes	P2	add to desk if virtualisation is in scope	no	no	no
+systemd-container	parity	gap	Containers	yes	P1	add to desk	no	no	no
 systemd-resolved	services	gap	Base, boot, and system	yes	P1	add to desk	no	no	no
 tailscale	services	gap	Networking	yes	P1	add to desk	no	no	no
 tcl	parity	gap	Build tooling	no (build-time)	-	out of scope (build-time)	no	yes	no
@@ -403,7 +403,7 @@ tealdeer	parity	gap	Command-line tools	yes	P2	add to desk	no	no	no
 thermald	parity	gap	Power, sensors, and monitoring	yes	P1	add to desk	no	no	no
 tiptop	parity	gap	Power, sensors, and monitoring	yes	P2	add to desk	no	no	no
 tmux	parity	gap	Command-line tools	yes	P1	add to desk	no	no	no
-toolbox	parity	gap	Virtualisation and containers	yes	P2	add to desk if virtualisation is in scope	no	no	no
+toolbox	parity	gap	Containers	yes	P1	add to desk	no	no	no
 totem-pl-parser	parity	gap	Audio and Bluetooth	yes	P1	add to desk	no	no	no
 tpm2-tools	parity	gap	Security and smartcard	yes	P1	add to desk	no	no	no
 trace-cmd	parity	gap	Power, sensors, and monitoring	yes	P2	add to desk	no	no	no
@@ -417,10 +417,10 @@ util-linux-script	parity	gap	Base, boot, and system	yes	P1	add to desk	no	no	no
 v4l-utils	parity	gap	Audio and Bluetooth	yes	P1	add to desk	no	no	no
 veritysetup	parity	gap	File systems and storage	yes	P1	add to desk	no	no	no
 vim-enhanced	parity	gap	Command-line tools	yes	P1	add to desk	no	no	no
-virtiofsd	parity	gap	Virtualisation and containers	yes	P2	add to desk if virtualisation is in scope	no	no	no
+virtiofsd	parity	gap	Virtual machines and guest agents	yes	P2	pilot with VMM Flatpak	no	no	no
 vpnc	parity	gap	Networking	yes	P1	add to desk	no	no	no
 vpnc-script	parity	gap	Networking	yes	P1	add to desk	no	no	no
-waypipe	base	gap	Virtualisation and containers	yes	P2	add to desk if virtualisation is in scope	no	no	no
+waypipe	base	gap	Virtual machines and guest agents	yes	P3	defer until VM use case is confirmed	no	no	no
 wget2	parity	gap	Command-line tools	yes	P1	add to desk	no	no	no
 wget2-wget	parity	gap	Command-line tools	yes	P1	add to desk	no	no	no
 which	parity	present	Command-line tools	yes	P2	already present	no	no	no
@@ -438,7 +438,7 @@ xorriso	base	gap	File systems and storage	yes	P2	add to desk	no	no	no
 xxd	parity	gap	Command-line tools	yes	P1	add to desk	no	no	no
 xxhash	parity	gap	Command-line tools	yes	P1	add to desk	no	no	no
 xz-lzma-compat	parity	gap	Command-line tools	yes	P1	add to desk	no	no	no
-ydotool	parity	gap	Input methods and remap	yes	P3	add to desk	no	no	no
+ydotool	parity	gap	Input, remap, and accessibility	yes	P1	add to desk	no	no	no
 yelp-libs	gnome	gap	GNOME	no (GNOME)	-	out of scope (GNOME)	yes	no	no
 yelp-xsl	gnome	gap	GNOME	no (GNOME)	-	out of scope (GNOME)	yes	no	no
 zenity	base	gap	Desktop integration and applications	yes	P2	add to desk	no	no	no

@@ -4,7 +4,7 @@
 # Usage:
 #   scripts/test-headless.sh [--image NAME] [--no-build]
 #
-# The script checks the 206-package manifest contract on the host, checks the
+# The script checks the 222-package manifest contract on the host, checks the
 # installed image contract and desk version, then runs four in-container
 # scenarios: boot, interactive (Xwayland, input, screenshot, clipboard), idle
 # lock, and the desk-session wrapper with autostart. It prints PASS/FAIL per
@@ -128,7 +128,7 @@ check_manifest() {
         printf '%s\n' "$out"
         return 1
     }
-    printf '%s\n' "$out" | grep -q 'validated 206 contract packages' \
+    printf '%s\n' "$out" | grep -q 'validated 222 contract packages' \
         || { printf '%s\n' "$out"; return 1; }
     printf '%s\n' "$out" | grep -q 'documented as unavailable: 0' \
         || { printf '%s\n' "$out"; return 1; }
@@ -142,7 +142,7 @@ check_install_manifest() {
         printf '%s\n' "$out"
         return 1
     }
-    printf '%s\n' "$out" | grep -q 'validated 206 contract packages' \
+    printf '%s\n' "$out" | grep -q 'validated 222 contract packages' \
         || { printf '%s\n' "$out"; return 1; }
     printf '%s\n' "$out" | grep -q 'documented as unavailable: 0' \
         || { printf '%s\n' "$out"; return 1; }
@@ -154,7 +154,7 @@ check_image_verifier() {
     out=$(podman run --rm --network=none "$IMAGE" bash -lc \
         '/usr/local/libexec/meja-verify-rpm-contract /usr/share/meja/base.toml /usr/share/meja/meja.toml' 2>&1) \
         || { printf '%s\n' "$out"; return 1; }
-    printf '%s\n' "$out" | grep -q 'verified 206 contract packages and the DEsk session files' \
+    printf '%s\n' "$out" | grep -q 'verified 222 contract packages and the DEsk session files' \
         || { printf '%s\n' "$out"; return 1; }
     printf '%s\n' "$out"
 }

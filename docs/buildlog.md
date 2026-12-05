@@ -684,3 +684,77 @@ The container has no systemd user manager, so the oo7 systemd user units, the `P
 ### Recommendation
 
 Defer the swap. Do not ship oo7 as an add-on beside gnome-keyring. The RPM install is clean, but the runtime is a two-daemon collision and the portal remains on gnome-keyring. The only acceptable path is a replace: remove gnome-keyring and its autostart and units, install oo7-daemon and pam_oo7, rebuild or reconfigure oo7-portal for a non-GNOME session, add a real authselect feature or package-maintained PAM drop-in, run the VM test matrix, and prove the rollback. The risk I would accept is a beta Secret Service regression and a keyring migration failure, but only after the portal and PAM tests pass and the rollback is proven. Without those, I would not accept the risk of a login lockout or two secret stores.
+
+## 22. U7: Batch 2b, IBus and input set
+
+The unit adds 16 packages to `[desk]`: the IBus framework and GTK module (`ibus-gtk4`, `ibus-typing-booster`, `emoji-picker`), the Korean engine (`ibus-hangul`, `libhangul`), the Chinese engine (`ibus-libpinyin`, `libpinyin`), the Japanese engines (`ibus-anthy`, `anthy-unicode`, `mozc`, `ibus-mozc`), the remappers and accessibility tools (`kanata`, `ydotool`, `brltty`), and the m17n data libraries (`m17n-db`, `m17n-lib`). It also fixes the `ibus-mozc` classification in `scripts/utah-parity.py`. The contract moves from 206 to 222 packages. The image build verifies 222 contract packages and the DEsk session files.
+
+### The ibus-mozc finding
+
+`mozc` ships only `/usr/libexec/mozc/mozc_server` and `mozc_tool`. It does not ship an IBus engine. The IBus bridge is a separate package, `ibus-mozc`, which ships `/usr/libexec/ibus-engine-mozc`. Without `ibus-mozc`, the Japanese IBus engine does not register, so the Japanese half of the first language wave is non-functional. `ibus-mozc` is available in utah-packages at `2.29.5111.102-22.hum1.bfin`. The manifest comment records this. The package is the 16th addition.
+
+The classification fix: `scripts/utah-parity.py` listed `ibus-mozc` in the GNOME set, which is wrong because it is an IBus engine bridge, not a GNOME package. The change removes it from the GNOME set and the GNOME component map, adds it to the Input, remap, and accessibility component map, and leaves it in the P1 set because it was already there. No other classification was touched.
+
+### Counts
+
+The pre-build TSV regeneration used the old 1125-name image snapshot, so the 16 manifest packages were still gaps. It showed 382 runtime rows, 220 present, 162 gaps, 22 P1 gaps, 46 GNOME rows, and an 18-row Input component. The final TSV regeneration used the new 1184-name snapshot. The final counts are 444 contract rows, 382 runtime rows, 236 present, 146 gaps, 6 P1 gaps, 122 P2 gaps, 18 P3 gaps, 0 unprioritized, 46 GNOME rows, 10 build rows, 5 unavailable rows, and 0 unassigned. The Input component is 18 rows: 16 present, 2 gaps (`evtest` P2 and `fcitx5-gtk` P3). `ibus-mozc` is an Input row, present, P1.
+
+The 16 new packages close 16 P1 gaps. The pre-build P1 count was 22 because the classification move added `ibus-mozc` as a new runtime P1 gap while the old snapshot still had the 16 manifest packages as gaps. The final P1 count is 6: the four `oo7` packages, `sudo-rs`, and `power-profiles-daemon`.
+
+### Build result
+
+The build ran in tmux session `meja-u7-build` with the log `build/logs/image-build-u7.log`. `podman build -t meja:test .` completed successfully. The image ID is `9bb79e15355c0baa7ee78cf62155578e53a3d13a4d8fabada3845b3abbd050fe`. The build took about 6 minutes. The log contains `verified 222 contract packages and the DEsk session files` and `Successfully tagged localhost/meja:test`. There was no disk error and no cleanup rebuild.
+
+### Headless result
+
+The suite ran in tmux session `meja-u7-headless` with the log `build/logs/headless-u7.log`. The result is `Host checks: 5 passed, 0 failed`, `Scenarios: 4 passed, 0 failed`, `OVERALL: PASS`, and `EXIT=0`. The scenarios are boot (8 checks), interactive (8 checks), idle (3 checks), and session (4 checks). This is a desktop smoke test only. It does not test IBus input. The `scripts/test-headless.sh` header and three grep strings were updated from 206 to 222.
+
+### Package checks
+
+The 16 NEVRAs are:
+
+```text
+anthy-unicode-1.0.0.20260213-1.hum1.bfin.x86_64
+brltty-6.9.1-9.hum1.bfin.x86_64
+emoji-picker-2.31.6-1.hum1.bfin.noarch
+ibus-anthy-1.5.18-1.hum1.bfin.x86_64
+ibus-gtk4-1.5.35~beta2-2.hum1.bfin.x86_64
+ibus-hangul-1.5.5-13.hum1.bfin.x86_64
+ibus-libpinyin-1.16.6-1.hum1.bfin.x86_64
+ibus-mozc-2.29.5111.102-22.hum1.bfin.x86_64
+ibus-typing-booster-2.31.6-1.hum1.bfin.noarch
+kanata-1.12.0-1.hum1.bfin.x86_64
+libhangul-0.2.0-1.hum1.bfin.x86_64
+libpinyin-2.11.92-1.hum1.bfin.x86_64
+m17n-db-1.8.17-1.hum1.bfin.noarch
+m17n-lib-1.8.7-1.hum1.bfin.x86_64
+mozc-2.29.5111.102-22.hum1.bfin.x86_64
+ydotool-1.0.4-11.hum1.bfin.x86_64
+```
+
+`ibus` is `1.5.35~beta2-2.hum1.bfin`. The `ibus-gtk4` package is the beta `1.5.35~beta2-2`. That beta status is noted here and in the manifest.
+
+The exact checks are in `build/logs/ibus-u7.log`. The key results are:
+
+- `ibus-daemon --version` prints `ibus-daemon - Version 1.5.35-beta2` and exits 0.
+- `ibus-gtk4-cli` is not installed; the command reports `ibus-gtk4-cli: not found`.
+- `ibus-hangul` is not on `PATH`, but `/usr/libexec/ibus-engine-hangul` exists and is executable.
+- `ibus-libpinyin` is not on `PATH`, but `/usr/libexec/ibus-engine-libpinyin` exists and is executable.
+- `ibus-anthy` is not on `PATH`, but `/usr/libexec/ibus-engine-anthy` exists and is executable.
+- `/usr/libexec/ibus-engine-mozc` exists and is executable.
+- `/usr/libexec/mozc/mozc_server` exists and is executable.
+- `kanata --version` prints `kanata 1.12.0` and exits 0.
+- `ydotool --version` prints `ydotool: Unknown command: --version` and `Run 'ydotool help' if you want a command list`, and exits 1. The package still provides `/usr/bin/ydotool`; the version flag is not supported by this build.
+- `brltty --version` prints `BRLTTY 6.9.1 rev BRLTTY-6.9.1 [https://brltty.app/]` and exits 0. It also prints brltty daemon and log lines.
+
+### Dry run
+
+The dry run is in `build/logs/resolve-u7.log`. The command resolved 222 runtime and build packages on the pinned base. The transaction installs 59 packages, downloads 96 MiB, adds 423 MiB, and removes 0 bytes. All 16 packages are in the install list. There is no conflict and no removal. The command did not use `--allowerasing`.
+
+### No IBus functional test
+
+The host has `/dev/dri`. The `meja:test` container does not expose it: `podman run --rm localhost/meja:test ls -d /dev/dri` returns `ls: cannot access '/dev/dri': No such file or directory`. The container has no session, no keyboard, no display, and no Wayland seat. The headless suite uses pixman and an X11 XTest probe through Xwayland. It does not test the compositor seat's keyboard path or IBus input. The real test (candidate window, commit, one GTK app, one Qt app, one terminal app, and a real keyboard) needs a GL/DRM host with a session and a real keyboard. No IBus functional test was possible in this unit. No engine loads and no input works is claimed.
+
+### Matrix and docs refresh
+
+The new snapshot is `docs/matrices/meja-rpms.txt` with 1184 names. The regenerated TSV has 444 contract rows and passes `python3 scripts/utah-parity.py --check` and `./scripts/test-utah-parity.sh`. The counts table, component table, area table, section 6 table and prose, and the regeneration section in `docs/matrices/UTAH-PARITY.md` were updated to the final TSV. The current-state lines in `AGENTS.md`, `docs/glossary.md`, and `docs/headless-testing.md`, the `scripts/test-headless.sh` grep strings, and `docs/decisions.md` D24 and D25 were updated to the 222-package contract and the final matrix counts. Historical entries keep their original counts.

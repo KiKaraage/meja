@@ -52,7 +52,7 @@ nautilus nautilus-gsconnect localsearch yelp-libs yelp-xsl gvfs-afc gvfs-gphoto2
 gvfs-gphoto2 gvfs-mtp gvfs-nfs orca papers-libs papers-nautilus papers-thumbnailer
 speech-dispatcher speech-dispatcher-espeak-ng speech-dispatcher-utils
 gnome-disk-utility gnome-epub-thumbnailer glycin-thumbnailer adw-gtk3-theme
-adwaita-fonts-all google-noto-sans-cjk-vf-fonts ibus-mozc ibus-unikey
+adwaita-fonts-all google-noto-sans-cjk-vf-fonts ibus-unikey
 gnome-keyring gnome-keyring-pam
 """.split())
 
@@ -149,8 +149,8 @@ COMPONENT_MAP: dict[str, set[str]] = {
     """.split()),
     "Input, remap, and accessibility": set("""
         anthy-unicode fcitx5-gtk ibus-anthy ibus-gtk4 ibus-hangul
-        ibus-libpinyin ibus-typing-booster libhangul libpinyin m17n-db
-        m17n-lib mozc emoji-picker kanata ydotool brltty evtest
+        ibus-libpinyin ibus-mozc ibus-typing-booster libhangul libpinyin
+        m17n-db m17n-lib mozc emoji-picker kanata ydotool brltty evtest
     """.split()),
     "Security and smartcard": set("""
         opensc pcsc-lite pcsc-lite-ccid pkcs11-helper tpm2-tools fprintd
@@ -256,7 +256,7 @@ COMPONENT_MAP: dict[str, set[str]] = {
         gvfs-mtp gvfs-nfs orca papers-libs papers-nautilus papers-thumbnailer
         speech-dispatcher speech-dispatcher-espeak-ng speech-dispatcher-utils
         gnome-disk-utility gnome-epub-thumbnailer glycin-thumbnailer adw-gtk3-theme
-        adwaita-fonts-all google-noto-sans-cjk-vf-fonts ibus-mozc ibus-unikey
+        adwaita-fonts-all google-noto-sans-cjk-vf-fonts ibus-unikey
         gnome-keyring gnome-keyring-pam gnome-shell-extension-background-logo
         gsettings-desktop-schemas
     """.split()),

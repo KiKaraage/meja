@@ -264,6 +264,33 @@ packages = [
     # PAM askpass: openssh-askpass.
     "openssh-askpass",
 
+    # IBus, input, and accessibility (Utah parity P1).
+    # IBus framework and GTK module: ibus-gtk4, ibus-typing-booster, and
+    # emoji-picker.
+    "ibus-gtk4",
+    "ibus-typing-booster",
+    "emoji-picker",
+    # Korean engine: ibus-hangul and libhangul.
+    "ibus-hangul",
+    "libhangul",
+    # Chinese engine: ibus-libpinyin and libpinyin.
+    "ibus-libpinyin",
+    "libpinyin",
+    # Japanese engines: ibus-anthy and anthy-unicode for Anthy, mozc for
+    # the Mozc engine, and ibus-mozc, which is the IBus engine bridge that
+    # registers mozc as an IBus engine. mozc alone ships no IBus engine.
+    "ibus-anthy",
+    "anthy-unicode",
+    "mozc",
+    "ibus-mozc",
+    # Remappers and accessibility: kanata, ydotool, and brltty.
+    "kanata",
+    "ydotool",
+    "brltty",
+    # m17n data libraries used by the IBus engines.
+    "m17n-db",
+    "m17n-lib",
+
     # Container tools (Utah parity P1).
     # buildah builds and runs OCI containers.
     "buildah",

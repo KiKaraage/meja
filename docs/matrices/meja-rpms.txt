@@ -1,6 +1,6 @@
-# Meja image: localhost/meja:test (image ID ce7a69e682cea02d800268836794cf981cb9a5f9f465a161b8353a343edb1aee).
+# Meja image: localhost/meja:test (image ID 9bb79e15355c0baa7ee78cf62155578e53a3d13a4d8fabada3845b3abbd050fe).
 # Captured 2026-12-05 with rpm -qa --qf '%{NAME}\n'.
-# 1125 packages.
+# 1184 packages.
 ModemManager
 ModemManager-glib
 NetworkManager
@@ -36,6 +36,7 @@ alsa-utils
 alternatives
 amd-gpu-firmware
 amd-ucode-firmware
+anthy-unicode
 appstream
 argyllcms
 argyllcms-data
@@ -73,6 +74,8 @@ boost-thread
 bootc
 bootupd
 brcmfmac-firmware
+brlapi
+brltty
 btrfs-progs
 bubblewrap
 buildah
@@ -89,6 +92,8 @@ checkpolicy
 chrony
 cirrus-audio-firmware
 cjson
+cldr-emoji-annotation
+cldr-emoji-annotation-dtd
 cloud-utils-growpart
 codec2
 color-filesystem
@@ -146,6 +151,7 @@ dnf5
 dnf5daemon-server
 dns-root-data
 dosfstools
+double-conversion
 dracut
 duktape
 e2fsprogs
@@ -157,6 +163,7 @@ elfutils-debuginfod-client
 elfutils-libelf
 elfutils-libs
 emacs-filesystem
+emoji-picker
 enchant2
 ethtool
 evolution-data-server
@@ -238,6 +245,7 @@ glibc-common
 glibc-gconv-extra
 glibc-langpack-en
 glibc-minimal-langpack
+glx-utils
 glycin-libs
 glycin-loaders
 gmp
@@ -313,6 +321,7 @@ gstreamer1-plugins-bad-free-libs
 gstreamer1-plugins-base
 gstreamer1-plugins-good
 gtk-update-icon-cache
+gtk2
 gtk3
 gtk4
 gupnp
@@ -355,9 +364,17 @@ hwinfo-libs
 hwloc-libs
 hyphen
 ibus
+ibus-anthy
+ibus-anthy-python
+ibus-gtk2
 ibus-gtk3
+ibus-gtk4
+ibus-hangul
+ibus-libpinyin
 ibus-libs
+ibus-mozc
 ibus-setup
+ibus-typing-booster
 iio-sensor-proxy
 ilbc
 inih
@@ -387,6 +404,9 @@ javascriptcoregtk6.0
 jbigkit-libs
 json-c
 json-glib
+kanata
+kasumi-common
+kasumi-unicode
 kbd
 kbd-legacy
 kbd-misc
@@ -399,10 +419,12 @@ keyutils-libs
 kmod
 kmod-libs
 krb5-libs
+kyotocabinet-libs
 lame-libs
 langpacks-core-en
 langpacks-en
 langpacks-fonts-en
+langtable
 lcms
 lcms-libs
 lcms2
@@ -473,6 +495,7 @@ libcanberra
 libcanberra-backend-alsa
 libcanberra-backend-gstreamer
 libcanberra-backend-pulse
+libcanberra-gtk2
 libcanberra-gtk3
 libcap
 libcap-ng
@@ -537,6 +560,7 @@ libgudev
 libgusb
 libgweather
 libgxps
+libhangul
 libheif
 libibverbs
 libical
@@ -593,6 +617,8 @@ libosinfo
 libpcap
 libpciaccess
 libphonenumber
+libpinyin
+libpinyin-data
 libpipeline
 libpkgconf
 libplist
@@ -686,6 +712,7 @@ libxcb
 libxcrypt
 libxcvt
 libxkbcommon
+libxkbcommon-x11
 libxkbfile
 libxml2
 libxml2-16
@@ -714,6 +741,8 @@ lz4
 lz4-libs
 lzip
 lzo
+m17n-db
+m17n-lib
 mailcap
 malcontent
 malcontent-control
@@ -732,6 +761,7 @@ mesa-vulkan-drivers
 microcode_ctl
 mobile-broadband-provider-info
 mokutil
+mozc
 mozjs140
 mpdecimal
 mpfr
@@ -811,6 +841,8 @@ pciutils
 pciutils-libs
 pcre2
 pcre2-syntax
+pcre2-utf16
+pcre2-utf32
 pcsc-lite
 pcsc-lite-ccid
 pcsc-lite-libs
@@ -893,11 +925,13 @@ poppler-data
 poppler-glib
 poppler-utils
 popt
+portaudio
 powertop
 ppp
 procps-ng
 protobuf-c
 protobuf-cpp
+protobuf3
 psmisc
 publicsuffix-list-dafsa
 pulseaudio
@@ -909,18 +943,25 @@ pv
 python-pip-wheel
 python-unversioned-command
 python3
+python3-anyio
 python3-argcomplete
 python3-audit
 python3-cairo
+python3-certifi
 python3-charset-normalizer
 python3-cups
 python3-dbus
 python3-distro
+python3-enchant
 python3-firewall
 python3-gobject
 python3-gobject-base
+python3-h11
+python3-httpcore
+python3-httpx
 python3-ibus
 python3-idna
+python3-langtable
 python3-libs
 python3-libselinux
 python3-libsemanage
@@ -931,15 +972,26 @@ python3-pam
 python3-pillow
 python3-pip
 python3-policycoreutils
+python3-pyatspi
+python3-pyaudio
 python3-pyinotify
 python3-pyudev
+python3-pyxdg
+python3-rapidfuzz
+python3-regex
 python3-setools
+python3-typing-extensions
 qcom-wwan-firmware
 qemu-common
 qemu-device-display-virtio-gpu
 qemu-device-display-virtio-vga
 qemu-kvm-core
 qemu-system-x86-core
+qt-settings
+qt5-filesystem
+qt5-qtbase
+qt5-qtbase-common
+qt5-qtbase-gui
 rav1e-libs
 rdma-core-common
 readline
@@ -1032,6 +1084,7 @@ udftools
 udisks2
 unbound-anchor
 unbound-libs
+unicode-ucd
 unzip
 upower
 upower-libs
@@ -1087,6 +1140,8 @@ wlroots0.18
 wpa_supplicant
 wsdd
 xcb-util
+xcb-util-image
+xcb-util-keysyms
 xcb-util-renderutil
 xcb-util-wm
 xdg-dbus-proxy
@@ -1112,6 +1167,7 @@ xorg-x11-xauth
 xorg-x11-xinit
 xprop
 xrdb
+xrefresh
 xvidcore
 xxd
 xxhash
@@ -1119,9 +1175,12 @@ xxhash-libs
 xz
 xz-libs
 xz-lzma-compat
+ydotool
 zchunk-libs
 zeromq
 zimg
+zinnia
+zinnia-tomoe-ja
 zip
 zlib-ng-compat
 zstd

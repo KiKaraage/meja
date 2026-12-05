@@ -48,14 +48,15 @@ Acceptance: the spike document exists, cites the files and protocol names, and a
 - [ ] Run `./scripts/test-headless.sh` in a tmux session with the log in `build/logs/`.
 - [ ] Update every contract count from 55 to 185: `AGENTS.md`, `docs/glossary.md`, `docs/headless-testing.md`, `docs/decisions.md` D24, and the grep strings in `scripts/test-headless.sh`. Leave historical build log entries as they are.
 - [ ] Add a `docs/buildlog.md` section for this batch with the build result and the test result.
-- [ ] Do not regenerate the matrix. That is U3.
+- [ ] Regenerate the TSV in the same commit: `python3 scripts/utah-parity.py --out docs/matrices/utah-parity.tsv`. The TSV records manifest membership, so a manifest change makes `utah-parity.py --check` drift. The only expected TSV diff is `in_meja_manifest` flipping from `no` to `yes` for the added packages.
+- [ ] Do not refresh `docs/matrices/meja-rpms.txt` and do not change the matrix counts. That is U3.
 
-Acceptance: `podman build -t meja:test .` ends with `verified 185 contract packages`, `python3 scripts/verify-rpm-contract.py --check packages/base.toml packages/meja.toml` and `python3 scripts/install-packages.py --check packages/base.toml packages/meja.toml` both report 185 and 0 unavailable, `./scripts/test-headless.sh` passes every check, and `./scripts/test-utah-parity.sh` still passes at the old counts because the TSV is untouched. Commit message: `packages: add the safe P1 parity surface`.
+Acceptance: `podman build -t meja:test .` ends with `verified 185 contract packages`, `python3 scripts/verify-rpm-contract.py --check packages/base.toml packages/meja.toml` and `python3 scripts/install-packages.py --check packages/base.toml packages/meja.toml` both report 185 and 0 unavailable, `./scripts/test-headless.sh` passes every check, and `./scripts/test-utah-parity.sh` passes with the old counts because the image snapshot is unchanged. Commit message: `packages: add the safe P1 parity surface`.
 
 ### U3: Matrix refresh after U2
 
 - [ ] Export the new image package list to `docs/matrices/meja-rpms.txt`: `podman run --rm localhost/meja:test rpm -qa --qf '%{NAME}\n' | sort -u`.
-- [ ] Regenerate the TSV: `python3 scripts/utah-parity.py --out docs/matrices/utah-parity.tsv`.
+- [ ] Regenerate the TSV again after the snapshot refresh: `python3 scripts/utah-parity.py --out docs/matrices/utah-parity.tsv`.
 - [ ] Update the counts in `docs/matrices/UTAH-PARITY.md`, the expected counts in `scripts/test-utah-parity.sh`, and the status line in this file.
 - [ ] Update `docs/decisions.md` D25 status: which batch is implemented and which is next.
 - [ ] Do not change package lists in this unit.

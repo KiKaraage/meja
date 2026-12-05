@@ -153,6 +153,18 @@ if want wlroots || [ ${#ONLY[@]} -eq 0 ]; then
         164a7c8bf9f8ae2c1fb00e7bddb6f08cad7e81b3eb35577b48483b1ac265a087 || true
 fi
 
+if want libdisplay-info03 || [ ${#ONLY[@]} -eq 0 ]; then
+    # Build the 0.3.0 soname from the upstream source. This package is on
+    # the critical path. Stop on failure so the repo is not refreshed with
+    # a partial or stale build.
+    fetch "https://gitlab.freedesktop.org/emersion/libdisplay-info/-/releases/0.3.0/downloads/libdisplay-info-0.3.0.tar.xz" \
+        "$SOURCES/libdisplay-info-0.3.0.tar.xz" \
+        6ae77cd937f9cf7d1321d35c116062c4911e8447010a6a713ac4286f7a9d5987
+    build_one libdisplay-info03 libdisplay-info03.spec \
+        libdisplay-info-0.3.0.tar.xz \
+        6ae77cd937f9cf7d1321d35c116062c4911e8447010a6a713ac4286f7a9d5987
+fi
+
 if want desk || [ ${#ONLY[@]} -eq 0 ]; then
     if [ ! -f "$SOURCES/desk-0.2.2.tar.gz" ]; then
         if [ -d /work/DEsk/.git ]; then

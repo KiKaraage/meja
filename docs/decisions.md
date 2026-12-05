@@ -162,3 +162,9 @@ Date: 2026-12-05.
 - Why: greetd has the smallest dependency set of the display managers reviewed. It starts any PAM-authenticated command, so it fits DEsk without an X session assumption. It also avoids the GNOME stack that GDM pulls in. `gtkgreet` reuses the GTK 3 stack that Meja already carries. LightDM needs an XDMCP build dependency, a greeter build, and a greeter compositor path. sddm adds Qt, KF6, and either Xorg or a separate Wayland greeter compositor. Those costs do not fit the DEsk image.
 - Scope: Remove `gdm` from the package manifest and disable `gdm.service`. Enable `greetd.service`. Add `lightdm` and `sddm` to the rejected options in the display manager review. Configure `gtkgreet` in xdg-shell mode first. DEsk has no layer shell, so layer-shell greeters are out of scope. Test the login flow on a GL/DRM host. Treat a pixman or headless greetd test as a configuration check only.
 - Status: Accepted. Implementation pending.
+
+## D27. Do not commit RPM payloads
+
+- Decision: Do not commit RPM files or `repo/repodata`. Build Meja packages from source in the build container. TTF/OTF fonts are allowed to be committed if the OFL license is included.
+- Why: Built RPMs are generated artifacts and can be large. The specs, build scripts, and sources are the source of truth. The desk RPM was 73M and the font RPMs were larger. Removing them keeps the repository reviewable and avoids stale build outputs.
+- Status: Current. The working tree no longer tracks RPMs. History was scrubbed of RPM payloads.

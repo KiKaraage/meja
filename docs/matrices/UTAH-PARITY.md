@@ -451,7 +451,7 @@ podman run --rm \
   rpm -qa --qf '%{NAME}\n' | sort -u > /tmp/utah-rpms.txt
 ```
 
-Then copy the new lists into `docs/matrices/` and regenerate the TSV. The script reads the manifests from `/home/ubuntu/desk/utah` by default. Pass `--utah-repo` if the checkout is elsewhere.
+Then copy the new lists into `docs/matrices/` and regenerate the TSV. The script looks for a sibling `utah` checkout by default. Pass `--utah-repo` if the checkout is elsewhere.
 
 The script is a reporting and drift-check tool. It does not install packages. It does not decide the product scope. The component map and the P1/P3 sets are reviewable data. A new package that is not in the map lands in `Unassigned` and the script prints it. That is deliberate.
 

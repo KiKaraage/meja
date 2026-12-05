@@ -13,7 +13,7 @@ This repo builds Meja, an OS image based on Project Hummingbird (quay.io/humming
 - Keep the runtime image to Hummingbird, `projectbluefin/utah-packages`, and the Meja packages OCI. Disable build-time repositories after the install transaction.
 - Do not enable Fedora repositories in the runtime image.
 - Keep commits atomic by scope. Record the reason in the commit body or in `docs/decisions.md`.
-- Do not commit generated font RPMs or `repo/repodata`. Non-font Meja RPMs are tracked.
+- Do not commit RPM files or `repo/repodata`. Build Meja packages from source in the build container. TTF/OTF fonts are allowed to be committed if the OFL license is included.
 - Do not claim screen sharing works on a pixman or headless desk. wlroots 0.18 needs linux-dmabuf for ScreenCast. Use a GL/DRM host for the positive test.
 
 ## Build and check

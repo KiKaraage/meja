@@ -35,7 +35,6 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_UTAH_REPO = Path("/home/ubuntu/desk/utah")
 DEFAULT_TSV = ROOT / "docs/matrices/utah-parity.tsv"
 
 # Packages that are part of the GNOME desktop stack or a GNOME app. They are
@@ -569,9 +568,18 @@ def markdown_table(rows: list[dict[str, str]], fields: list[str], headers: list[
     return "\n".join(out)
 
 
+def default_utah_repo() -> Path:
+    here = Path(__file__).resolve()
+    candidates = [here.parents[2] / "utah", Path.cwd() / "utah"]
+    for candidate in candidates:
+        if (candidate / "packages" / "base.toml").is_file():
+            return candidate
+    return here.parents[2] / "utah"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--utah-repo", type=Path, default=DEFAULT_UTAH_REPO)
+    parser.add_argument("--utah-repo", type=Path, default=None)
     parser.add_argument("--meja-rpms", type=Path,
                         default=ROOT / "docs/matrices/meja-rpms.txt")
     parser.add_argument("--utah-rpms", type=Path,
@@ -581,7 +589,10 @@ def main() -> int:
     parser.add_argument("--markdown", action="store_true")
     args = parser.parse_args()
 
-    contract, unavailable = load_contract(args.utah_repo)
+    utah_repo = args.utah_repo or default_utah_repo()
+    if not (utah_repo / "packages" / "base.toml").is_file():
+        parser.error(f"Utah manifest not found at {utah_repo}. Pass --utah-repo PATH.")
+    contract, unavailable = load_contract(utah_repo)
     meja_rpms = load_rpms(args.meja_rpms) if args.meja_rpms else set()
     utah_rpms = load_rpms(args.utah_rpms) if args.utah_rpms else set()
 

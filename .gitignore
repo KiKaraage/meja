@@ -1,11 +1,8 @@
 # Build trees and transient outputs
 build/
 
-# Generated font RPMs and repository metadata
-repo/google-noto-sans-cjk-fonts-*.rpm
-repo/google-noto-serif-cjk-fonts-*.rpm
-repo/fonts-klee-*.rpm
-repo/fonts-dejavu-core-*.rpm
+# Build artifacts and repository metadata
+repo/**/*.rpm
 repo/repodata/
 
 # Python

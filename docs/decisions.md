@@ -141,3 +141,10 @@ Date: 2026-12-05.
 - Decision: Treat package compatibility, file ownership, service behavior, fonts, portal config, and migration steps as first-class quality gates during iteration.
 - Why: People switching from Utah to Meja expect the same desktop and behavior. Iteration quality and migration matter more than early production signing.
 - Status: Current.
+
+## D24. Treat the Utah non-GNOME parity matrix as a first-class artifact
+
+- Decision: Maintain `docs/matrices/UTAH-PARITY.md`, `docs/matrices/utah-parity.tsv`, and `scripts/utah-parity.py`.
+- Why: Utah is the desktop parity target. The matrix separates the non-GNOME runtime surface from the GNOME stack, build tooling, and unavailable packages. It makes the gap measurable and reviewable.
+- Scope: Package parity only. Functional parity still needs device, audio, printing, network, and VPN tests.
+- Status: Current. The first pass records 444 contract rows: 377 non-GNOME runtime rows, 56 present, 321 gaps (145 P1, 160 P2, 16 P3).

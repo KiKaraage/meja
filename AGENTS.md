@@ -31,6 +31,7 @@ podman build -t meja:test .
 # check the manifest without building
 python3 scripts/verify-rpm-contract.py --check packages/base.toml packages/meja.toml
 python3 scripts/install-packages.py --check packages/base.toml packages/meja.toml
+./scripts/test-utah-parity.sh
 ```
 
 The image must verify 55 contract packages and 0 unavailable. Update these numbers when the manifest changes.
@@ -62,4 +63,5 @@ For screen sharing, start a session bus, PipeWire, and `xdg-desktop-portal`, the
 - `docs/glossary.md` - project terms.
 - `docs/buildlog.md` - build history, failures, and fixes.
 - `docs/headless-testing.md` - headless test harness, checks, and limits.
+- `docs/matrices/UTAH-PARITY.md` - Utah non-GNOME parity matrix and gap plan.
 - `docs/matrices/DEsk-WLROOTS-0.20.md` - wlroots 0.20 audit.

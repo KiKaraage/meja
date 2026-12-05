@@ -2,14 +2,135 @@
 
 Status: working document. Date: 2026-12-05. Scope: Meja's non-GNOME Utah parity work.
 
-## Current state
+This document is the work queue. Each unit below is one atomic commit and one apply/verify cycle. Work the units in order unless a dependency says otherwise. A unit is done only when its acceptance list passes and the result is committed.
 
-- The matrix and scope decisions are updated. Baseline commit: `a94bd35`.
-- The image manifest is unchanged. No packages have been added yet.
+## Verified facts for this pass
+
+- All 130 package names in U2 resolve from the enabled repositories on the current `meja:test` base. `power-profiles-daemon` is the 131st name and it conflicts with the installed `tuned-ppd`; see U2.
+- The U2 dry run resolves to 265 installs including dependencies, 6 upgrades, 0 risky swaps, about 600 MiB of downloads, and about 990 MiB of extra disk.
+- No package in U2 needs a Fedora runtime repository.
+- DEsk 0.2.2 implements the `text_input_v3` server protocol and talks to IBus over the IBus D-Bus API from `src/ime.c`. DEsk is its own IBus client. It does not use `input-method-unstable-v2`.
+- The image manifest is unchanged. No package has been added yet.
 - Matrix counts: 444 contract rows, 381 non-GNOME runtime rows, 56 present, 325 gaps, 174 P1, 133 P2, and 18 P3.
-- Main files: `docs/matrices/UTAH-PARITY.md`, `docs/matrices/utah-parity.tsv`, `docs/decisions.md` D25 and D26, `scripts/utah-parity.py`, and `scripts/test-utah-parity.sh`.
 - Meja bundles Podman and containerd. The matrix does not list `containerd` because it is not a Utah contract package. It is part of Meja's runtime bundle.
-- D26 (greetd and gtkgreet) is accepted but not implemented. It changes the login path and must be coordinated with the `sudo-rs` and `oo7` work.
+
+## Work queue
+
+| Unit | Scope | Risk | Depends on |
+| --- | --- | --- | --- |
+| U1 | DEsk text-input and IBus spike (documentation only) | none | none |
+| U2 | Batch 1: safe P1 package surface, 130 packages | medium | U1 for the IBus note only |
+| U3 | Matrix refresh after U2 | low | U2 |
+| U4 | Batch 2a: Flatpak and container tooling, 6 packages | medium | U2 |
+| U5 | Batch 3a: security and smartcard packages, 21 packages | medium | U3 |
+| U6 | `sudo-rs` swap pilot | high | U5 |
+| U7 | Batch 2b: IBus packages, 15 packages | medium | U1, U4 |
+| U8 | Greetd and gtkgreet login stack (D26) | high | U6 |
+| U9 | Flatpak VMM pilot | medium | U4 |
+| U10 | Deferred: PipeWire, Fcitx, full VM stack, GNOME removal | decision | U9 |
+
+### U1: DEsk text-input and IBus spike
+
+- [ ] Read `~/desk/DEsk/src/ime.c` and the `text_input_v3` handling in `~/desk/DEsk/src/wm.c`.
+- [ ] Write `docs/spikes/desk-text-input.md`. Record the protocols DEsk provides, how DEsk reaches IBus, what a focused GTK, Qt, and terminal app must do, and the limits of the headless test.
+- [ ] Record whether IBus needs a compositor protocol that DEsk does not provide. The expected answer is no, because DEsk is its own IBus client, but the document must show the evidence.
+- [ ] State the one-language test plan for U7 and the checks that need a real keyboard on a GL/DRM host.
+- [ ] Do not change the manifest, the image, or any package.
+
+Acceptance: the spike document exists, cites the files and protocol names, and answers the U7 go/no-go question. Commit message: `docs: record DEsk text-input and IBus spike`.
+
+### U2: Batch 1, safe P1 package surface
+
+- [ ] Add the 130 package names to `packages/meja.toml` under `[desk]`, grouped by component with one comment line per group: firmware, networking, fonts, command-line tools, audio, base and boot, file systems, power, printing, media.
+- [ ] Do not add `power-profiles-daemon`. The image already has `tuned-ppd`, which provides `ppd-service`, and the two conflict. Record that in the manifest comment and in `docs/matrices/UTAH-PARITY.md` under Power, sensors, and monitoring.
+- [ ] Do not add `flatpak`, `flatpak-spawn`, the container packages, IBus, the security packages, or `sudo-rs`. They are U4, U5, U6, and U7.
+- [ ] Build the packages OCI if needed, then build the image: `podman build -t meja:test .` in a tmux session with the log in `build/logs/`.
+- [ ] Run `./scripts/test-headless.sh` in a tmux session with the log in `build/logs/`.
+- [ ] Update every contract count from 55 to 185: `AGENTS.md`, `docs/glossary.md`, `docs/headless-testing.md`, `docs/decisions.md` D24, and the grep strings in `scripts/test-headless.sh`. Leave historical build log entries as they are.
+- [ ] Add a `docs/buildlog.md` section for this batch with the build result and the test result.
+- [ ] Do not regenerate the matrix. That is U3.
+
+Acceptance: `podman build -t meja:test .` ends with `verified 185 contract packages`, `python3 scripts/verify-rpm-contract.py --check packages/base.toml packages/meja.toml` and `python3 scripts/install-packages.py --check packages/base.toml packages/meja.toml` both report 185 and 0 unavailable, `./scripts/test-headless.sh` passes every check, and `./scripts/test-utah-parity.sh` still passes at the old counts because the TSV is untouched. Commit message: `packages: add the safe P1 parity surface`.
+
+### U3: Matrix refresh after U2
+
+- [ ] Export the new image package list to `docs/matrices/meja-rpms.txt`: `podman run --rm localhost/meja:test rpm -qa --qf '%{NAME}\n' | sort -u`.
+- [ ] Regenerate the TSV: `python3 scripts/utah-parity.py --out docs/matrices/utah-parity.tsv`.
+- [ ] Update the counts in `docs/matrices/UTAH-PARITY.md`, the expected counts in `scripts/test-utah-parity.sh`, and the status line in this file.
+- [ ] Update `docs/decisions.md` D25 status: which batch is implemented and which is next.
+- [ ] Do not change package lists in this unit.
+
+Acceptance: `./scripts/test-utah-parity.sh` passes with the new counts, `python3 scripts/utah-parity.py --check` passes, and the doc counts match the TSV. Commit message: `docs: refresh the parity matrix after batch 1`.
+
+### U4: Batch 2a, Flatpak and containers
+
+- [ ] Add `flatpak`, `flatpak-spawn`, `buildah`, `distrobox`, `toolbox`, and `systemd-container` to `packages/meja.toml` under `[services]`.
+- [ ] Build `meja:test` and run the headless suite.
+- [ ] Test the container tools in the image: `buildah --version`, `toolbox --version`, `distrobox --version`, `podman info`, and one rootless container with a mounted directory. Record a known limit if rootless nesting does not work in the test container.
+- [ ] Test Flatpak without changing policy: `flatpak --version`, `flatpak-spawn --help`, and one local or remote app if the sandbox works in the test container. Do not choose the app set or the remote policy here.
+- [ ] Update the contract counts, the docs, and `docs/buildlog.md`.
+- [ ] Do not add the VM host stack.
+
+Acceptance: build and headless suite pass, the container commands run, and the Flatpak result is recorded with its limits. Commit message: `packages: add Flatpak and container tooling`.
+
+### U5: Batch 3a, security and smartcard packages
+
+- [ ] Add the 21 P1 security packages from the matrix to `[desk]`: the 17 tools plus the four `oo7` packages. Do not configure PAM or the portal.
+- [ ] Do not swap `sudo` for `sudo-rs` in this unit.
+- [ ] Build `meja:test`, run the headless suite, and check that PAM is unchanged: compare `/etc/pam.d` before and after the build.
+- [ ] Check that `fprintd`, `pcsc-lite`, `tpm2-tools`, and `gnupg2-utils` run `--version` or `--help` in the image.
+- [ ] Update the contract counts, the docs, and `docs/buildlog.md`.
+
+Acceptance: build and headless suite pass, PAM files are unchanged, and the tool commands run. Commit message: `packages: add the security and smartcard surface`.
+
+### U6: `sudo-rs` swap pilot
+
+- [ ] Do this only on a spare image with console access and a rollback plan.
+- [ ] Add the `[swap]` entry `sudo = "sudo-rs"` and build a test image that is not tagged `meja:test`.
+- [ ] Test boot, the wheel group, `sudo -i`, `sudo -u`, and first-user setup.
+- [ ] Coordinate with U8. Do not swap on GDM and then redo it on greetd.
+- [ ] Record the result and the rollback command in `docs/decisions.md` and `docs/buildlog.md`.
+
+### U7: Batch 2b, IBus packages
+
+- [ ] Start only if U1 says go.
+- [ ] Add the 15 IBus, input, and access packages to `[desk]`: the IBus stack, `ibus-gtk4`, `ibus-typing-booster`, `emoji-picker`, the Korean, Japanese, and Chinese engines, `kanata`, `ydotool`, and `brltty`.
+- [ ] Do not install both IBus and Fcitx.
+- [ ] Test one language on a GL/DRM host with a real keyboard: candidate window, commit, and one GTK, one Qt, and one terminal app.
+- [ ] Record the headless result as a configuration check only.
+
+### U8: Greetd and gtkgreet login stack (D26)
+
+- [ ] Package `greetd`, `agreety`, and `gtkgreet` as Meja RPMs in the packages OCI. Build from upstream or source from TunaOS. Do not enable the TunaOS repository at runtime.
+- [ ] Remove `gdm` from the manifest, enable `greetd.service`, and configure it to start `desk-session`.
+- [ ] Add a `desk.desktop` Wayland session entry.
+- [ ] Test the login flow on a GL/DRM host. Treat a pixman test as a configuration check only.
+
+### U9: Flatpak VMM pilot
+
+- [ ] Choose one Flatpak VMM app and one tiny guest. Record the host commands the app needs.
+- [ ] Add the minimum P2 host stack: QEMU/KVM, libvirt, the default network, Virtiofsd, and the guest agent.
+- [ ] Test `/dev/kvm`, the libvirt socket or D-Bus name, disk image paths, a shared directory, and clipboard or file transfer.
+- [ ] Do not add the full VM and guest-agent stack.
+
+### U10: Deferred
+
+- [ ] PipeWire migration. Keep PulseAudio. Revisit with a test that shows a real audio, Bluetooth, or latency need.
+- [ ] Fcitx. Do not install it beside IBus.
+- [ ] Full VM and guest-agent stack: `waypipe`, `spice-vdagent`, `open-vm-tools`, `hyperv-daemons`.
+- [ ] GNOME and GDM dependency removal. Needs a scope decision.
+
+## Rules for every unit
+
+- One unit is one commit. Keep matrix refresh separate from package changes.
+- Use tmux for builds and tests. Keep logs under `build/logs/`.
+- Do not add all P1 packages in one change.
+- Do not mix PAM or login changes with a large desktop package batch.
+- Do not enable a Fedora runtime repository.
+- Do not claim screen sharing works on pixman or headless. wlroots 0.18 needs linux-dmabuf for ScreenCast.
+- Do not treat package presence as functional parity.
+- Do not commit RPM files or `repo/repodata`.
+- Update the contract count everywhere it appears when the manifest changes. Historical build log entries keep their original number.
 
 ## Scope decisions
 
@@ -21,10 +142,11 @@ Status: working document. Date: 2026-12-05. Scope: Meja's non-GNOME Utah parity 
 - `kanata`, `ydotool`, and `brltty` are P1.
 - The auth packages are P1: fingerprint, TPM, smartcard, PAM, FIDO2, U2F, and GnuPG utilities.
 - `sudo-rs` is P1 as a swap for GNU `sudo`. `oo7` is P1 as a Secret Service redesign. Both need configuration and testing, not just packages.
+- `power-profiles-daemon` is not a package add. The image ships `tuned-ppd`, which provides `ppd-service`, and the two conflict. Keep `tuned-ppd`.
 
-## Work division
+## P1 batch sizes
 
-Divide the work by risk. The 174 P1 packages split into four batches.
+The 174 P1 packages split into batches by risk.
 
 | Batch | Scope | Count | Why it is separate |
 | --- | --- | ---: | --- |
@@ -33,90 +155,16 @@ Divide the work by risk. The 174 P1 packages split into four batches.
 | 2b: Input | IBus stack | 15 | Depends on DEsk's Wayland text-input path |
 | 3: Security, secrets, sudo | Security P1 plus `sudo-rs` | 22 | PAM, login, and secret changes can lock you out |
 
-The split is 131 + 6 + 15 + 22 = 174. Batch 1 is the largest and the safest. Batch 3 is the smallest and the riskiest.
-
-Workstreams:
-
-- Packaging and CI: manifests, resolution checks, image builds, RPM snapshot refresh, and matrix regeneration. One package PR per batch, then a separate matrix refresh PR.
-- Desktop integration: `sudo-rs` and PAM, `oo7` and the portal, IBus session setup, Flatpak policy, and VMM Flatpak permissions. This is where most of the real work is.
-- QA and device: fingerprint, TPM, smartcard, FIDO2, U2F, printing, scanning, audio, VPN, and VM tests. Package presence is not enough.
-- Docs and decisions: keep D25, the matrix, and the runbooks current. The counts change after every image build.
-
-## Critical path
-
-The login stack is the critical path. `sudo-rs` and `oo7` both touch PAM. Greetd is a separate login change. Do not swap to `sudo-rs` on GDM and then redo it on greetd. Pick the target login stack first, or make the PAM changes login-manager agnostic and test them on both.
-
-The second critical path is DEsk's text-input and virtual-keyboard support. IBus is P1, but if DEsk does not forward those protocols, the packages will not work. Spike that before adding the 15 IBus packages.
-
-The third is the Flatpak VMM app and its permission set. That pilot needs Flatpak and the P2 VM host stack, so it comes later.
-
-## Suggested sequence
-
-1. Spikes first: DEsk text-input, Flatpak VMM app and permissions, `sudo-rs` and `oo7` on a spare image, and rootless Podman, Buildah, and Distrobox. These are small and de-risk the batches.
-2. Batch 1: add the 131 packages, build the image, run the headless suite and the safe hardware checks.
-3. Matrix refresh: refresh the Meja RPM snapshot, regenerate the TSV, update the doc counts, and run the parity test.
-4. Batch 2a: Flatpak and containers. Test one Flatpak app with a file picker and screenshot, plus a rootless container with a mounted directory.
-5. Batch 2b: IBus only if the text-input spike passes. Test one language and one framework on a GL/DRM host with a real keyboard.
-6. Batch 3: `sudo-rs` and `oo7` on a spare image, with console access and a rollback plan. Test boot, PAM, wheel group, `sudo -i`, `sudo -u`, first-user setup, secret storage, and the portal. Coordinate this with the greetd decision.
-7. VMM Flatpak pilot: one app, one tiny guest, shared directory, clipboard or file transfer. Keep the full VM stack out of this pilot.
-8. Deferred: PipeWire, Fcitx, full VMs, and the GNOME/GDM identity work.
-
-## Per-batch acceptance and tests
-
-Batch 1:
-
-- Headless boot, session start, package contract, and the existing DEsk tests.
-- Resolution check for the full batch.
-- Font coverage for Arabic, CJK, math, symbol, and emoji.
-- A test print and a basic network check.
-- No PAM or login changes.
-
-Batch 2a:
-
-- One Flatpak app with a file picker and a screenshot.
-- One rootless container with a mounted directory.
-- Podman, Buildah, Distrobox, and Toolbox behavior checked together.
-
-Batch 2b:
-
-- DEsk text-input spike first.
-- One language, one framework, and a real keyboard on a GL/DRM host.
-- Candidate window, commit, and GTK, Qt, and terminal apps.
-- If DEsk lacks the protocol path, stop and file a DEsk feature task.
-
-Batch 3:
-
-- Spare image with console access and a rollback plan.
-- Boot, PAM, wheel group, `sudo -i`, `sudo -u`, and first-user setup.
-- `oo7` secret storage, portal preference, and a fresh user.
-- Test the final login stack, not an intermediate one.
-
-VMM Flatpak pilot:
-
-- One Flatpak VMM app and one tiny guest.
-- `/dev/kvm`, the libvirt socket or D-Bus name, disk image paths, and host command access checked in the Flatpak manifest.
-- Shared directory, clipboard, and file transfer tested.
-- Record the host commands the app needs. Adjust the P2 and P3 split if the app needs a different stack.
-
-## Guardrails
-
-- Do not add all 174 packages in one pull request.
-- Do not mix PAM or login changes with a large desktop package batch.
-- Do not switch PipeWire in the same change as adding the P1 audio diagnostics.
-- Do not enable libvirt or add the full VM stack before the VMM pilot.
-- Do not install both IBus and Fcitx.
-- Do not treat package presence as functional parity.
-- Keep matrix refresh separate from package changes.
-- Refresh `docs/matrices/meja-rpms.txt` and regenerate the TSV after every image build.
+Batch 1 is 131 names in the matrix. 130 are manifest adds because `power-profiles-daemon` conflicts with `tuned-ppd`. The split is 130 + 1 + 6 + 15 + 22 = 174, where the 1 is `power-profiles-daemon` provided by `tuned-ppd`, and the 22 are the 21 security packages plus `sudo-rs`.
 
 ## Open questions
 
 - Which languages and engines are in the first IBus wave? The matrix assumes Korean, Japanese, and Chinese.
-- Which Flatpak VMM app and permission set should the pilot use? The minimum host stack is QEMU/KVM, libvirt, the default network, Virtiofsd, and the guest agent. The app and its Flatpak permissions are not chosen.
-- What is the Flatpak app set and remote policy? Flatpak is in scope, but the apps and runtime versions are not chosen.
-- What triggers the PipeWire migration? Start with PulseAudio. Revisit with a test that shows a real audio, Bluetooth, or latency need.
+- Which Flatpak VMM app and permission set should the pilot use?
+- What is the Flatpak app set and remote policy?
+- What triggers the PipeWire migration?
 - Is the GDM and GNOME dependency stack in scope for removal?
-- What is the rollout plan for the sudo swap and oo7? Both are P1, but they need a test image and a rollback plan.
+- What is the rollout plan for the sudo swap and oo7?
 
 ## Commands
 
@@ -140,14 +188,30 @@ podman run --rm localhost/meja:test \
   rpm -qa --qf '%{NAME}\n' | sort -u > /tmp/meja-rpms.txt
 ```
 
-Build the image and packages using the existing commands in `AGENTS.md`. Use tmux for long-running builds and keep logs under `build/logs/`.
+Check one package against the real repositories, with the factory and local repos enabled:
+
+```sh
+podman run --rm --network=slirp4netns meja:test \
+  dnf5 repoquery --available --enablerepo=utah-packages --enablerepo=meja-local PACKAGE
+```
 
 ## Definition of done for the parity push
 
-- Batches 1, 2a, 2b, and 3 are implemented and merged.
+- U1 to U9 are implemented, verified, and merged.
 - The matrix counts are regenerated and the doc matches the image.
 - The headless suite passes.
 - The hardware tests pass for fingerprint, TPM, smartcard, printing, scanning, audio, and the VMM pilot.
 - The `sudo-rs` and `oo7` changes have a rollback plan and a tested path.
 - The IBus pilot passes on the final login stack.
-- The handoff is updated with the next open decision.
+- This handoff is updated with the next open decision.
+
+## See also
+
+- `docs/decisions.md` - hard-to-reverse choices and why.
+- `docs/matrices/UTAH-PARITY.md` - Utah non-GNOME parity matrix and gap plan.
+- `docs/matrices/utah-parity.tsv` - machine-readable matrix rows.
+- `docs/rpm-signing.md` - release signing runbook.
+- `docs/glossary.md` - project terms.
+- `docs/buildlog.md` - build history, failures, and fixes.
+- `docs/headless-testing.md` - headless test harness, checks, and limits.
+- `docs/matrices/DEsk-WLROOTS-0.20.md` - wlroots 0.20 audit.

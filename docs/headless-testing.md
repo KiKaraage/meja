@@ -108,7 +108,7 @@ These limits are intentional. They keep the test repeatable on a machine without
 
 ## Verification report
 
-Date: 2026-12-05 (UTC). Image: `meja:test`, built from this checkout. Host: Ubuntu 24.04 work machine.
+Date: 2026-12-05 (UTC). This is the earlier pre-U4 report. It records the 185-package contract before the Flatpak and container batch. The current-state contract is 191; see the host checks above. Image: `meja:test`, built from this checkout. Host: Ubuntu 24.04 work machine.
 
 Command:
 

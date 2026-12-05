@@ -48,8 +48,9 @@ The measurements are snapshots, not a live query. They are reproducible with the
 | --- | --- | ---: |
 | Meja runtime image | `localhost/meja:test`, image ID `a1917aa36a9b` | 1106 packages |
 | Utah runtime image | `ghcr.io/projectbluefin/utah:testing@sha256:dca043cffd1fd97646cc609916369539cad0ea39309e4c9de7ca937fb621ba02` | 1,544 packages |
-| Shared package names | set intersection | 1037 |
-| Utah-only package names | set difference | 507 |
+| Shared package names | set intersection | 1065 |
+| Utah-only package names | set difference | 479 |
+| Meja-only package names | set difference | 41 |
 | Utah contract rows | manifests, including 5 unavailable | 444 |
 | Utah installable contract rows | manifests, excluding 5 unavailable | 439 |
 | Meja image contract rows | packages present in the Meja image | 219 |
@@ -143,7 +144,7 @@ The Base row also counts `flatpak`, `flatpak-spawn`, and `sudo-rs` as P1. Flatpa
 
 ### Flatpak
 
-`flatpak` and `flatpak-spawn` are P1 gaps. Batch 1 did not add them; they are the Flatpak tooling wave. Add them to `[services]` and plan the app policy separately. Meja has `flatpak-libs` as a dependency, but it does not have the Flatpak CLI, session helper, SELinux support, or `flatpak-spawn`. The app set, remote, runtime versions, and preinstall hooks are not chosen yet.
+`flatpak` and `flatpak-spawn` are present since batch 2a. Batch 2a added them to `[services]`. Meja has the Flatpak CLI, session helper, SELinux support, and `flatpak-spawn`. The app set, remote, runtime versions, and preinstall hooks are not chosen yet. The remaining work is the Flatpak app set, remote, and runtime policy.
 
 `flatpak`, `flatpak-spawn`.
 
@@ -169,7 +170,7 @@ Six names are P1. Five are present from batch 1: `thermald`, `lm_sensors`, `pciu
 
 ### Containers
 
-Four packages are P1 gaps. Batch 1 did not add them; they are the container tooling wave. Add `buildah`, `distrobox`, `toolbox`, and `systemd-container` to `[desk]`. Meja already has Podman and Podman Sequoia. These packages add rootless image building and desktop container workflows. They do not add a VM stack. The minimum VM host stack for a VMM Flatpak pilot is P2. The full VM and guest-agent stack is P3.
+Four packages are present since batch 2a. Batch 2a added `buildah`, `distrobox`, `toolbox`, and `systemd-container` to `[desk]`. Meja already has Podman and Podman Sequoia. These packages add rootless image building and desktop container workflows. They do not add a VM stack. The minimum VM host stack for a VMM Flatpak pilot is P2. The full VM and guest-agent stack is P3.
 
 `buildah`, `distrobox`, `systemd-container`, `toolbox`.
 
@@ -193,7 +194,7 @@ One package is P1: `mesa-libGLU`. It is present after batch 1. The rest of the m
 
 ## 5. Second wave and deferred
 
-The second wave is 123 P2 gaps. The deferred wave is 18 P3 gaps. These are real gaps, but they need a product decision or a larger integration. The table summarizes the area; the full package list is in the TSV.
+The second wave is 122 P2 gaps. The deferred wave is 18 P3 gaps. These are real gaps, but they need a product decision or a larger integration. The table summarizes the area; the full package list is in the TSV.
 
 | Area | P2 gap | P3 gap | Scope question |
 | --- | ---: | ---: | --- |
@@ -204,7 +205,7 @@ The second wave is 123 P2 gaps. The deferred wave is 18 P3 gaps. These are real 
 | Security and smartcard | 2 | 0 | GnuPG SmIME and smartcard support. The P1 core is already listed. |
 | File systems and storage | 10 | 2 | FUSE, EROFS, quota, blockdev layers, and kmscon. cryptsetup, veritysetup, and integritysetup are P1. |
 | Base, boot, and system | 6 | 2 | Flatpak policy, FWUPD, DracUT live, ISO tools, and Plymouth themes. |
-| Power, sensors, and monitoring | 23 | 0 | Observability, NVMe, SMBIOS, tracing, and the remaining profiling tools. |
+| Power, sensors, and monitoring | 22 | 0 | Observability, NVMe, SMBIOS, tracing, and the remaining profiling tools. |
 | Printing and scanning | 5 | 0 | Vendor scanner and printer drivers. Add only the drivers your users need. |
 | Configuration and service files | 22 | 1 | The non-GNOME dakota-config and gnome-os-config files. They ship files, not daemons. |
 | Desktop integration and applications | 5 | 5 | App indicators, Qt6, Zenity, Malcontent, and the Utah/Bluefin identity tools. |
@@ -222,19 +223,23 @@ The Meja image has 205 of the 381 non-GNOME runtime packages. 142 are explicit i
 
 | Component | Present packages |
 | --- | --- |
-| Firmware and microcode | **`alsa-firmware`**, **`alsa-sof-firmware`**, **`alsa-tools-firmware`**, **`intel-vsc-firmware`**, **`iwlegacy-firmware`**, **`iwlwifi-dvm-firmware`**, **`iwlwifi-mld-firmware`**, **`iwlwifi-mvm-firmware`**, **`libertas-firmware`**, **`linux-firmware`**, **`microcode_ctl`** |
-| Networking | **`ModemManager`**, **`NetworkManager-bluetooth`**, **`NetworkManager-config-connectivity-fedora`**, **`NetworkManager-openconnect`**, **`NetworkManager-openconnect-gnome`**, **`NetworkManager-openvpn`**, **`NetworkManager-openvpn-gnome`**, **`NetworkManager-tui`**, `NetworkManager-wifi`, **`NetworkManager-wwan`**, `avahi`, **`avahi-tools`**, **`bind-utils`**, **`firewall-config`**, **`iptables-nft`**, `iw`, **`libnma`**, **`libpcap`**, `libuser`, `nss-mdns`, **`openconnect`**, **`openvpn`**, **`ppp`**, **`stoken-libs`**, **`tailscale`**, `unbound-anchor`, `usermode`, **`vpnc`**, **`vpnc-script`**, **`wireguard-tools`**, `wireless-regdb`, `wpa_supplicant` |
-| Audio and Bluetooth | **`alsa-ucm`**, **`alsa-ucm-utils`**, **`alsa-utils`**, `argyllcms`, **`bluez-cups`**, **`gst-thumbnailers`**, **`gstreamer1-plugin-openh264`**, `gstreamer1-plugins-bad-free`, `gstreamer1-plugins-bad-free-libs`, **`intel-gmmlib`**, `intel-mediasdk`, `intel-vpl-gpu-rt`, `lcms`, **`libcamera-tools`**, **`libcamera-v4l2`**, **`libva-intel-media-driver`**, **`libva-utils`**, `libvpl`, `openal-soft`, `openh264`, **`pipewire-config-raop`**, **`pipewire-libs-extra`**, **`pipewire-utils`**, **`pulseaudio-utils`**, `soundtouch`, **`totem-pl-parser`**, **`v4l-utils`** |
-| Printing and scanning | **`c2esp`**, **`cups`**, `cups-browsed`, `cups-client`, `cups-filters`, `cups-ipptool`, **`foo2zjs`**, **`foomatic-db-filesystem`**, `ghostscript`, **`gutenprint`**, **`gutenprint-cups`**, **`gutenprint-libs`**, **`hplip`**, **`hplip-common`**, **`hplip-libs`**, `ipp-usb`, **`libieee1284`**, `libsane-airscan`, `libsane-hpaio`, `poppler-utils`, `sane-airscan`, **`sane-backends`**, **`sane-backends-drivers-cameras`**, **`sane-backends-drivers-scanners`**, **`sane-backends-libs`**, **`system-config-printer-libs`**, **`system-config-printer-udev`** |
-| Security and smartcard | `pinentry`, `pinentry-gnome3`, `pkcs11-helper`, `xmlsec1` |
-| Media, codecs, and GPU | **`ffmpeg-free`**, `libavcodec-free`, `libavdevice-free`, `libavfilter-free`, `libavformat-free`, `libavutil-free`, `libswresample-free`, `libswscale-free`, **`mesa-libGLU`** |
-| File systems and storage | **`cryptsetup`**, `exfatprogs`, `f2fs-tools`, **`integritysetup`**, **`veritysetup`** |
-| Power, sensors, and monitoring | **`lm_sensors`**, **`pciutils`**, **`powertop`**, **`sysstat`**, **`thermald`** |
-| Base, boot, and system | **`bootc`**, **`bootupd`**, **`dbus-daemon`**, **`dbus-tools`**, `desktop-file-utils`, **`dnf5daemon-server`**, `linux-atm-libs`, `newt`, `ostree`, `ostree-libs`, **`plymouth`**, **`systemd-boot-unsigned`**, **`systemd-resolved`**, `uriparser`, **`util-linux-script`**, **`wl-clipboard`**, **`xdg-desktop-portal`**, **`xdg-terminal-exec`**, `xdg-utils` |
-| Command-line tools | `acl`, **`attr`**, **`bash-completion`**, **`bc`**, **`bzip2`**, `file`, **`git-credential-libsecret`**, **`git-lfs`**, **`hostname`**, **`htop`**, `less`, **`lz4`**, **`lzip`**, **`man-db`**, **`man-pages`**, **`nano`**, **`nano-default-editor`**, **`pinfo`**, **`pv`**, **`python-unversioned-command`**, **`python3-charset-normalizer`**, **`python3-idna`**, **`python3-pip`**, **`rsync`**, **`sqlite`**, **`tmux`**, **`tree`**, **`vim-enhanced`**, **`wget2`**, **`wget2-wget`**, `which`, **`xxd`**, **`xxhash`**, **`xz-lzma-compat`**, **`zip`** |
-| Fonts and languages | **`abattis-cantarell-fonts`**, **`default-fonts-core-emoji`**, **`default-fonts-core-mono`**, `default-fonts-core-sans`, **`default-fonts-core-serif`**, **`google-noto-naskh-arabic-vf-fonts`**, **`google-noto-sans-arabic-vf-fonts`**, **`google-noto-sans-math-fonts`**, **`google-noto-sans-mono-vf-fonts`**, **`google-noto-sans-symbols-2-fonts`**, **`google-noto-serif-cjk-vf-fonts`**, **`google-noto-serif-vf-fonts`**, **`langpacks-en`**, **`langpacks-fonts-en`**, **`nerd-fonts-symbols`**, **`stix-fonts`** |
-| Desktop integration and applications | `gst-editing-services`, `gupnp-av`, `gupnp-dlna`, `rygel`, `switcheroo-control` |
-| Device and peripheral support | `bolt`, `ethtool`, `hdparm` |
+| Firmware and microcode | **alsa-firmware**, **alsa-sof-firmware**, **alsa-tools-firmware**, **intel-vsc-firmware**, **iwlegacy-firmware**, **iwlwifi-dvm-firmware**, **iwlwifi-mld-firmware**, **iwlwifi-mvm-firmware**, **libertas-firmware**, **linux-firmware**, **microcode_ctl** |
+| Networking | **ModemManager**, **NetworkManager-bluetooth**, **NetworkManager-config-connectivity-fedora**, **NetworkManager-openconnect**, **NetworkManager-openconnect-gnome**, **NetworkManager-openvpn**, **NetworkManager-openvpn-gnome**, **NetworkManager-tui**, NetworkManager-wifi, **NetworkManager-wwan**, avahi, **avahi-tools**, **bind-utils**, **firewall-config**, **iptables-nft**, iw, **libnma**, **libpcap**, libuser, nss-mdns, **openconnect**, **openvpn**, **ppp**, **stoken-libs**, **tailscale**, unbound-anchor, usermode, **vpnc**, **vpnc-script**, **wireguard-tools**, wireless-regdb, wpa_supplicant |
+| Audio and Bluetooth | **alsa-ucm**, **alsa-ucm-utils**, **alsa-utils**, argyllcms, **bluez-cups**, **gst-thumbnailers**, **gstreamer1-plugin-openh264**, gstreamer1-plugins-bad-free, gstreamer1-plugins-bad-free-libs, **intel-gmmlib**, intel-mediasdk, intel-vpl-gpu-rt, lcms, **libcamera-tools**, **libcamera-v4l2**, **libva-intel-media-driver**, **libva-utils**, libvpl, openal-soft, openh264, **pipewire-config-raop**, **pipewire-libs-extra**, **pipewire-utils**, **pulseaudio-utils**, soundtouch, **totem-pl-parser**, **v4l-utils** |
+| Printing and scanning | **c2esp**, **cups**, cups-browsed, cups-client, cups-filters, cups-ipptool, **foo2zjs**, **foomatic-db-filesystem**, ghostscript, **gutenprint**, **gutenprint-cups**, **gutenprint-libs**, **hplip**, **hplip-common**, **hplip-libs**, ipp-usb, **libieee1284**, libsane-airscan, libsane-hpaio, poppler-utils, sane-airscan, **sane-backends**, **sane-backends-drivers-cameras**, **sane-backends-drivers-scanners**, **sane-backends-libs**, **system-config-printer-libs**, **system-config-printer-udev** |
+| Input, remap, and accessibility | none |
+| Security and smartcard | pinentry, pinentry-gnome3, pkcs11-helper, xmlsec1 |
+| Media, codecs, and GPU | **ffmpeg-free**, libavcodec-free, libavdevice-free, libavfilter-free, libavformat-free, libavutil-free, libswresample-free, libswscale-free, **mesa-libGLU** |
+| Containers | **buildah**, **distrobox**, **systemd-container**, **toolbox** |
+| Virtual machines and guest agents | none |
+| File systems and storage | **cryptsetup**, exfatprogs, f2fs-tools, **integritysetup**, **veritysetup** |
+| Power, sensors, and monitoring | capstone, **lm_sensors**, **pciutils**, **powertop**, **sysstat**, **thermald** |
+| Base, boot, and system | **bootc**, **bootupd**, **dbus-daemon**, **dbus-tools**, desktop-file-utils, **dnf5daemon-server**, **flatpak**, **flatpak-spawn**, linux-atm-libs, newt, ostree, ostree-libs, **plymouth**, **systemd-boot-unsigned**, **systemd-resolved**, uriparser, **util-linux-script**, **wl-clipboard**, **xdg-desktop-portal**, **xdg-terminal-exec**, xdg-utils |
+| Command-line tools | acl, **attr**, **bash-completion**, **bc**, **bzip2**, file, **git-credential-libsecret**, **git-lfs**, **hostname**, **htop**, less, **lz4**, **lzip**, **man-db**, **man-pages**, **nano**, **nano-default-editor**, **pinfo**, **pv**, **python-unversioned-command**, **python3-charset-normalizer**, **python3-idna**, **python3-pip**, **rsync**, **sqlite**, **tmux**, **tree**, **vim-enhanced**, **wget2**, **wget2-wget**, which, **xxd**, **xxhash**, **xz-lzma-compat**, **zip** |
+| Fonts and languages | **abattis-cantarell-fonts**, **default-fonts-core-emoji**, **default-fonts-core-mono**, default-fonts-core-sans, **default-fonts-core-serif**, **google-noto-naskh-arabic-vf-fonts**, **google-noto-sans-arabic-vf-fonts**, **google-noto-sans-math-fonts**, **google-noto-sans-mono-vf-fonts**, **google-noto-sans-symbols-2-fonts**, **google-noto-serif-cjk-vf-fonts**, **google-noto-serif-vf-fonts**, **langpacks-en**, **langpacks-fonts-en**, **nerd-fonts-symbols**, **stix-fonts** |
+| Configuration and service files | none |
+| Desktop integration and applications | gst-editing-services, gupnp-av, gupnp-dlna, rygel, switcheroo-control |
+| Device and peripheral support | bolt, ethtool, hdparm |
 
 The Meja manifest explicitly lists 142 runtime packages: `bootc`, `bootupd`, `cups`, `ffmpeg-free`, `wl-clipboard`, `xdg-desktop-portal`, the 130 batch 1 additions, and `flatpak`, `flatpak-spawn`, `buildah`, `distrobox`, `toolbox`, and `systemd-container`. The rest of the 205 are dependencies. If Meja wants a manifest that describes the image, the next step is to promote the important dependencies to explicit entries.
 
@@ -288,7 +293,7 @@ Meja starts with PulseAudio. The P1 audio packages include PipeWire diagnostics 
 
 ### Flatpak
 
-Flatpak is in scope. Meja has `flatpak-libs` as a dependency, but not the Flatpak CLI, session helper, SELinux support, or `flatpak-spawn`. The P1 packages are `flatpak` and `flatpak-spawn`. The app set, remote, runtime versions, and preinstall hooks are a separate workstream. This is a large operational item: app installation, runtimes, permissions, and the portal. Add the packages first, then plan the app policy.
+Flatpak is in scope. Meja has the Flatpak CLI, session helper, SELinux support, and `flatpak-spawn` since batch 2a. The app set, remote, runtime versions, and preinstall hooks are a separate workstream. This is a large operational item: app installation, runtimes, permissions, and the portal. The packages are in place; plan the app policy and the remote next.
 
 ### Firmware and microcode
 
@@ -314,7 +319,7 @@ Meja bundles Podman and containerd, like Utah and Dakota. The matrix does not li
 
 ### VMM from Flatpak
 
-A Flatpak VMM app needs more than the host packages. The exact minimum depends on the app. The pilot should use one VMM Flatpak, one VM image, and a host stack with KVM acceleration. Check the Flatpak manifest for the permissions it needs: `/dev/kvm`, the libvirt socket or D-Bus name, the disk image paths, and the host command access it expects. `flatpak-spawn` is already P1. If the app runs QEMU inside the sandbox, the Flatpak must bundle or expose the QEMU runtime. If it uses host QEMU and libvirt, the host needs the P2 VM stack and the Flatpak permission to reach the libvirt socket. Test a tiny VM, a shared directory, and clipboard or file transfer. Do not assume the app works from the host RPM package list alone.
+A Flatpak VMM app needs more than the host packages. The exact minimum depends on the app. The pilot should use one VMM Flatpak, one VM image, and a host stack with KVM acceleration. Check the Flatpak manifest for the permissions it needs: `/dev/kvm`, the libvirt socket or D-Bus name, the disk image paths, and the host command access it expects. `flatpak` and `flatpak-spawn` are present since batch 2a. If the app runs QEMU inside the sandbox, the Flatpak must bundle or expose the QEMU runtime. If it uses host QEMU and libvirt, the host needs the P2 VM stack and the Flatpak permission to reach the libvirt socket. Test a tiny VM, a shared directory, and clipboard or file transfer. Do not assume the app works from the host RPM package list alone.
 
 ## 9. Recommended sequence
 
@@ -343,7 +348,7 @@ Add the 23 Networking packages, the 17 Audio packages, the 3 file system package
 
 ### Tier 1E: Flatpak and containers
 
-Add `flatpak` and `flatpak-spawn`, then plan the app policy. Add `buildah`, `distrobox`, `toolbox`, and `systemd-container` for the container workflow. Test a Flatpak app with a file picker and a screenshot. Test a rootless container with a mounted directory. Keep VMs out of this tier.
+The Flatpak and container packages are present since batch 2a. Test a Flatpak app with a file picker and a screenshot. Test a rootless container with a mounted directory. Keep VMs out of this tier. The remaining Flatpak work is the app set, remote, and runtime policy. The remaining VMM work is the P2 host stack and the pilot.
 
 ### Tier 1F: IBus and input
 
@@ -417,7 +422,7 @@ Open questions for the owner:
 The checked-in snapshots are:
 
 - `docs/matrices/utah-rpms.txt`: the Utah image package list, 1,544 names.
-- `docs/matrices/meja-rpms.txt`: the Meja image package list, 1078 names.
+- `docs/matrices/meja-rpms.txt`: the Meja image package list, 1106 names.
 - `docs/matrices/utah-parity.tsv`: the 444-row contract matrix.
 
 Regenerate the TSV with:
@@ -459,7 +464,7 @@ The script is a reporting and drift-check tool. It does not install packages. It
 
 ## 14. Evidence and provenance
 
-- Meja image: `localhost/meja:test`, image ID `7cf3cd38e9f8`, captured 2026-12-05.
+- Meja image: `localhost/meja:test`, image ID `a1917aa36a9b`, captured 2026-12-05.
 - Utah image: `ghcr.io/projectbluefin/utah:testing@sha256:dca043cffd1fd97646cc609916369539cad0ea39309e4c9de7ca937fb621ba02`, from `baselines/utah/rpms.tsv`.
 - Utah manifests: `packages/base.toml` and `packages/utah.toml` at commit `8dc0154ff4d45c0037bc0318cbff7c59188cc6be`.
 - Hummingbird repodata: `public-hummingbird-x86_64-rpms`, 38,940 names.

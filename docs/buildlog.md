@@ -425,18 +425,22 @@ This pass adds 130 packages to `[desk]` in 10 groups: firmware and microcode, ne
 
 ## 19. Batch 2a: Flatpak and container tooling
 
-This pass adds six manifest packages: `flatpak` and `flatpak-spawn` to `[services]`, and `buildah`, `distrobox`, `toolbox`, and `systemd-container` to `[desk]`. It does not add a Flatpak remote, an app set, or a Flatpak policy. It does not add the VM host stack. `power-profiles-daemon` stays out; `tuned-ppd` provides `ppd-service`.
+This pass adds six manifest packages: `flatpak` and `flatpak-spawn` to `[services]`, and `buildah`, `distrobox`, `toolbox`, and `systemd-container` to `[desk]`. It does not add a Flatpak remote, an app set, or a Flatpak policy. It does not add the VM host stack. `power-profiles-daemon` stays out; `tuned-ppd` provides `ppd-service`. No Flatpak app was installed and no remote was configured.
 
-The contract checks report 191 validated contract packages and 0 unavailable. The manifest went from 185 to 191 entries: the existing 185 plus the six new names. The install check reports the same 191 names and the same three repositories: `meja-local`, `utah-packages`, and `public-hummingbird-x86_64-rpms`.
+The contract checks report 191 validated contract packages and 0 unavailable. The manifest entry count went from 179 to 185: the existing 179 plus the six new names. The contract count went from 185 to 191. The install check reports the same 191 names and the same three repositories: `meja-local`, `utah-packages`, and `public-hummingbird-x86_64-rpms`.
 
 ### Dry run and image build
 
 The dry run against the enabled repositories resolves to 28 installs: the six requested packages plus 22 dependencies. The transaction summary is 28 installing, 0 removing, 42 MiB to download, and 172 MiB of extra disk. There are no conflicting requests. The command exits 1 because `--assumeno` aborts the transaction, which is the expected result. The log is `build/logs/resolve-u4.log`.
 
-The first `podman build -t meja:test .` run completed the 191-package verification but failed at the OCI commit step with `no space left on device`. The image tag was not updated. The build log ended with the verification line and then the commit error. The fix was to remove stopped test containers and dangling images, which freed about 25 GiB. The rebuild succeeded. The final log is `build/logs/image-build-u4.log`. The build reports:
+The first `podman build -t meja:test .` run failed at the OCI commit step with `no space left on device`. The image tag was not updated. The fix was to remove stopped test containers and dangling images, which freed about 25 GiB. The rebuild succeeded. The final log is `build/logs/image-build-u4.log`. In that log the build reports the verification line, followed by the OCI commit and tag steps:
 
 ```text
 verified 191 contract packages and the DEsk session files
+...
+[2/2] COMMIT meja:test
+--> a1917aa36a9b
+Successfully tagged localhost/meja:test
 ```
 
 The new image is `localhost/meja:test` with ID `a1917aa36a9b`. The image has 1106 packages. The six direct packages account for 28 image packages because `buildah` pulls a QEMU and capstone closure. The matrix snapshot exports 1106 names.

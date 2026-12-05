@@ -147,7 +147,7 @@ Date: 2026-12-05.
 - Decision: Maintain `docs/matrices/UTAH-PARITY.md`, `docs/matrices/utah-parity.tsv`, and `scripts/utah-parity.py`.
 - Why: Utah is the desktop parity target. The matrix separates the non-GNOME runtime surface from the GNOME stack, build tooling, and unavailable packages. It makes the gap measurable and reviewable.
 - Scope: Package parity only. Functional parity still needs device, audio, printing, network, and VPN tests.
-- Status: Superseded for priority by D25. The matrix now records 444 contract rows: 381 non-GNOME runtime rows, 198 present, 183 gaps (42 P1, 123 P2, 18 P3).
+- Status: Superseded for priority by D25. The matrix now records 444 contract rows: 381 non-GNOME runtime rows, 205 present, 176 gaps (36 P1, 122 P2, 18 P3).
 
 ## D25. Utah parity scope decisions
 

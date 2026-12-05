@@ -758,3 +758,102 @@ The host has `/dev/dri`. The `meja:test` container does not expose it: `podman r
 ### Matrix and docs refresh
 
 The new snapshot is `docs/matrices/meja-rpms.txt` with 1184 names. The regenerated TSV has 444 contract rows and passes `python3 scripts/utah-parity.py --check` and `./scripts/test-utah-parity.sh`. The counts table, component table, area table, section 6 table and prose, and the regeneration section in `docs/matrices/UTAH-PARITY.md` were updated to the final TSV. The current-state lines in `AGENTS.md`, `docs/glossary.md`, and `docs/headless-testing.md`, the `scripts/test-headless.sh` grep strings, and `docs/decisions.md` D24 and D25 were updated to the 222-package contract and the final matrix counts. Historical entries keep their original counts.
+
+## 23. U6: sudo-rs swap spike and spare-image test
+
+Date: 2026-12-05. Scope: a spike and spare-image test, not a manifest merge. The committed packages/meja.toml is unchanged and the main meja:test image is unchanged. The spike recommendation is to stay on GNU sudo for now.
+
+### Test setup
+
+- The utah-packages sudo-rs RPM is 0.2.15-1.hum1.bfin.x86_64, 689542 bytes. It provides /usr/bin/sudo-rs, /usr/bin/visudo-rs, and /usr/bin/su-rs only. It requires the sudo package. It does not ship /usr/bin/sudo, /usr/bin/sudoedit, /usr/bin/visudo, PAM configs, or /etc/sudoers.d. The full facts are in build/logs/u6-sudors-package-facts.log.
+- The base image has sudo-1.9.17-16.p2.3.hum1.x86_64 with /usr/bin/sudo, /usr/bin/sudoedit, /usr/bin/visudo, and the PAM configs /etc/pam.d/sudo and /etc/pam.d/sudo-i. The base marks sudo as a DNF5 protected package in /usr/share/dnf5/libdnf.conf.d/protect-sudo.conf and /etc/dnf/protected.d/sudo.conf.
+- The stock [swap] logic in scripts/install-packages.py and scripts/verify-rpm-contract.py removes the old key but never adds the replacement. A resolve with only the swap entry showed Removing: sudo and install 0 B. The log is build/logs/u6-swap-only-resolve.log.
+- The swap build used /tmp/sudors with the [swap] entry and a test-only sudo-rs package entry, plus a test Containerfile that removed the two protect-sudo configs. The build failed at the install step with:
+
+```text
+Problem: package sudo-rs-0.2.15-1.hum1.bfin.x86_64 from utah-packages requires sudo, but none of the providers can be installed
+  - conflicting requests
+```
+
+No tagged image was produced by this attempt. The exact log is build/logs/image-build-sudors.log.
+- Because the stock package cannot be swapped, a second build used /tmp/sudors-coexist with the original Containerfile and a copy of meja.toml that added sudo-rs to [desk] without the swap entry. It built localhost/meja:sudo-rs-test with ID 5f8958fab9d1a9ec9ed481982d3290aa918c96bebff4c0e76379107dd610679b and verified 223 contract packages. This is a coexistence image, not a swap image.
+- The functional tests ran in a throwaway container from that image. The script moved /usr/bin/sudo to /usr/bin/sudo.gnu and created a test-only symlink /usr/bin/sudo -> sudo-rs. The image itself still has GNU sudo at /usr/bin/sudo and no sudo-rs-provided /usr/bin/sudo. The tests measure the sudo-rs binary, not the package transaction.
+- Test users: testuser with password U6-Test-Passw0rd-9x, added to wheel; dropinuser with the same password, not in wheel, used for the /etc/sudoers.d test. The password is test-only and appears in the log.
+- The exact functional log is build/logs/u6-sudors-functional.log. The PAM service log is build/logs/u6-sudors-pam-services.log. The broken-sudoers logs are build/logs/u6-sudors-broken-sudoers.log and build/logs/u6-sudors-failclosed3.log, with GNU counterparts u6-gnu-broken-sudoers.log and u6-gnu-failclosed3.log.
+
+### Exact commands and results
+
+The swap build command was:
+
+```text
+podman build -t meja:sudo-rs-test -f /tmp/sudors/Containerfile /tmp/sudors
+```
+
+It failed at the install step with the dependency error above. The stock [swap] resolve command was:
+
+```text
+python3 /usr/local/libexec/meja-install-packages --resolve /mnt/packages/base.toml /mnt/packages/meja.toml
+```
+
+with a temp manifest containing only the swap entry. It printed:
+
+```text
+Removing:
+ sudo   x86_64 0:1.9.17-16.p2.3.hum1 public-hummingbird-x86_64-rpms   5.1 MiB
+
+Transaction Summary:
+ Removing:           1 package
+
+After this operation, 5 MiB will be freed (install 0 B, remove 5 MiB).
+Operation aborted by the user.
+Resolved 221 runtime and build packages on the pinned base
+```
+
+The coexistence build command was:
+
+```text
+podman build -t meja:sudo-rs-test -f /tmp/sudors-coexist/Containerfile /tmp/sudors-coexist
+```
+
+It completed with:
+
+```text
+verified 223 contract packages and the DEsk session files
+```
+
+The functional test command was:
+
+```text
+podman run --rm -v /tmp/u6-sudors-functional.sh:/u6-tests.sh:ro,Z meja:sudo-rs-test bash /u6-tests.sh
+```
+
+Key results:
+
+- Stock state: rpm -q shows sudo-1.9.17-16.p2.3.hum1.x86_64 and sudo-rs-0.2.15-1.hum1.bfin.x86_64. sudo --version prints Sudo version 1.9.17p2. sudo-rs --version prints sudo-rs 0.2.15. rpm -ql sudo-rs lists only /usr/bin/sudo-rs, /usr/bin/visudo-rs, and /usr/bin/su-rs, plus docs.
+- Swap simulation: after mv /usr/bin/sudo /usr/bin/sudo.gnu and ln -s sudo-rs /usr/bin/sudo, sudo --version prints sudo-rs 0.2.15 and /usr/bin/sudo.gnu --version prints Sudo version 1.9.17p2.
+- Wheel gate: before usermod -aG wheel testuser, sudo -u nobody id printed "sudo: I'm sorry testuser. I'm afraid I can't do that" and exited 1. After adding testuser to wheel, it printed uid=65534(nobody) and exited 0. sudo -i id printed uid=0(root) and exited 0.
+- sudo -l printed the expected rule: "User testuser may run the following commands on <host>:" followed by "(ALL) ALL". It did not list the Defaults lines.
+- sudo -k then sudo -v with a wrong password printed two prompts, then "sudo: Authentication failed, try again." and "sudo: Authentication required but not attempted", and exited 1. With the right password it exited 0 with no output.
+- The /etc/sudoers.d test added /etc/sudoers.d/90-u6-test with "dropinuser ALL=(root) NOPASSWD: /usr/bin/echo U6_SUDOERS_D_OK". The command printed U6_SUDOERS_D_OK and exited 0. After removing the file, the command printed "sudo: I'm sorry dropinuser. I'm afraid I can't do that" and exited 1.
+- The deliberately broken /etc/sudoers test appended or prepended "this is not valid sudoers syntax !!!". Both GNU sudo and sudo-rs printed the parse error and still ran the wheel user's command with rc=0. visudo -c reported rc=1. The broken file did not fail closed. The corrupt wheel rule variant denied the command. A separate drop-in control that commented out the includedir denied the command, confirming the include path was the difference.
+- The PAM wrong-password test with sudo -u printed the same two lines and exited 1. The right password ran the command and exited 0.
+- The pam_exec marker test showed sudo -i uses /etc/pam.d/sudo-i, while sudo -v and sudo -u use /etc/pam.d/sudo. The marker logs were LOG_sudo=yes, LOG_sudo_i=no for sudo -v; LOG_sudo=no, LOG_sudo_i=yes for sudo -i; and LOG_sudo=yes, LOG_sudo_i=no for sudo -u. This matches GNU sudo and confirms the Hummingbird sudo-rs package enables pam-login.
+
+### What a container cannot prove
+
+The container has no systemd boot, no login seat, no display, no GDM or greetd session, and no real firstboot. It cannot prove that the image boots with the swap, that first-user setup creates a working wheel user, that a real login manager selects the right PAM service, that a real seat or TTY behaves the same, that console root recovery works, or that the package transaction and rollback work. The root account in the image is locked, so the container's root shell is not a proxy for a real console login. The container also cannot prove the stock package's DNF dependency resolution because the coexistence image keeps GNU sudo installed. The swap build failure is the only evidence of that resolution; it is exact but not a full VM boot test.
+
+### Recommendation
+
+Do not add sudo = "sudo-rs" to packages/meja.toml now. Stay on GNU sudo. The stock package is a coexistence package, not a drop-in. The swap should wait for U8 and for a replacement package that removes the Requires: sudo dependency, provides /usr/bin/sudo, and decides on sudoedit and visudo. The [swap] helper must add the replacement, and the build must handle the protected sudo package. Add a visudo -c check to the build or firstboot if sudo is kept or replaced, because both sudo binaries printed a syntax error and still ran a valid command in this test. The risk accepted after those fixes and a real login-stack test is a behavioral regression in unused sudoers features plus a PAM or session edge case. The risk not accepted is shipping the stock coexistence package or a manifest-only swap.
+
+### Rollback
+
+1. If sudo still works, run dnf reinstall sudo, then optionally dnf remove sudo-rs. Verify sudo --version reports GNU sudo.
+2. If sudo is missing or broken, use a root console or rescue shell. Restore /etc/sudoers from a backup or run dnf reinstall sudo to restore the package default. Do not use sudo to recover from a sudo failure.
+3. If /etc/sudoers is rejected, fix the file or restore the package default. The image's root account is locked, so use the rescue ISO, the boot loader's emergency or debug shell with a root password, or the previous image. The container can restore the file because it runs as root, but that does not prove console authentication.
+4. Keep a known-good image tag or deployment and the previous package transaction. The known-good image for this spike is localhost/meja:test with ID 9bb79e15355c.
+
+### Deviations from the plan
+
+The stock swap build did not produce a tagged image because the utah RPM requires sudo. The tagged meja:sudo-rs-test image is a coexistence image built with the stock package and no swap entry, used only to run the sudo-rs binary. The functional tests used a test-only container symlink for /usr/bin/sudo. The stock [swap] resolve confirmed that the manifest-only swap would not install the replacement. The repo manifests, the Containerfile, and the meja:test image were not modified. The build logs are in build/logs/.

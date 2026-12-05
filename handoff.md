@@ -1,6 +1,6 @@
 # Handoff: Utah parity implementation
 
-Status: working document. Date: 2026-12-05. Scope: Meja's non-GNOME Utah parity work.
+Status: batch 1 is merged and verified (commit f162d17). U3 is done and this commit records the matrix refresh. Date: 2026-12-05. Scope: Meja's non-GNOME Utah parity work.
 
 This document is the work queue. Each unit below is one atomic commit and one apply/verify cycle. Work the units in order unless a dependency says otherwise. A unit is done only when its acceptance list passes and the result is committed.
 
@@ -12,8 +12,8 @@ Batch 1 is merged and verified. Commit `f162d17` adds the 130 safe P1 packages. 
 - The U2 dry run resolves to 265 installs including dependencies, 6 upgrades, 0 risky swaps, about 600 MiB of downloads, and about 990 MiB of extra disk.
 - No package in U2 needs a Fedora runtime repository.
 - DEsk 0.2.2 implements the `text_input_v3` server protocol and talks to IBus over the IBus D-Bus API from `src/ime.c`. DEsk is its own IBus client. It does not use `input-method-unstable-v2`.
-- The image manifest is unchanged. No package has been added yet.
-- Matrix counts: 444 contract rows, 381 non-GNOME runtime rows, 56 present, 325 gaps, 174 P1, 133 P2, and 18 P3.
+- The image manifest includes the 130 batch 1 packages. The matrix reflects the built image after batch 1.
+- Matrix counts: 444 contract rows, 381 non-GNOME runtime rows, 198 present, 183 gaps, 42 P1, 123 P2, and 18 P3.
 - Meja bundles Podman and containerd. The matrix does not list `containerd` because it is not a Utah contract package. It is part of Meja's runtime bundle.
 
 ## Work queue
@@ -58,11 +58,11 @@ Acceptance: `podman build -t meja:test .` ends with `verified 185 contract packa
 
 ### U3: Matrix refresh after U2
 
-- [ ] Export the new image package list to `docs/matrices/meja-rpms.txt`: `podman run --rm localhost/meja:test rpm -qa --qf '%{NAME}\n' | sort -u`.
-- [ ] Regenerate the TSV after the snapshot refresh: `python3 scripts/utah-parity.py --out docs/matrices/utah-parity.tsv`.
-- [ ] Update the counts in `docs/matrices/UTAH-PARITY.md`, the expected counts in `scripts/test-utah-parity.sh`, and the status line in this file. Use the real TSV numbers, not guesses. Keep 444 contract rows and 381 runtime rows unless the snapshot changes the set.
-- [ ] Update `docs/decisions.md` D25 status: which batch is implemented and which is next.
-- [ ] Do not change package lists in this unit.
+- [x] Export the new image package list to `docs/matrices/meja-rpms.txt`: `podman run --rm localhost/meja:test rpm -qa --qf '%{NAME}\n' | sort -u`.
+- [x] Regenerate the TSV after the snapshot refresh: `python3 scripts/utah-parity.py --out docs/matrices/utah-parity.tsv`.
+- [x] Update the counts in `docs/matrices/UTAH-PARITY.md`, the expected counts in `scripts/test-utah-parity.sh`, and the status line in this file. Use the real TSV numbers, not guesses. Keep 444 contract rows and 381 runtime rows unless the snapshot changes the set.
+- [x] Update `docs/decisions.md` D25 status: which batch is implemented and which is next.
+- [x] Do not change package lists in this unit.
 
 Acceptance: `./scripts/test-utah-parity.sh` passes with the new counts, `python3 scripts/utah-parity.py --check` passes, and the doc counts match the TSV.
 
@@ -161,7 +161,7 @@ The 174 P1 packages split into batches by risk.
 | 2b: Input | IBus stack | 15 | Depends on DEsk's Wayland text-input path |
 | 3: Security, secrets, sudo | Security P1 plus `sudo-rs` | 22 | PAM, login, and secret changes can lock you out |
 
-Batch 1 is 131 names in the matrix. 130 are manifest adds because `power-profiles-daemon` conflicts with `tuned-ppd`. The split is 130 + 1 + 6 + 15 + 22 = 174, where the 1 is `power-profiles-daemon` provided by `tuned-ppd`, and the 22 are the 21 security packages plus `sudo-rs`.
+Batch 1 is 131 names in the matrix. 130 are manifest adds because `power-profiles-daemon` conflicts with `tuned-ppd`. The split is 130 + 1 + 6 + 15 + 22 = 174, where the 1 is `power-profiles-daemon` provided by `tuned-ppd`, and the 22 are the 21 security packages plus `sudo-rs`. After batch 1, 132 of the 174 P1 packages are present and 42 P1 gaps remain. The table still describes the original split by risk.
 
 ## Open questions
 

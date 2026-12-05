@@ -147,14 +147,14 @@ Date: 2026-12-05.
 - Decision: Maintain `docs/matrices/UTAH-PARITY.md`, `docs/matrices/utah-parity.tsv`, and `scripts/utah-parity.py`.
 - Why: Utah is the desktop parity target. The matrix separates the non-GNOME runtime surface from the GNOME stack, build tooling, and unavailable packages. It makes the gap measurable and reviewable.
 - Scope: Package parity only. Functional parity still needs device, audio, printing, network, and VPN tests.
-- Status: Superseded for priority by D25. The matrix now records 444 contract rows: 381 non-GNOME runtime rows, 56 present, 325 gaps (174 P1, 133 P2, 18 P3).
+- Status: Superseded for priority by D25. The matrix now records 444 contract rows: 381 non-GNOME runtime rows, 198 present, 183 gaps (42 P1, 123 P2, 18 P3).
 
 ## D25. Utah parity scope decisions
 
 - Decision: Flatpak is in scope. Start with PulseAudio; the PipeWire migration is P3. Containers are first-class. The minimum VM host stack for a Flatpak VMM pilot is P2; the full VM and guest-agent stack is P3. Multilingual input is in scope, starting with IBus. Add `kanata`, `ydotool`, `brltty`, and the auth packages as P1. Swap to `sudo-rs` and use `oo7` for secrets as P1.
 - Why: These are the owner's product-scope choices. They change the matrix priorities from the default package-driven plan.
 - Details: Flatpak P1 is `flatpak` and `flatpak-spawn`; the app set and remote/runtime policy are a separate workstream. PipeWire P1 diagnostics stay, but the server migration is P3. Containers P1 are `buildah`, `distrobox`, `toolbox`, and `systemd-container`. Meja bundles Podman and containerd, like Utah and Dakota. The matrix does not list `containerd` because it is not a Utah contract package; it is part of Meja's runtime bundle. VMM from Flatpak is a pilot. The minimum VM host stack is P2: QEMU/KVM, libvirt, the default network, Virtiofsd, and the guest agent. The full VM and guest-agent stack is P3. The VMM Flatpak app and permission set are open. IBus P1 is the IBus stack, GTK4 module, typing booster, emoji picker, and the Korean, Japanese, and Chinese engines. Confirm the first language list. Fcitx is P3. `sudo-rs` is a swap, not an add. `oo7` is a Secret Service redesign; it needs PAM and portal configuration.
-- Status: Current. The matrix priorities and this record reflect the decisions. The image manifest is not changed yet. The next implementation PRs are the sudo swap, oo7 PAM/portal configuration, Flatpak policy, container tooling, the IBus engine set, and the VMM Flatpak pilot.
+- Status: Current. The matrix priorities and this record reflect the decisions. Batch 1 (130 packages) is implemented and verified. The next implementation PRs are Flatpak and container tooling, the security packages, and the sudo swap.
 
 ## D26. Use greetd and gtkgreet for login
 

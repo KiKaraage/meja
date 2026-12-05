@@ -47,7 +47,13 @@ podman run --rm --network=none -v /tmp/shots:/shots meja:test bash -lc '
 '
 ```
 
-For screen sharing, start a session bus, PipeWire, and `xdg-desktop-portal`, then call the ScreenCast portal. The pixman/headless result is a known limit. See `docs/buildlog.md` section 14.
+Run the automated headless regression suite:
+
+    ./scripts/test-headless.sh
+
+It checks the 55-package contract, boots `meja:test` under pixman, and tests Xwayland, X11 input, clipboard, idle lock, session autostart, and screenshots. It prints PASS/FAIL per check. The full check list and the known limits are in `docs/headless-testing.md`. The suite keeps tmux sessions and logs under `build/logs/`.
+
+For screen sharing, start a session bus, PipeWire, and `xdg-desktop-portal`, then call the ScreenCast portal. The pixman/headless result is a known limit. Do not claim ScreenCast works headless. See `docs/headless-testing.md` and `docs/decisions.md` D16.
 
 ## See also
 
@@ -55,4 +61,5 @@ For screen sharing, start a session bus, PipeWire, and `xdg-desktop-portal`, the
 - `docs/rpm-signing.md` - release signing runbook.
 - `docs/glossary.md` - project terms.
 - `docs/buildlog.md` - build history, failures, and fixes.
+- `docs/headless-testing.md` - headless test harness, checks, and limits.
 - `docs/matrices/DEsk-WLROOTS-0.20.md` - wlroots 0.20 audit.

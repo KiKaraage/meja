@@ -4,6 +4,8 @@ This repo builds Meja, an OS image based on Project Hummingbird (quay.io/humming
 
 ## Rules
 
+- Treat a seamless Utah-to-Meja migration as a first-class goal.
+- Sign only when the image is ready for daily driving.
 - No em dashes (U+2014): Use colon, semicolon, comma, parentheses, or rewrite.
 - No hard-wrapped Markdown document.
 - Write prose in Simplified Technical English. Use short sentences. One idea per sentence. Use common words. Define acronyms on first use.

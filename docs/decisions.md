@@ -108,9 +108,9 @@ Date: 2026-12-05.
 
 ## D18. Sign Meja RPMs and enable gpgcheck in production
 
-- Decision: Keep the local repo unsigned in the scaffold for now. Production must sign Meja RPMs and set `gpgcheck=1`.
-- Why: An unsigned local repo is a known risk. The build log records it as an open item.
-- Status: Open. Do not ship an unsigned repo as production.
+- Decision: Keep the local repo unsigned during development. Sign Meja RPMs and set `gpgcheck=1` when the image is ready for daily driving.
+- Why: Signing adds key, CI, and verification work. It should not block iteration. An unsigned repo is acceptable for the development scaffold, not for production.
+- Status: Deferred until the daily-drive gate. Do not ship an unsigned repo as production.
 
 ## D19. Rebuild `libdisplay-info03` from upstream if zero TunaOS provenance is required
 
@@ -134,4 +134,10 @@ Date: 2026-12-05.
 
 - Decision: Run long builds, image builds, and tests in tmux. Keep logs in `build/logs/`.
 - Why: Long runs can outlive a terminal. tmux keeps them alive and makes output recoverable.
+- Status: Current.
+
+## D23. Prioritize a seamless Utah-to-Meja migration
+
+- Decision: Treat package compatibility, file ownership, service behavior, fonts, portal config, and migration steps as first-class quality gates during iteration.
+- Why: People switching from Utah to Meja expect the same desktop and behavior. Iteration quality and migration matter more than early production signing.
 - Status: Current.

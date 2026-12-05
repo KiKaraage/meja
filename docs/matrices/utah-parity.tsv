@@ -49,8 +49,8 @@ c2esp	parity	present	Printing and scanning	yes	P1	already present	no	no	yes
 capstone	parity	present	Power, sensors, and monitoring	yes	P2	already present	no	no	no
 cifs-utils	parity	gap	Networking	yes	P2	add to desk	no	no	no
 cifs-utils-info	parity	gap	Networking	yes	P2	add to desk	no	no	no
-cracklib-dicts	parity	gap	Security and smartcard	yes	P1	add to desk	no	no	no
-crypto-policies-scripts	parity	gap	Security and smartcard	yes	P1	add to desk	no	no	no
+cracklib-dicts	parity	present	Security and smartcard	yes	P1	already present	no	no	yes
+crypto-policies-scripts	parity	present	Security and smartcard	yes	P1	already present	no	no	yes
 cryptsetup	services	present	File systems and storage	yes	P1	already present	no	no	yes
 cups	parity	present	Printing and scanning	yes	P2	already present	no	no	yes
 cups-browsed	parity	present	Printing and scanning	yes	P2	already present	no	no	no
@@ -96,7 +96,7 @@ f2fs-tools	parity	present	File systems and storage	yes	P2	already present	no	no	
 fastfetch	base	gap	Desktop integration and applications	decision (Utah/Bluefin identity)	P3	decision (not a package add)	no	no	no
 fcitx5-gtk	parity	gap	Input, remap, and accessibility	yes	P3	defer until IBus is proven	no	no	no
 ffmpeg-free	parity	present	Media, codecs, and GPU	yes	P2	already present	no	no	yes
-fido2-tools	parity	gap	Security and smartcard	yes	P1	add to desk	no	no	no
+fido2-tools	parity	present	Security and smartcard	yes	P1	already present	no	no	yes
 file	parity	present	Command-line tools	yes	P2	already present	no	no	no
 firefox	unavailable	unavailable	Unavailable / installer	unavailable (documented)	-	unavailable, document	no	no	no
 firewall-config	base	present	Networking	yes	P1	already present	no	no	yes
@@ -106,8 +106,8 @@ flatpak-spawn	base	present	Base, boot, and system	yes	P1	already present	no	no	y
 foo2zjs	parity	present	Printing and scanning	yes	P1	already present	no	no	yes
 foomatic-db-filesystem	parity	present	Printing and scanning	yes	P1	already present	no	no	yes
 fpaste	parity	gap	Command-line tools	yes	P2	add to desk	no	no	no
-fprintd	parity	gap	Security and smartcard	yes	P1	add to desk	no	no	no
-fprintd-pam	parity	gap	Security and smartcard	yes	P1	add to desk	no	no	no
+fprintd	parity	present	Security and smartcard	yes	P1	already present	no	no	yes
+fprintd-pam	parity	present	Security and smartcard	yes	P1	already present	no	no	yes
 fuse-libs	parity	gap	File systems and storage	yes	P2	add to desk	no	no	no
 fwupd	services	gap	Base, boot, and system	yes	P2	add to desk	no	no	no
 fzf	base	gap	Command-line tools	yes	P2	add to desk	no	no	no
@@ -150,8 +150,8 @@ gnome-user-docs	gnome	gap	GNOME	no (GNOME)	-	out of scope (GNOME)	yes	no	no
 gnome-user-share	gnome	gap	GNOME	no (GNOME)	-	out of scope (GNOME)	yes	no	no
 gnupg2-scdaemon	base,parity	gap	Security and smartcard	yes	P2	add to desk	no	no	no
 gnupg2-smime	parity	gap	Security and smartcard	yes	P2	add to desk	no	no	no
-gnupg2-utils	parity	gap	Security and smartcard	yes	P1	add to desk	no	no	no
-gnutls-utils	parity	gap	Security and smartcard	yes	P1	add to desk	no	no	no
+gnupg2-utils	parity	present	Security and smartcard	yes	P1	already present	no	no	yes
+gnutls-utils	parity	present	Security and smartcard	yes	P1	already present	no	no	yes
 google-noto-naskh-arabic-vf-fonts	parity	present	Fonts and languages	yes	P1	already present	no	no	yes
 google-noto-sans-arabic-vf-fonts	parity	present	Fonts and languages	yes	P1	already present	no	no	yes
 google-noto-sans-cjk-vf-fonts	base	gap	GNOME	no (GNOME)	-	out of scope (GNOME)	yes	no	no
@@ -220,7 +220,7 @@ iwlwifi-mld-firmware	hardware	present	Firmware and microcode	yes	P1	already pres
 iwlwifi-mvm-firmware	hardware	present	Firmware and microcode	yes	P1	already present	no	no	yes
 just	base	gap	Command-line tools	yes	P2	add to desk	no	no	no
 kanata	parity	gap	Input, remap, and accessibility	yes	P1	add to desk	no	no	no
-keyutils	parity	gap	Security and smartcard	yes	P1	add to desk	no	no	no
+keyutils	parity	present	Security and smartcard	yes	P1	already present	no	no	yes
 kmscon	parity	gap	File systems and storage	optional (console/splash)	P3	decision (optional)	no	no	no
 kmscon-pango	parity	gap	File systems and storage	optional (console/splash)	P3	decision (optional)	no	no	no
 krb5-workstation	parity	gap	Networking	yes	P2	add to desk	no	no	no
@@ -313,21 +313,21 @@ openconnect	parity	present	Networking	yes	P1	already present	no	no	yes
 openh264	parity	present	Audio and Bluetooth	yes	P2	already present	no	no	no
 openldap-clients	parity	gap	Networking	yes	P2	add to desk	no	no	no
 openrgb-udev-rules	base	gap	Device and peripheral support	yes	P3	add to desk	no	no	no
-opensc	parity	gap	Security and smartcard	yes	P1	add to desk	no	no	no
-openssh-askpass	base	gap	Security and smartcard	yes	P1	add to desk	no	no	no
+opensc	parity	present	Security and smartcard	yes	P1	already present	no	no	yes
+openssh-askpass	base	present	Security and smartcard	yes	P1	already present	no	no	yes
 openvpn	parity	present	Networking	yes	P1	already present	no	no	yes
 orca	parity	gap	GNOME	no (GNOME)	-	out of scope (GNOME)	yes	no	no
 ostree	parity	present	Base, boot, and system	yes	P2	already present	no	no	no
 ostree-libs	parity	present	Base, boot, and system	yes	P2	already present	no	no	no
-pam-u2f	parity	gap	Security and smartcard	yes	P1	add to desk	no	no	no
+pam-u2f	parity	present	Security and smartcard	yes	P1	already present	no	no	yes
 pam_oo7	parity	gap	Security and smartcard	yes (Secret Service, approved)	P1	add to desk/services, configure PAM and portal	no	no	no
-pamu2fcfg	parity	gap	Security and smartcard	yes	P1	add to desk	no	no	no
+pamu2fcfg	parity	present	Security and smartcard	yes	P1	already present	no	no	yes
 papers-libs	parity	gap	GNOME	no (GNOME)	-	out of scope (GNOME)	yes	no	no
 papers-nautilus	parity	gap	GNOME	no (GNOME)	-	out of scope (GNOME)	yes	no	no
 papers-thumbnailer	parity	gap	GNOME	no (GNOME)	-	out of scope (GNOME)	yes	no	no
 pciutils	parity	present	Power, sensors, and monitoring	yes	P1	already present	no	no	yes
-pcsc-lite	parity	gap	Security and smartcard	yes	P1	add to desk	no	no	no
-pcsc-lite-ccid	parity	gap	Security and smartcard	yes	P1	add to desk	no	no	no
+pcsc-lite	parity	present	Security and smartcard	yes	P1	already present	no	no	yes
+pcsc-lite-ccid	parity	present	Security and smartcard	yes	P1	already present	no	no	yes
 pinentry	parity	present	Security and smartcard	yes	P2	already present	no	no	no
 pinentry-gnome3	parity	present	Security and smartcard	yes	P2	already present	no	no	no
 pinfo	parity	present	Command-line tools	yes	P1	already present	no	no	yes
@@ -405,7 +405,7 @@ tiptop	parity	gap	Power, sensors, and monitoring	yes	P2	add to desk	no	no	no
 tmux	parity	present	Command-line tools	yes	P1	already present	no	no	yes
 toolbox	parity	present	Containers	yes	P1	already present	no	no	yes
 totem-pl-parser	parity	present	Audio and Bluetooth	yes	P1	already present	no	no	yes
-tpm2-tools	parity	gap	Security and smartcard	yes	P1	add to desk	no	no	no
+tpm2-tools	parity	present	Security and smartcard	yes	P1	already present	no	no	yes
 trace-cmd	parity	gap	Power, sensors, and monitoring	yes	P2	add to desk	no	no	no
 tree	parity	present	Command-line tools	yes	P1	already present	no	no	yes
 unbound-anchor	parity	present	Networking	yes	P2	already present	no	no	no

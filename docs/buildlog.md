@@ -512,3 +512,110 @@ The bind mount itself was not verified. The test container's user namespace and 
 The new snapshot is `docs/matrices/meja-rpms.txt` with 1106 names. The regenerated TSV has 444 contract rows and 381 non-GNOME runtime rows. The new counts are 205 present, 176 gaps, 36 P1, 122 P2, and 18 P3. The six new packages account for six P1 closures. `buildah` also pulled `capstone` as a dependency, which closes one P2 gap in power and monitoring. The component table and counts table in `docs/matrices/UTAH-PARITY.md` were updated to the TSV. `python3 scripts/utah-parity.py --check` and `./scripts/test-utah-parity.sh` both pass. The `scripts/test-utah-parity.sh` expected counts were updated to 205, 176, 36, and 122.
 
 The contract count also moved from 185 to 191 in `AGENTS.md`, `docs/glossary.md`, `docs/headless-testing.md`, `docs/decisions.md` D13 and D24, and the `scripts/test-headless.sh` checks. Historical build log entries keep the original 185. The headless script now expects 191.
+
+## 20. U5a: the 15 non-oo7 security tools
+
+The unit adds 15 packages to `[desk]`: `cracklib-dicts`, `crypto-policies-scripts`, `fido2-tools`, `fprintd`, `fprintd-pam`, `gnupg2-utils`, `gnutls-utils`, `keyutils`, `opensc`, `openssh-askpass`, `pam-u2f`, `pamu2fcfg`, `pcsc-lite`, `pcsc-lite-ccid`, and `tpm2-tools`. The manifest groups them by function: fingerprint (`fprintd`, `fprintd-pam`), TPM (`tpm2-tools`), smartcard and CCID (`pcsc-lite`, `pcsc-lite-ccid`, `opensc`), FIDO2 and U2F (`fido2-tools`, `pam-u2f`, `pamu2fcfg`), GnuPG and crypto (`gnupg2-utils`, `gnutls-utils`, `keyutils`, `cracklib-dicts`, `crypto-policies-scripts`), and PAM askpass (`openssh-askpass`). The four `oo7` packages and `sudo-rs` stay out. They are U5b and U6.
+
+### Dry run and image build
+
+The manifest check and the install check both report 206 contract packages and 0 unavailable. The dry run resolves the full 206-package transaction on the enabled Hummingbird, utah-packages, and meja-local repositories. It installs the 15 direct packages plus four dependencies: `libfprint`, `openpace`, `opensc-libs`, and `tpm2-tss-fapi`. It upgrades `tpm2-tss` from 4.2.2 to 4.2.3 for `tpm2-tools`. The transaction summary is 19 installing, 1 upgrading, 0 removing. There are no conflicts and no removals. The log is `build/logs/install-resolve-u5a.log`. The command does not use `--allowerasing`.
+
+The image build in tmux (`build/logs/image-build-u5a.log`) ends with:
+
+```text
+verified 206 contract packages and the DEsk session files
+```
+
+The new image is `localhost/meja:test` with ID `ce7a69e682ce02d800268836794cf981cb9a5f9f465a161b8353a343edb1aee`. It has 1125 packages: the 1106-package U4 image plus the 15 direct tools and the four dependencies. The build did not need a disk cleanup.
+
+### Headless suite
+
+`build/logs/headless-u5a.log` reports 5 host checks, 4 scenarios, and 23 scenario checks:
+
+```text
+Host checks: 5 passed, 0 failed
+Scenarios:   4 passed, 0 failed
+OVERALL: PASS
+```
+
+The command exited 0. The scenarios are boot, interactive, idle, and session. The known limits are unchanged: no ScreenCast positive test on pixman, no locked-screen visual capture, and no real-seat input.
+
+### PAM unchanged proof
+
+The snapshot before the build is `build/logs/pam-before.txt` with 22 files. The snapshot after the build is `/tmp/pam-after.txt` with the same 22 files. The diff is empty:
+
+```text
+$ diff build/logs/pam-before.txt /tmp/pam-after.txt
+$ echo $?
+0
+```
+
+The build added no `/etc/pam.d` file and changed no existing one. The before snapshot records 12 packages that own `/etc/pam.d` files; `/etc/pam.d/switchable-auth` is not owned by any package. The full before list is `build/logs/pam-owners-before.txt`. The after owner list was not needed because the byte diff is empty.
+
+### In-image tool checks
+
+The container has no fingerprint reader, smartcard, or FIDO device. These are CLI and package checks, not hardware tests. No result below is evidence that a reader, card, or token works.
+
+The real command and result are in `build/logs/tool-checks-u5a.log`. The named commands and their exact results are:
+
+```text
+$ fprintd --version
+bash: line 1: fprintd: command not found
+[exit=127]
+
+$ /usr/libexec/fprintd --version
+(fprintd:1): fprintd-WARNING **: couldn't parse command-line options: Unknown option --version
+[exit=1]
+
+$ fprintd-list --version
+Failed to connect to session bus: Could not connect: No such file or directory
+[exit=1]
+
+$ tpm2_getrandom --help
+Usage: tpm2_getrandom [<options>] <arguments>
+...
+[exit=0]
+
+$ pcsc_scan --help
+bash: line 1: pcsc_scan: command not found
+[exit=127]
+
+$ pcscd --version
+pcsc-lite version 2.5.2
+...
+Enabled features: USB serial filter_names libudev polkit systemd Linux x86_64 ...
+[exit=0]
+
+$ gnutls-cli --version
+gnutls-cli 3.8.14
+...
+[exit=0]
+
+$ gpg --version
+gpg (GnuPG) 2.4.9
+libgcrypt 1.12.4-unknown
+...
+[exit=0]
+
+$ pamu2fcfg --help
+Usage: pamu2fcfg [OPTION]...
+...
+Report bugs at <https://github.com/Yubico/pam-u2f/issues>.
+[exit=0]
+
+$ fido2-token --help
+fido2-token: invalid option -- '-'
+fido2-token: invalid option -- 'h'
+usage: fido2-token -C [-d] device
+...
+[exit=1]
+```
+
+`fprintd` is a daemon binary at `/usr/libexec/fprintd`, not a user command on `PATH`. It does not implement `--version`. `pcsc-lite` ships `pcscd` but not `pcsc_scan`; `pcsc_scan` is in the separate `pcsc-tools` package, which the 15-package scope does not add. The `fido2-token --help` failure is the tool's actual option handling: this build uses short options and exits 1 on the long `--help` form. `pamu2fcfg --help` and `fido2-token` are the useful registration probes, but both need a FIDO device that the container does not have. `tpm2_getrandom --help` prints the option help without opening a TPM. The versions are: `fprintd`/`fprintd-pam` 1.94.5, `tpm2-tools` 5.8, `pcsc-lite` 2.5.2, `opensc` 0.27.1, `gnupg2-utils` 2.4.9, `gnutls-utils` 3.8.14, `keyutils` 1.6.3, `cracklib-dicts` 2.10.3, `crypto-policies-scripts` 20260812-1.git359ab16.1, `fido2-tools` 1.17.0, `pam-u2f`/`pamu2fcfg` 1.4.0, and `openssh-askpass` 10.6p1.
+
+### Matrix refresh
+
+The new snapshot is `docs/matrices/meja-rpms.txt` with 1125 names. The regenerated TSV has 444 contract rows and 381 non-GNOME runtime rows. The new counts are 220 present, 161 gaps, 21 P1, 122 P2, and 18 P3. The 15 new packages close 15 P1 gaps. `libfprint`, `openpace`, `opensc-libs`, and `tpm2-tss-fapi` are dependencies that did not close Utah contract gaps. The manifest now explicitly lists 157 runtime packages. The component table and counts table in `docs/matrices/UTAH-PARITY.md` were updated to the TSV. `python3 scripts/utah-parity.py --check` and `./scripts/test-utah-parity.sh` both pass. The `scripts/test-utah-parity.sh` expected counts were updated to 220, 161, and 21.
+
+The contract count moved from 191 to 206 in `AGENTS.md`, `docs/glossary.md`, `docs/headless-testing.md` current-state lines, and the `scripts/test-headless.sh` header and three grep strings. Historical build log entries keep the original 191. The headless script now expects 206.

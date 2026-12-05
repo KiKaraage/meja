@@ -1,3 +1,6 @@
+# Meja image: localhost/meja:test (image ID ce7a69e682cea02d800268836794cf981cb9a5f9f465a161b8353a343edb1aee).
+# Captured 2026-12-05 with rpm -qa --qf '%{NAME}\n'.
+# 1125 packages.
 ModemManager
 ModemManager-glib
 NetworkManager
@@ -103,9 +106,11 @@ coreutils-single
 cpio
 cpp
 cracklib
+cracklib-dicts
 crun
 crypto-policies
 crypto-policies-config-default
+crypto-policies-scripts
 cryptsetup
 cryptsetup-libs
 cups
@@ -168,6 +173,7 @@ fedora-logos
 ffmpeg-free
 fftw-libs-double
 fftw-libs-single
+fido2-tools
 file
 file-libs
 filesystem
@@ -189,6 +195,8 @@ fonts-filesystem
 fonts-klee
 foo2zjs
 foomatic-db-filesystem
+fprintd
+fprintd-pam
 freerdp-libs
 freetype
 fribidi
@@ -257,9 +265,11 @@ gnupg2-dirmngr
 gnupg2-gpg-agent
 gnupg2-gpgconf
 gnupg2-keyboxd
+gnupg2-utils
 gnupg2-verify
 gnutls
 gnutls-dane
+gnutls-utils
 gobject-introspection
 google-noto-color-emoji-fonts
 google-noto-fonts-common
@@ -384,6 +394,7 @@ kernel
 kernel-core
 kernel-modules
 kernel-modules-core
+keyutils
 keyutils-libs
 kmod
 kmod-libs
@@ -504,6 +515,7 @@ libfdt
 libffi
 libfido2
 libfontenc
+libfprint
 libfreeaptx
 libfyaml
 libgcc
@@ -767,8 +779,12 @@ opencore-amr
 openh264
 openjpeg
 openldap
+openpace
 openpgm
+opensc
+opensc-libs
 openssh
+openssh-askpass
 openssh-clients
 openssh-server
 openssl-fips-provider-upstream
@@ -786,6 +802,8 @@ p11-kit-server
 p11-kit-trust
 pam
 pam-libs
+pam-u2f
+pamu2fcfg
 pango
 passt
 passt-selinux
@@ -793,6 +811,8 @@ pciutils
 pciutils-libs
 pcre2
 pcre2-syntax
+pcsc-lite
+pcsc-lite-ccid
 pcsc-lite-libs
 pdfio
 perl-Carp
@@ -999,7 +1019,9 @@ tiwilink-firmware
 tmux
 toolbox
 totem-pl-parser
+tpm2-tools
 tpm2-tss
+tpm2-tss-fapi
 tree
 tuned
 tuned-ppd

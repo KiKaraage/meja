@@ -240,6 +240,30 @@ packages = [
     # Media and GPU (Utah parity P1).
     "mesa-libGLU",
 
+    # Security tools (Utah parity P1).
+    # Fingerprint: fprintd and fprintd-pam.
+    "fprintd",
+    "fprintd-pam",
+    # TPM: tpm2-tools.
+    "tpm2-tools",
+    # Smartcard and CCID: pcsc-lite, pcsc-lite-ccid, and opensc.
+    "pcsc-lite",
+    "pcsc-lite-ccid",
+    "opensc",
+    # FIDO2 and U2F: fido2-tools, pam-u2f, and pamu2fcfg.
+    "fido2-tools",
+    "pam-u2f",
+    "pamu2fcfg",
+    # GnuPG and crypto: gnupg2-utils, gnutls-utils, keyutils,
+    # cracklib-dicts, and crypto-policies-scripts.
+    "gnupg2-utils",
+    "gnutls-utils",
+    "keyutils",
+    "cracklib-dicts",
+    "crypto-policies-scripts",
+    # PAM askpass: openssh-askpass.
+    "openssh-askpass",
+
     # Container tools (Utah parity P1).
     # buildah builds and runs OCI containers.
     "buildah",

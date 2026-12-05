@@ -27,9 +27,9 @@ runtime = [
 expected = {
     "contract_rows": 444,
     "runtime_rows": 381,
-    "runtime_present": 205,
-    "runtime_gaps": 176,
-    "p1_gaps": 36,
+    "runtime_present": 220,
+    "runtime_gaps": 161,
+    "p1_gaps": 21,
     "p2_gaps": 122,
     "p3_gaps": 18,
     "runtime_unprioritized": 0,

@@ -1,14 +1,8 @@
 # Meja build log
 
-Living record of the package work: what was attempted, what failed, what was
-changed, and what passed. Raw command output is in `build/logs/`; this file is
-the curated, human-readable view. Add an entry whenever a build, resolve, or
-image step starts or changes failure status.
+Living record of the package work: what was attempted, what failed, what was changed, and what passed. Raw command output is in `build/logs/`; this file is the curated, human-readable view. Add an entry whenever a build, resolve, or image step starts or changes failure status.
 
-Date: 2026-12-05 (UTC). Host: Ubuntu 24.04 work machine, 2 CPUs, 93 GB free.
-Build root: `meja-build`, based on the pinned Hummingbird
-`os-minimal@sha256:7ab39d8c...` with Hummingbird and Fedora 44 repositories
-for build-time devel packages.
+Date: 2026-12-05 (UTC). Host: Ubuntu 24.04 work machine, 2 CPUs, 93 GB free. Build root: `meja-build`, based on the pinned Hummingbird `os-minimal@sha256:7ab39d8c...` with Hummingbird and Fedora 44 repositories for build-time devel packages.
 
 ## Status summary
 
@@ -34,39 +28,23 @@ sudo apt-get update
 sudo apt-get install -y tmux podman
 ```
 
-Result: `tmux 3.4`, `podman 4.9.3`. Started a persistent tmux session
-`meja-build`. Pulled:
+Result: `tmux 3.4`, `podman 4.9.3`. Started a persistent tmux session `meja-build`. Pulled:
 
 ```text
 quay.io/hummingbird-community/os-minimal@sha256:7ab39d8c45f8aa748399bcf8d38826b06f00f8efc1e733f1424276a2142bef60
 ghcr.io/projectbluefin/utah-packages@sha256:0bdb5f0fab650cb946b9cc26f5ca2138d27f20b9c23f76f1d775516584f9da1e
 ```
 
-The Hummingbird base is `Hummingbird OS 20251124`, based on Fedora 44-style
-packages. Its `os-minimal` image does not include wayland, mesa, libdrm,
-libinput, or the desktop stack; those must come from a factory or be built.
+The Hummingbird base is `Hummingbird OS 20251124`, based on Fedora 44-style packages. Its `os-minimal` image does not include wayland, mesa, libdrm, libinput, or the desktop stack; those must come from a factory or be built.
 
 ## 2. Package source lookup
 
 Cloned and inspected:
 
-- `projectbluefin/utah-packages` (887 recipe directories, 859 source package
-  names). It builds the GNOME 51/desktop stack. It has `cairo`, `pango`,
-  `gtk3`, `mesa`, `wayland`, `libdrm`, `pixman`, `libinput`,
-  `libdisplay-info`, `hwdata`, `xcb-util-*`, `libglvnd`, `pulseaudio`, and
-  `xorg-x11-server-Xwayland`. It does not have `wlroots`, `desk`, `libseat`,
-  `libxkbcommon`, `libxcb`, `libX11`, `freetype`, `fontconfig`, `systemd`,
-  or `pam`.
-- `tuna-os/tunaos-packages` (681 Hummingbird build-order entries). It has a
-  `libseat` recipe, but its Hummingbird build order and factory status do not
-  include it; the recipe targets EL10/other. It has `wayland`, `libdrm`,
-  `pixman`, `libinput`, `libdisplay-info`, `hwdata`, `xcb-util-*`,
-  `libglvnd`, `mesa`, `gtk3`, `pulseaudio`, and `xorg-x11-server-Xwayland`.
-  It does not have `cairo`/`pango` in the Hummingbird build order, and it does
-  not have `wlroots`, `desk`, or `libseat` for Hummingbird.
+- `projectbluefin/utah-packages` (887 recipe directories, 859 source package names). It builds the GNOME 51/desktop stack. It has `cairo`, `pango`, `gtk3`, `mesa`, `wayland`, `libdrm`, `pixman`, `libinput`, `libdisplay-info`, `hwdata`, `xcb-util-*`, `libglvnd`, `pulseaudio`, and `xorg-x11-server-Xwayland`. It does not have `wlroots`, `desk`, `libseat`, `libxkbcommon`, `libxcb`, `libX11`, `freetype`, `fontconfig`, `systemd`, or `pam`.
+- `tuna-os/tunaos-packages` (681 Hummingbird build-order entries). It has a `libseat` recipe, but its Hummingbird build order and factory status do not include it; the recipe targets EL10/other. It has `wayland`, `libdrm`, `pixman`, `libinput`, `libdisplay-info`, `hwdata`, `xcb-util-*`, `libglvnd`, `mesa`, `gtk3`, `pulseaudio`, and `xorg-x11-server-Xwayland`. It does not have `cairo`/`pango` in the Hummingbird build order, and it does not have `wlroots`, `desk`, or `libseat` for Hummingbird.
 
-Conclusion at that time: build `libseat` (if needed), `wlroots0.18`, and
-`desk` ourselves; source the rest from the factories/Hummingbird.
+Conclusion at that time: build `libseat` (if needed), `wlroots0.18`, and `desk` ourselves; source the rest from the factories/Hummingbird.
 
 ## 3. Build libseat 0.9.3
 
@@ -80,26 +58,20 @@ cd libseat-0.9.3
 cd: libseat-0.9.3: No such file or directory
 ```
 
-Cause: the upstream archive extracts to `seatd-0.9.3/`, but `%setup -q`
-inferred the package name/version. Fix:
+Cause: the upstream archive extracts to `seatd-0.9.3/`, but `%setup -q` inferred the package name/version. Fix:
 
 ```spec
 %prep
 %setup -q -n seatd-0.9.3
 ```
 
-Result: `libseat-0.9.3-1.hum1.x86_64.rpm` and `libseat-devel-...rpm`
-built. The package includes the systemd logind backend and `seatd`,
-`seatd-launch`, `libseat.so.1`, the devel header/symlink/pkgconfig.
+Result: `libseat-0.9.3-1.hum1.x86_64.rpm` and `libseat-devel-...rpm` built. The package includes the systemd logind backend and `seatd`, `seatd-launch`, `libseat.so.1`, the devel header/symlink/pkgconfig.
 
-Raw build log: `build/logs/build.log` (the first failed run is followed by
-the successful run).
+Raw build log: `build/logs/build.log` (the first failed run is followed by the successful run).
 
 ## 4. Build wlroots 0.18.3
 
-Spec: `packaging/wlroots0.18.spec`. Source: official
-`wlroots-0.18.3.tar.gz` from the GitLab release, SHA-256
-`164a7c8bf9f8ae2c1fb00e7bddb6f08cad7e81b3eb35577b48483b1ac265a087`.
+Spec: `packaging/wlroots0.18.spec`. Source: official `wlroots-0.18.3.tar.gz` from the GitLab release, SHA-256 `164a7c8bf9f8ae2c1fb00e7bddb6f08cad7e81b3eb35577b48483b1ac265a087`.
 
 First attempt failed the source check:
 
@@ -108,9 +80,7 @@ First attempt failed the source check:
 sha256sum: WARNING: 1 computed checksum did NOT match
 ```
 
-Cause: `/tmp/wlr/wlr-0.18.3.tar.gz` was not the official GitLab release
-tarball. Fix: downloaded the official release and verified the hash. The
-spec builds with DEsk's options:
+Cause: `/tmp/wlr/wlr-0.18.3.tar.gz` was not the official GitLab release tarball. Fix: downloaded the official release and verified the hash. The spec builds with DEsk's options:
 
 ```text
 -Dexamples=false -Dwerror=false -Dbackends=drm,libinput,x11
@@ -119,15 +89,11 @@ spec builds with DEsk's options:
 -Dicon_directory=/usr/share/icons
 ```
 
-Result: `wlroots0.18-0.18.3-1.hum1.x86_64.rpm` and
-`wlroots0.18-devel-...rpm` built. `pkg-config --modversion wlroots-0.18`
-returns `0.18.3`; `have_xwayland=true`; `have_libinput_backend=true`.
-The package does not require libliftoff, lcms2, xcb-errors, or Vulkan.
+Result: `wlroots0.18-0.18.3-1.hum1.x86_64.rpm` and `wlroots0.18-devel-...rpm` built. `pkg-config --modversion wlroots-0.18` returns `0.18.3`; `have_xwayland=true`; `have_libinput_backend=true`. The package does not require libliftoff, lcms2, xcb-errors, or Vulkan.
 
 ## 5. Build desk 0.2.2
 
-Spec: `packaging/desk.spec`. Source: `git archive` of the `v0.2.2` tag,
-SHA-256 `cb13b3e8ea8941666e2c4d0cabd05c9aecdb998b9fef10e56d56f696e3c2e0ee`.
+Spec: `packaging/desk.spec`. Source: `git archive` of the `v0.2.2` tag, SHA-256 `cb13b3e8ea8941666e2c4d0cabd05c9aecdb998b9fef10e56d56f696e3c2e0ee`.
 
 First attempt failed in `%build`:
 
@@ -136,21 +102,13 @@ First attempt failed in `%build`:
 Got argument buildtype as both -Dbuildtype and --buildtype. Pick one.
 ```
 
-Cause: the Fedora `%meson` macro already passes `--buildtype=plain`; adding
-`-Dbuildtype=release` conflicted. Fix: use `%meson` with no buildtype
-override. The RPM optflags and hardening flags still apply.
+Cause: the Fedora `%meson` macro already passes `--buildtype=plain`; adding `-Dbuildtype=release` conflicted. Fix: use `%meson` with no buildtype override. The RPM optflags and hardening flags still apply.
 
-Result: `desk-0.2.2-1.hum1.x86_64.rpm` built. Installed in the build
-container, `/usr/bin/desk --version` prints `DEsk v0.2.2 (BETA)` and
-`--help` runs against the local wlroots 0.18. The package includes the
-compositor, session/helper scripts, Shell Settings, Experience Index, optional
-GTK3 helpers, themes/icons, portal config, and `/etc/pam.d/desk`.
+Result: `desk-0.2.2-1.hum1.x86_64.rpm` built. Installed in the build container, `/usr/bin/desk --version` prints `DEsk v0.2.2 (BETA)` and `--help` runs against the local wlroots 0.18. The package includes the compositor, session/helper scripts, Shell Settings, Experience Index, optional GTK3 helpers, themes/icons, portal config, and `/etc/pam.d/desk`.
 
 ## 6. Local RPM repository
 
-The build script copies the five main RPMs (not debug/source) to `repo/`,
-regenerates `repodata/` with `createrepo_c`, and leaves the debug/source RPMs
-in `build/rpmbuild/RPMS/x86_64/`.
+The build script copies the five main RPMs (not debug/source) to `repo/`, regenerates `repodata/` with `createrepo_c`, and leaves the debug/source RPMs in `build/rpmbuild/RPMS/x86_64/`.
 
 ```text
 libseat-0.9.3-1.hum1.x86_64.rpm
@@ -160,29 +118,20 @@ wlroots0.18-devel-0.18.3-1.hum1.x86_64.rpm
 desk-0.2.2-1.hum1.x86_64.rpm
 ```
 
-The repository is unsigned in this scaffold. Production must sign the RPMs
-and set `gpgcheck=1`; the current `meja.repo` has `gpgcheck=0` with a
-warning.
+The repository is unsigned in this scaffold. Production must sign the RPMs and set `gpgcheck=1`; the current `meja.repo` has `gpgcheck=0` with a warning.
 
 ## 7. Manifest, install script, verifier, Containerfile
 
 Created to follow Utah's package-contract shape:
 
-- `packages/base.toml` — desktop-neutral base (`bootc`, `bootupd`, `kernel`,
-  `dracut`, `systemd`, `sudo`, `passwd`, `NetworkManager`).
+- `packages/base.toml` — desktop-neutral base (`bootc`, `bootupd`, `kernel`, `dracut`, `systemd`, `sudo`, `passwd`, `NetworkManager`).
 - `packages/meja.toml` — `[desk]`, `[services]`, `[swap]`, `[unavailable]`.
-- `scripts/install-packages.py` — Utah-style `# meja-install: true` repo
-  discovery, `--check`/`--resolve`/`--resolve-one`, contract recording, user
-  marking, excluded removal.
-- `scripts/verify-rpm-contract.py` — manifest check and installed-contract
-  check, including the DEsk session/PAM/portal files and `desk --version`.
-- `Containerfile` — pinned Hummingbird base, pinned utah-packages image,
-  local Meja repo, install/verify, disable build-only repos, enable GDM.
-- `contracts/meja-desktop.toml` — session, PAM, portal, and built-package
-  version pins.
+- `scripts/install-packages.py` — Utah-style `# meja-install: true` repo discovery, `--check`/`--resolve`/`--resolve-one`, contract recording, user marking, excluded removal.
+- `scripts/verify-rpm-contract.py` — manifest check and installed-contract check, including the DEsk session/PAM/portal files and `desk --version`.
+- `Containerfile` — pinned Hummingbird base, pinned utah-packages image, local Meja repo, install/verify, disable build-only repos, enable GDM.
+- `contracts/meja-desktop.toml` — session, PAM, portal, and built-package version pins.
 
-Result: `install-packages.py --check` and `verify-rpm-contract.py --check`
-both pass with 48 packages and 2 unavailable entries:
+Result: `install-packages.py --check` and `verify-rpm-contract.py --check` both pass with 48 packages and 2 unavailable entries:
 
 ```text
 validated 48 contract packages
@@ -192,34 +141,15 @@ install repositories: utah-packages, public-hummingbird-x86_64-rpms, tunaos-humm
 
 ## 8. Full install resolve: failures and current state
 
-The first resolve test used a Fedora 44-only proxy for the Utah factory. It
-failed to find `wayland`, `wayland-protocols`, and `mesa`; that was a test
-harness limitation (the proxy was release-only and did not carry the full
-factory set), not a package-manifest error.
+The first resolve test used a Fedora 44-only proxy for the Utah factory. It failed to find `wayland`, `wayland-protocols`, and `mesa`; that was a test harness limitation (the proxy was release-only and did not carry the full factory set), not a package-manifest error.
 
-The second test used the real utah-packages repodata extracted from the
-pinned image, plus Hummingbird, plus a TunaOS supplemental repo. Results:
+The second test used the real utah-packages repodata extracted from the pinned image, plus Hummingbird, plus a TunaOS supplemental repo. Results:
 
-- Hummingbird supplied `libxcb`, `libX11`, `fontconfig`, `freetype`,
-  `systemd`, `pam`, and `libxkbcommon`.
-- utah-packages supplied `libdrm`, `pixman`, `libinput`, `xcb-util-*`,
-  `libglvnd`, `gtk3`, `cairo`, `pango`, `pulseaudio`,
-  `xorg-x11-server-Xwayland`, and `gdm`.
-- The manifest no longer lists `libdisplay-info` explicitly. This was a real
-  conflict: wlroots 0.18.3 needs `libdisplay-info.so.3`, while Utah's
-  `libdisplay-info-0.4.0` provides `.so.4`. The explicit entry forced the
-  incompatible 0.4.0. The dependency must resolve to the 0.3.0 provider
-  (TunaOS/Fedora 44).
-- TunaOS's published 20251124 x86_64 index still did not resolve
-  `wayland`, `wayland-protocols`, `mesa`, `grim`, `slurp`,
-  `google-noto-sans-cjk-fonts`, `google-noto-serif-cjk-fonts`, or
-  `bluetooth` in the test. Its build order includes wayland/mesa, so the
-  published index may be incomplete for those or they may live in another
-  target/full base. This is the main open source gap.
-- TunaOS metadata signature verification failed with the published
-  `public.gpg` key (`Signing key not found`); the test used
-  `gpgcheck=0` to continue. The key/signature path must be fixed before
-  enabling the repo in a production image.
+- Hummingbird supplied `libxcb`, `libX11`, `fontconfig`, `freetype`, `systemd`, `pam`, and `libxkbcommon`.
+- utah-packages supplied `libdrm`, `pixman`, `libinput`, `xcb-util-*`, `libglvnd`, `gtk3`, `cairo`, `pango`, `pulseaudio`, `xorg-x11-server-Xwayland`, and `gdm`.
+- The manifest no longer lists `libdisplay-info` explicitly. This was a real conflict: wlroots 0.18.3 needs `libdisplay-info.so.3`, while Utah's `libdisplay-info-0.4.0` provides `.so.4`. The explicit entry forced the incompatible 0.4.0. The dependency must resolve to the 0.3.0 provider (TunaOS/Fedora 44).
+- TunaOS's published 20251124 x86_64 index still did not resolve `wayland`, `wayland-protocols`, `mesa`, `grim`, `slurp`, `google-noto-sans-cjk-fonts`, `google-noto-serif-cjk-fonts`, or `bluetooth` in the test. Its build order includes wayland/mesa, so the published index may be incomplete for those or they may live in another target/full base. This is the main open source gap.
+- TunaOS metadata signature verification failed with the published `public.gpg` key (`Signing key not found`); the test used `gpgcheck=0` to continue. The key/signature path must be fixed before enabling the repo in a production image.
 
 Current manifest entries that need a source decision:
 
@@ -239,29 +169,16 @@ fonts-klee
 
 ## 9. Open issues / next actions
 
-1. Decide whether to keep the Fedora 44 supplemental repo. It resolves the
-   last missing base packages (grim, slurp, the Google CJK fonts, and bluez)
-   but is a deliberate exception to Utah's no-Fedora-runtime policy. Remove
-   it only when the full Hummingbird/TunaOS base or a Meja build provides
-   those packages.
-2. Fix the TunaOS repo key/repomd signature, or keep the repo at
-   `repo_gpgcheck=0` with a documented risk and rely on RPM signature
-   verification.
-3. Re-run `--resolve` after any manifest change. It currently resolves
-   (52 contract packages, 578-package transaction) with the supplemental
-   repositories.
+1. Decide whether to keep the Fedora 44 supplemental repo. It resolves the last missing base packages (grim, slurp, the Google CJK fonts, and bluez) but is a deliberate exception to Utah's no-Fedora-runtime policy. Remove it only when the full Hummingbird/TunaOS base or a Meja build provides those packages.
+2. Fix the TunaOS repo key/repomd signature, or keep the repo at `repo_gpgcheck=0` with a documented risk and rely on RPM signature verification.
+3. Re-run `--resolve` after any manifest change. It currently resolves (52 contract packages, 578-package transaction) with the supplemental repositories.
 4. Add RPMs signing and `gpgcheck=1` for the local Meja repo.
-5. Build the image with `packaging/build.sh` then `podman build`, and run
-   `meja-verify-rpm-contract` inside the built image.
-6. Only then test a headless DEsk session, X11 apps via Xwayland, screen
-   lock, and the 0.18 screen-sharing limits.
+5. Build the image with `packaging/build.sh` then `podman build`, and run `meja-verify-rpm-contract` inside the built image.
+6. Only then test a headless DEsk session, X11 apps via Xwayland, screen lock, and the 0.18 screen-sharing limits.
 
 ## 10. Resolve rerun with TunaOS (`repo_gpgcheck=0`)
 
-After removing the explicit `libdisplay-info` entry and adding the TunaOS
-repository with `gpgcheck=1`, `repo_gpgcheck=0`, the resolve no longer has
-the `libdisplay-info` soname conflict. The remaining failures are exact
-package-name gaps:
+After removing the explicit `libdisplay-info` entry and adding the TunaOS repository with `gpgcheck=1`, `repo_gpgcheck=0`, the resolve no longer has the `libdisplay-info` soname conflict. The remaining failures are exact package-name gaps:
 
 ```text
 No match for argument: wayland
@@ -274,47 +191,20 @@ No match for argument: google-noto-serif-cjk-fonts
 No match for argument: bluetooth
 ```
 
-The TunaOS key file `RPM-GPG-KEY-tunaos` contains the RPM signing primary
-`4E5CC9F8B3B521793D95266E629BE6EA45188366` and the metadata signing
-subkey `D0ED0FEA5E5BFE3324DFCDACF7A5375898C78B31`. The repomd signature is
-made by the subkey, but libdnf5 in this build root reports
-`Signing key not found` for `repo_gpgcheck=1`. Using `repo_gpgcheck=0` with
-`gpgcheck=1` makes the transaction resolve and still verifies downloaded RPM
-signatures. That is the working scaffold setting; it is not a substitute for
-a trusted metadata path in production.
+The TunaOS key file `RPM-GPG-KEY-tunaos` contains the RPM signing primary `4E5CC9F8B3B521793D95266E629BE6EA45188366` and the metadata signing subkey `D0ED0FEA5E5BFE3324DFCDACF7A5375898C78B31`. The repomd signature is made by the subkey, but libdnf5 in this build root reports `Signing key not found` for `repo_gpgcheck=1`. Using `repo_gpgcheck=0` with `gpgcheck=1` makes the transaction resolve and still verifies downloaded RPM signatures. That is the working scaffold setting; it is not a substitute for a trusted metadata path in production.
 
-The missing packages are the remaining blocker. They are not a manifest
-typo: the current Hummingbird os-minimal base, the utah-packages repodata,
-the full Hummingbird bootc-os image, and the TunaOS published 20251124 x86_64
-index we queried do not expose `wayland`, `wayland-protocols`, `mesa`,
-`grim`, `slurp`, the two CJK font packages, or `bluetooth` under those
-names. TunaOS's build order includes wayland/mesa, so the likely next step is
-a complete TunaOS base/target index or a local build of those base packages,
-not another guess at the manifest.
+The missing packages are the remaining blocker. They are not a manifest typo: the current Hummingbird os-minimal base, the utah-packages repodata, the full Hummingbird bootc-os image, and the TunaOS published 20251124 x86_64 index we queried do not expose `wayland`, `wayland-protocols`, `mesa`, `grim`, `slurp`, the two CJK font packages, or `bluetooth` under those names. TunaOS's build order includes wayland/mesa, so the likely next step is a complete TunaOS base/target index or a local build of those base packages, not another guess at the manifest.
 
 ## 11. Final resolve after binary-package-name fixes and the Fedora 44 supplemental base
 
-Sections 8-10 are the historical failure state. This section supersedes the
-resolve status.
+Sections 8-10 are the historical failure state. This section supersedes the resolve status.
 
 Two manifest mistakes were fixed:
 
-- `wayland` and `mesa` are source package names. utah-packages publishes the
-  binary packages `libwayland-client`, `libwayland-server`,
-  `libwayland-cursor`, `libwayland-egl`, `mesa-libEGL`, `mesa-libgbm`, and
-  `mesa-dri-drivers`. The manifest now names those binaries. The
-  `wayland-protocols` XML package is still not in the runtime repos; it is a
-  build-time dependency supplied by the buildroot, not listed in the runtime
-  contract.
-- The manifest listed `bluetooth`; Fedora's package is `bluez`. The service
-  entry now uses `bluez`.
+- `wayland` and `mesa` are source package names. utah-packages publishes the binary packages `libwayland-client`, `libwayland-server`, `libwayland-cursor`, `libwayland-egl`, `mesa-libEGL`, `mesa-libgbm`, and `mesa-dri-drivers`. The manifest now names those binaries. The `wayland-protocols` XML package is still not in the runtime repos; it is a build-time dependency supplied by the buildroot, not listed in the runtime contract.
+- The manifest listed `bluetooth`; Fedora's package is `bluez`. The service entry now uses `bluez`.
 
-Added `packages/fedora-44-base.repo` (priority 30, below Hummingbird 10,
-utah-packages 1, and TunaOS 20) for the base packages none of the
-Hummingbird/utah-packages/TunaOS indexes carry: `grim`, `slurp`, the Google
-CJK fonts, and `bluez`. This is a documented exception to Utah's no-Fedora-
-runtime policy. The repo uses `gpgcheck=1`, `repo_gpgcheck=0`, and the Fedora
-44 key; the RPMs are signature-checked.
+Added `packages/fedora-44-base.repo` (priority 30, below Hummingbird 10, utah-packages 1, and TunaOS 20) for the base packages none of the Hummingbird/utah-packages/TunaOS indexes carry: `grim`, `slurp`, the Google CJK fonts, and `bluez`. This is a documented exception to Utah's no-Fedora- runtime policy. The repo uses `gpgcheck=1`, `repo_gpgcheck=0`, and the Fedora 44 key; the RPMs are signature-checked.
 
 Final resolve with the actual repo files:
 
@@ -328,22 +218,15 @@ Transaction Summary:
 Total size of inbound packages is 925 MiB.
 ```
 
-The `Operation aborted by the user` line is the `--assumeno` result; the
-success line immediately before it is the contract resolver's verdict. The
-remaining known gaps are `xdg-desktop-portal-wlr` and `fonts-klee`, both
-documented in `[unavailable]`. The local Meja repo is still unsigned, and the
-TunaOS repo metadata still needs `repo_gpgcheck=0` for the reasons in
-section 10.
+The `Operation aborted by the user` line is the `--assumeno` result; the success line immediately before it is the contract resolver's verdict. The remaining known gaps are `xdg-desktop-portal-wlr` and `fonts-klee`, both documented in `[unavailable]`. The local Meja repo is still unsigned, and the TunaOS repo metadata still needs `repo_gpgcheck=0` for the reasons in section 10.
 
 ## 12. Utah repo check, Meja-only runtime, and the Meja packages OCI
 
-This section supersedes the Fedora 44 supplemental-repo story in sections
-10-11. The runtime image no longer enables any Fedora repository.
+This section supersedes the Fedora 44 supplemental-repo story in sections 10-11. The runtime image no longer enables any Fedora repository.
 
 ### Utah check
 
-The pinned `utah-packages` repodata lists the packages that were previously
-missing:
+The pinned `utah-packages` repodata lists the packages that were previously missing:
 
 ```text
 grim-1.5.0-3.fc44
@@ -355,54 +238,28 @@ libdisplay-info-0.3.0-2.1.bfin1
 libdisplay-info-0.4.0-1.hum1.bfin
 ```
 
-However, the pinned image's `/repository` only carries a subset of the RPMs
-(the `result/` directory has 19 RPMs); the missing RPMs are not in the image.
-The image build therefore cannot install grim/slurp/fonts/webrtc from the
-pinned Utah image, even though the metadata lists them. Utah remains the
-source of `libdisplay-info 0.4.0`, `webrtc-audio-processing1`, and the rest
-of the desktop stack; Meja builds the small pieces that the pinned image
-does not carry.
+However, the pinned image's `/repository` only carries a subset of the RPMs (the `result/` directory has 19 RPMs); the missing RPMs are not in the image. The image build therefore cannot install grim/slurp/fonts/webrtc from the pinned Utah image, even though the metadata lists them. Utah remains the source of `libdisplay-info 0.4.0`, `webrtc-audio-processing1`, and the rest of the desktop stack; Meja builds the small pieces that the pinned image does not carry.
 
 ### Soname gaps and the compatibility package
 
-Utah's `mutter` requires both `libdisplay-info.so.3` and `libdisplay-info.so.4`,
-but the Utah `libdisplay-info` 0.4.0 package provides only `.so.4`, and the
-0.3.0 package provides only `.so.3`. The package names collide, so both
-versions cannot be installed under the same name. Meja builds
-`libdisplay-info03-0.3.0-100.hum1.x86_64` from the Hummingbird 0.3.0 payload
-(the same NVR as Utah's `2.1.bfin1`; the source RPM is signed by the TunaOS
-key `4E5CC9F8B3B521793D95266E629BE6EA45188366`). The new package name keeps
-the two sonames side by side:
+Utah's `mutter` requires both `libdisplay-info.so.3` and `libdisplay-info.so.4`, but the Utah `libdisplay-info` 0.4.0 package provides only `.so.4`, and the 0.3.0 package provides only `.so.3`. The package names collide, so both versions cannot be installed under the same name. Meja builds `libdisplay-info03-0.3.0-100.hum1.x86_64` from the Hummingbird 0.3.0 payload (the same NVR as Utah's `2.1.bfin1`; the source RPM is signed by the TunaOS key `4E5CC9F8B3B521793D95266E629BE6EA45188366`). The new package name keeps the two sonames side by side:
 
 ```text
 libdisplay-info03  provides libdisplay-info.so.3
 libdisplay-info    provides libdisplay-info.so.4
 ```
 
-The spec is `packaging/libdisplay-info03.spec`. The next cleanup is to build
-it from the upstream 0.3.0 source instead of the Hummingbird payload, if the
-goal is zero TunaOS provenance.
+The spec is `packaging/libdisplay-info03.spec`. The next cleanup is to build it from the upstream 0.3.0 source instead of the Hummingbird payload, if the goal is zero TunaOS provenance.
 
-Similarly, `pulseaudio` needs `libwebrtc-audio-processing-1.so.3`. Meja built
-`webrtc-audio-processing1-1.3-100.hum1.x86_64` from the upstream 1.3.1
-source using `packaging/webrtc-audio-processing1.spec` (adapted from the
-Fedora 44 source spec). The build root uses Fedora 44 devel packages, but the
-package is Meja-built and no Fedora repository is enabled in the image.
+Similarly, `pulseaudio` needs `libwebrtc-audio-processing-1.so.3`. Meja built `webrtc-audio-processing1-1.3-100.hum1.x86_64` from the upstream 1.3.1 source using `packaging/webrtc-audio-processing1.spec` (adapted from the Fedora 44 source spec). The build root uses Fedora 44 devel packages, but the package is Meja-built and no Fedora repository is enabled in the image.
 
 ### Meja-built desktop packages
 
-`grim`, `slurp`, and the two Google CJK font packages were built from the
-upstream source tarballs with `packaging/grim.spec`, `slurp.spec`,
-`google-noto-sans-cjk-fonts.spec`, and
-`google-noto-serif-cjk-fonts.spec`, all at release 100. The source tarballs
-were originally carried in the Fedora 44 source SRPM container; the builds
-themselves are Meja builds and the specs are the Meja build specs. These
-packages are in the Meja packages OCI, not in a runtime Fedora repo.
+`grim`, `slurp`, and the two Google CJK font packages were built from the upstream source tarballs with `packaging/grim.spec`, `slurp.spec`, `google-noto-sans-cjk-fonts.spec`, and `google-noto-serif-cjk-fonts.spec`, all at release 100. The source tarballs were originally carried in the Fedora 44 source SRPM container; the builds themselves are Meja builds and the specs are the Meja build specs. These packages are in the Meja packages OCI, not in a runtime Fedora repo.
 
 ### Meja packages OCI
 
-`packaging/meja-packages.Containerfile` builds `meja-packages:latest` from
-`repo/`:
+`packaging/meja-packages.Containerfile` builds `meja-packages:latest` from `repo/`:
 
 ```text
 FROM scratch
@@ -417,21 +274,11 @@ ARG MEJA_PACKAGES_IMAGE=meja-packages:latest
 COPY --from=${MEJA_PACKAGES_IMAGE} /repository /etc/pki/meja/repo/
 ```
 
-The Meja packages OCI now contains the 11 main Meja-built RPMs:
-`libseat`, `wlroots0.18`, `desk`, `libdisplay-info03`,
-`webrtc-audio-processing1`, `grim`, `slurp`, and the two Google CJK font
-packages (plus devel/debug artifacts outside the runtime repo). The Meja
-image uses only `public-hummingbird-x86_64-rpms`, `utah-packages`, and
-`meja-local`.
+The Meja packages OCI now contains the 11 main Meja-built RPMs: `libseat`, `wlroots0.18`, `desk`, `libdisplay-info03`, `webrtc-audio-processing1`, `grim`, `slurp`, and the two Google CJK font packages (plus devel/debug artifacts outside the runtime repo). The Meja image uses only `public-hummingbird-x86_64-rpms`, `utah-packages`, and `meja-local`.
 
 ### Final image build
 
-`podman build -t meja:test .` succeeds. The transaction installs the
-Meja-built `libseat-0.9.3-100.hum1`, `wlroots0.18-0.18.3-100.hum1`,
-`desk-0.2.2-100.hum1`, `libdisplay-info03-0.3.0-100.hum1`,
-`webrtc-audio-processing1-1.3-100.hum1`, `grim-1.5.0-100.hum1`,
-`slurp-1.5.0-100.hum1`, and the two CJK font packages from `meja-local`.
-The verifier reports:
+`podman build -t meja:test .` succeeds. The transaction installs the Meja-built `libseat-0.9.3-100.hum1`, `wlroots0.18-0.18.3-100.hum1`, `desk-0.2.2-100.hum1`, `libdisplay-info03-0.3.0-100.hum1`, `webrtc-audio-processing1-1.3-100.hum1`, `grim-1.5.0-100.hum1`, `slurp-1.5.0-100.hum1`, and the two CJK font packages from `meja-local`. The verifier reports:
 
 ```text
 verified 52 contract packages and the DEsk session files
@@ -452,48 +299,26 @@ google-noto-serif-cjk-fonts-1:2.003-100.hum1.noarch
 DEsk v0.2.2 (BETA)
 ```
 
-The `libdisplay-info03` package provides `libdisplay-info.so.3`, while the
-Utah `libdisplay-info-0.4.0` package provides `libdisplay-info.so.4`; both
-are present. The build repos are disabled after the transaction, so the
-runtime image has no Fedora or TunaOS repository enabled.
+The `libdisplay-info03` package provides `libdisplay-info.so.3`, while the Utah `libdisplay-info-0.4.0` package provides `libdisplay-info.so.4`; both are present. The build repos are disabled after the transaction, so the runtime image has no Fedora or TunaOS repository enabled.
 
 ### Open issues
 
-1. Sign the Meja-built RPMs and set `gpgcheck=1` in production. The local
-   repo is still `gpgcheck=0` in this scaffold. The TunaOS-derived
-   `libdisplay-info03` payload should be rebuilt from the upstream 0.3.0
-   source if zero TunaOS provenance is required.
+1. Sign the Meja-built RPMs and set `gpgcheck=1` in production. The local repo is still `gpgcheck=0` in this scaffold. The TunaOS-derived `libdisplay-info03` payload should be rebuilt from the upstream 0.3.0 source if zero TunaOS provenance is required.
 2. `xdg-desktop-portal-wlr` remains documented unavailable; `fonts-klee` is now built from the upstream TTFs with the OFL.
-3. Test a headless DEsk session, Xwayland apps, screen lock, and the 0.18
-   screen-sharing limits.
+3. Test a headless DEsk session, Xwayland apps, screen lock, and the 0.18 screen-sharing limits.
 
 
 ## 13. DEsk fonts: generated and packaged
 
 This supersedes the font and repo details in section 12.
 
-The DEsk Dockerfile needs Noto core/CJK, Noto Color Emoji, URW base 35,
-Klee One, and the DejaVu core fonts. The Noto core/CJK/emoji/URW families
-come from Hummingbird/utah-packages; the CJK fonts are rebuilt from source,
-and Klee One plus the DejaVu core fonts are packaged from the upstream TTF
-releases with their OFL/LICENSE attached. The full fontforge build for
-DejaVu was not needed for the core fonts.
+The DEsk Dockerfile needs Noto core/CJK, Noto Color Emoji, URW base 35, Klee One, and the DejaVu core fonts. The Noto core/CJK/emoji/URW families come from Hummingbird/utah-packages; the CJK fonts are rebuilt from source, and Klee One plus the DejaVu core fonts are packaged from the upstream TTF releases with their OFL/LICENSE attached. The full fontforge build for DejaVu was not needed for the core fonts.
 
-- CJK: `packaging/build.sh` fetches the Noto CJK OTF zips and copies the
-  fontconfig helper files from `packaging/fonts/`; the existing specs build
-  `google-noto-sans-cjk-fonts` and `google-noto-serif-cjk-fonts`.
-- Klee One: `packaging/fonts-klee.spec` packages the upstream
-  `KleeOne-Regular.ttf` and `KleeOne-SemiBold.ttf` with the OFL. It installs
-  `/usr/share/fonts/google-klee/` and
-  `/usr/share/licenses/fonts-klee/OFL.txt`.
-- DejaVu core: `packaging/fonts-dejavu-core.spec` packages the upstream
-  `dejavu-fonts-ttf-2.37.tar.bz2` core Sans/Serif/Mono TTFs, the fontconfig
-  files, and the LICENSE. The package is `fonts-dejavu-core`.
+- CJK: `packaging/build.sh` fetches the Noto CJK OTF zips and copies the fontconfig helper files from `packaging/fonts/`; the existing specs build `google-noto-sans-cjk-fonts` and `google-noto-serif-cjk-fonts`.
+- Klee One: `packaging/fonts-klee.spec` packages the upstream `KleeOne-Regular.ttf` and `KleeOne-SemiBold.ttf` with the OFL. It installs `/usr/share/fonts/google-klee/` and `/usr/share/licenses/fonts-klee/OFL.txt`.
+- DejaVu core: `packaging/fonts-dejavu-core.spec` packages the upstream `dejavu-fonts-ttf-2.37.tar.bz2` core Sans/Serif/Mono TTFs, the fontconfig files, and the LICENSE. The package is `fonts-dejavu-core`.
 
-The build script builds the four fonts and refreshes `repo/`. The font RPMs
-and `repo/repodata` are generated and ignored; the non-font Meja RPMs remain
-tracked. The manifest now has 54 contract packages and one unavailable
-(`xdg-desktop-portal-wlr`). The image build succeeds with:
+The build script builds the four fonts and refreshes `repo/`. The font RPMs and `repo/repodata` are generated and ignored; the non-font Meja RPMs remain tracked. The manifest now has 54 contract packages and one unavailable (`xdg-desktop-portal-wlr`). The image build succeeds with:
 
 ```text
 verified 54 contract packages and the DEsk session files
@@ -518,102 +343,48 @@ Run the build with the logging script:
 podman exec -i meja-build bash -lc 'cd /work/meja && packaging/build.sh'
 ```
 
-It appends to `build/logs/build.log`. When a step fails, copy the failing
-command and the last 100 lines into this file under the step heading, state
-the cause, and record the fix. When a step passes, record the NEVRA and the
-verification command output. Do not delete failed runs; they are the record
-of what the scaffold had to learn.
+It appends to `build/logs/build.log`. When a step fails, copy the failing command and the last 100 lines into this file under the step heading, state the cause, and record the fix. When a step passes, record the NEVRA and the verification command output. Do not delete failed runs; they are the record of what the scaffold had to learn.
 
 ## 14. xdg-desktop-portal-wlr 0.9.0 and runtime checks
 
 ### Build
 
-Added `packaging/xdg-desktop-portal-wlr.spec` and a build step in
-`packaging/build.sh`; added the package to `packages/meja.toml`, the Meja
-packages OCI label, and the image comments. It builds upstream v0.9.0
-(SHA-256 `b1ffd69748e565a2628ac2a6837f9e46697d6e44a0f11d2719b46d99572f1c13`)
-against wlroots 0.18's `zwlr_screencopy_manager_v1`; it does not use
-ext-image-copy and does not require wlroots 0.20. The spec's BuildRequires
-include `pipewire-devel`, `inih-devel`, `systemd-devel`,
-`wayland-protocols-devel`, `mesa-libgbm-devel`, and the usual meson/ninja
-toolchain. The build container needed `pipewire-devel` and `inih-devel`
-installed; those are now recorded as build requirements, not build steps.
-The buildroot resolved `pipewire-devel 1.6.1-100.fc43`, `inih-devel
-63-1.hum1`, `systemd-devel 261.2-1.1.hum1`, `wayland-protocols-devel
-1.50-1.fc44`, and `mesa-libgbm-devel 26.2.8-1.fc44`; the runtime image
-carries `pipewire 1.6.12-3.hum1.bfin`. The binary links
-`libpipewire-0.3.so.0`, so the gap is not expected to matter, but it is a
-build/runtime provenance difference worth watching.
+Added `packaging/xdg-desktop-portal-wlr.spec` and a build step in `packaging/build.sh`; added the package to `packages/meja.toml`, the Meja packages OCI label, and the image comments. It builds upstream v0.9.0 (SHA-256 `b1ffd69748e565a2628ac2a6837f9e46697d6e44a0f11d2719b46d99572f1c13`) against wlroots 0.18's `zwlr_screencopy_manager_v1`; it does not use ext-image-copy and does not require wlroots 0.20. The spec's BuildRequires include `pipewire-devel`, `inih-devel`, `systemd-devel`, `wayland-protocols-devel`, `mesa-libgbm-devel`, and the usual meson/ninja toolchain. The build container needed `pipewire-devel` and `inih-devel` installed; those are now recorded as build requirements, not build steps. The buildroot resolved `pipewire-devel 1.6.1-100.fc43`, `inih-devel 63-1.hum1`, `systemd-devel 261.2-1.1.hum1`, `wayland-protocols-devel 1.50-1.fc44`, and `mesa-libgbm-devel 26.2.8-1.fc44`; the runtime image carries `pipewire 1.6.12-3.hum1.bfin`. The binary links `libpipewire-0.3.so.0`, so the gap is not expected to matter, but it is a build/runtime provenance difference worth watching.
 
-Result: `xdg-desktop-portal-wlr-0.9.0-100.hum1.x86_64.rpm`. The repo was
-refreshed (14 RPMs), the Meja packages OCI rebuilt, and `meja:test`
-rebuilt. The image verification is:
+Result: `xdg-desktop-portal-wlr-0.9.0-100.hum1.x86_64.rpm`. The repo was refreshed (14 RPMs), the Meja packages OCI rebuilt, and `meja:test` rebuilt. The image verification is:
 
 ```text
 verified 55 contract packages and the DEsk session files
 ```
 
-`xdg-desktop-portal-wlr` is no longer in `[unavailable]`; the manifest has
-55 contract packages and no unavailable entries.
+`xdg-desktop-portal-wlr` is no longer in `[unavailable]`; the manifest has 55 contract packages and no unavailable entries.
 
 ### Runtime checks (headless, pixman)
 
-All runs used `meja:test`, `desk --headless --size 1280x800`, and the built-in
-`--screenshot`/`--exit-after-screenshot` path unless noted.
+All runs used `meja:test`, `desk --headless --size 1280x800`, and the built-in `--screenshot`/`--exit-after-screenshot` path unless noted.
 
-- Desktop: boots and captures. The screenshot contains the DEsk boot letter;
-  OCR reads `DEsk` and `Setting out the desk`.
-- Xwayland: a tiny X11 client (`XWAYLAND-OK`) started with `desk -s` appears
-  on the desk. DEsk logs `an X11 window comes onto the desk: XWAYLAND-OK
-  (-) at 320,124, 540x298`, and the screenshot OCR reads `XWAYLAND-OK`.
-  Xwayland and X11 embedding work on 0.18.
-- Idle lock: with `DESK_IDLE_TEST_S=35`, DEsk logs `lock: locked` and
-  `screen: nobody has touched anything for 35 s: dark, the door locked
-  first`. The lock transition is confirmed. `grim` cannot copy the locked
-  output (`failed to copy output HEADLESS-1`), which is the expected
-  screencopy denial for a locked screen; the lock screen itself was not
-  visually captured in this headless run.
-- Screen sharing: started a session bus, PipeWire, and `xdg-desktop-portal`
-  inside the DEsk session, then called ScreenCast
-  `CreateSession`/`SelectSources`/`Start` with python-dbus. The wlr backend
-  starts and reaches xdpw, but on the pixman/headless compositor it stops at:
+- Desktop: boots and captures. The screenshot contains the DEsk boot letter; OCR reads `DEsk` and `Setting out the desk`.
+- Xwayland: a tiny X11 client (`XWAYLAND-OK`) started with `desk -s` appears on the desk. DEsk logs `an X11 window comes onto the desk: XWAYLAND-OK (-) at 320,124, 540x298`, and the screenshot OCR reads `XWAYLAND-OK`. Xwayland and X11 embedding work on 0.18.
+- Idle lock: with `DESK_IDLE_TEST_S=35`, DEsk logs `lock: locked` and `screen: nobody has touched anything for 35 s: dark, the door locked first`. The lock transition is confirmed. `grim` cannot copy the locked output (`failed to copy output HEADLESS-1`), which is the expected screencopy denial for a locked screen; the lock screen itself was not visually captured in this headless run.
+- Screen sharing: started a session bus, PipeWire, and `xdg-desktop-portal` inside the DEsk session, then called ScreenCast `CreateSession`/`SelectSources`/`Start` with python-dbus. The wlr backend starts and reaches xdpw, but on the pixman/headless compositor it stops at:
 
   ```text
   Compositor supports neither ext_image_copy_capture or wlr_screencopy!
   xdpw: failed to initialize screencast
   ```
 
-  This is the documented 0.18 CPU limitation: xdpw 0.9.0 accepts
-  wlr-screencopy only with `linux-dmabuf`, and a pixman/2D headless desk
-  exposes no DMA-BUF. It is not a build or package failure. The working
-  screencast path needs a GL/DRM host (the 0.20 matrix notes GPU hosts
-  work); per-window capture still needs wlroots 0.20/ext-image-copy. The
-  package is built and installed, but screen sharing is **not** proven
-  end-to-end in this headless test. The portal test used a throwaway
-  container with `dbus-daemon`/`dbus-tools` installed only for
-  `dbus-run-session`; the runtime image keeps `dbus-broker` and does not
-  include `dbus-daemon`.
+  This is the documented 0.18 CPU limitation: xdpw 0.9.0 accepts wlr-screencopy only with `linux-dmabuf`, and a pixman/2D headless desk exposes no DMA-BUF. It is not a build or package failure. The working screencast path needs a GL/DRM host (the 0.20 matrix notes GPU hosts work); per-window capture still needs wlroots 0.20/ext-image-copy. The package is built and installed, but screen sharing is **not** proven end-to-end in this headless test. The portal test used a throwaway container with `dbus-daemon`/`dbus-tools` installed only for `dbus-run-session`; the runtime image keeps `dbus-broker` and does not include `dbus-daemon`.
 
 ## 15. Current open items after 3 and 4
 
 Done by this pass:
 
-- `xdg-desktop-portal-wlr` 0.9.0 built, packaged, and installed; the manifest
-  has no unavailable entries; the image verifies 55 contract packages.
-- Headless desktop, an Xwayland application, and idle screen lock were
-  exercised.
+- `xdg-desktop-portal-wlr` 0.9.0 built, packaged, and installed; the manifest has no unavailable entries; the image verifies 55 contract packages.
+- Headless desktop, an Xwayland application, and idle screen lock were exercised.
 
 Still open:
 
-1. Test ScreenCast on a GL/DRM host (or a nested GL compositor) to prove the
-   positive path; the headless pixman run hits the documented no-linux-dmabuf
-   limit. Test a real browser/video-call client and the
-   `desk-screen-chooser` on that host.
-2. Test lock/unlock and the Super+L binding on a real seat; the headless test
-   used idle lock and could not capture the locked screen.
-3. Sign the Meja-built RPMs and set `gpgcheck=1` in production; rebuild
-   `libdisplay-info03` from upstream 0.3.0 if zero TunaOS provenance is
-   required.
-4. The wlroots 0.20 migration remains optional (15 `src/wm.c` call sites,
-   payoff screen sharing/per-window capture); do not do it before the image
-   boots.
+1. Test ScreenCast on a GL/DRM host (or a nested GL compositor) to prove the positive path; the headless pixman run hits the documented no-linux-dmabuf limit. Test a real browser/video-call client and the `desk-screen-chooser` on that host.
+2. Test lock/unlock and the Super+L binding on a real seat; the headless test used idle lock and could not capture the locked screen.
+3. Sign the Meja-built RPMs and set `gpgcheck=1` in production; rebuild `libdisplay-info03` from upstream 0.3.0 if zero TunaOS provenance is required.
+4. The wlroots 0.20 migration remains optional (15 `src/wm.c` call sites, payoff screen sharing/per-window capture); do not do it before the image boots.

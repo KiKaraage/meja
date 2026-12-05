@@ -1,15 +1,11 @@
 # AGENTS.md
 
-This repo builds Meja, a Hummingbird-based image that runs DEsk 0.2.2 on wlroots 0.18.3. Read `docs/decisions.md` and `docs/glossary.md` before changing package choices or architecture.
-
-## Priorities
-
-1. Check `docs/decisions.md` before a hard-to-reverse choice.
-2. Check `projectbluefin/utah-packages` first for desktop-neutral packages. Prefer Utah or TunaOS sources. Avoid Fedora runtime packages.
+This repo builds Meja, an OS image based on Project Hummingbird (quay.io/hummingbird-community/os-minimal) that runs DEsk 0.2.2 on wlroots 0.18.3. Read `docs/decisions.md` and `docs/glossary.md` before changing package choices or architecture. Check `projectbluefin/utah` for how the image behaves + `projectbluefin/utah-packages` for desktop-neutral packages. Prefer Utah or TunaOS OCI as package sources. Avoid Fedora runtime packages.
 
 ## Rules
 
-- Do not use em dashes (U+2014). Use a colon, semicolon, comma, parentheses, or a rewrite.
+- No em dashes (U+2014): Use colon, semicolon, comma, parentheses, or rewrite.
+- No hard-wrapped Markdown document.
 - Write prose in Simplified Technical English. Use short sentences. One idea per sentence. Use common words. Define acronyms on first use.
 - Use tmux for long-running processes. Start a named session, keep the log in `build/logs/`, and detach cleanly.
 - Keep the runtime image to Hummingbird, `projectbluefin/utah-packages`, and the Meja packages OCI. Disable build-time repositories after the install transaction.

@@ -76,14 +76,17 @@ packages = [
     "ffmpeg-free",
 
     # Fonts: the desk's own URW base plus the Noto families its text paths
-    # select. Klee One is absent from Fedora/Hummingbird; the memo pad falls
-    # back to Noto Serif CJK.
+    # select. The CJK families are built from the upstream source zips by
+    # packaging/build.sh. Klee One and the DejaVu core fonts are packaged
+    # from the upstream TTF releases with their OFL/LICENSE attached.
     "google-noto-sans-fonts",
     "google-noto-serif-fonts",
     "google-noto-sans-cjk-fonts",
     "google-noto-serif-cjk-fonts",
     "google-noto-color-emoji-fonts",
     "urw-base35-fonts",
+    "fonts-klee",
+    "fonts-dejavu-core",
 ]
 
 [services]
@@ -105,8 +108,4 @@ packages = [
     # needs it; per-window sharing also needs wlroots
     # 0.20/ext-image-copy-capture. Build it next.
     "xdg-desktop-portal-wlr",
-    # fonts-klee: not in Fedora/Hummingbird; the memo pad falls back to
-    # Noto Serif CJK. Package from Google Fonts only if the exact
-    # handwriting font is required.
-    "fonts-klee",
 ]

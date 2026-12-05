@@ -38,7 +38,7 @@ These are the owner's decisions for the next matrix pass.
 - `oo7-daemon`, `oo7-portal`, `oo7-cli`, and `pam_oo7` are P1. This is a Secret Service redesign, not a package add. It needs PAM and portal configuration.
 - Meja bundles Podman and containerd, like Utah and Dakota. The matrix does not list `containerd` because it is not a Utah contract package; it is part of Meja's runtime bundle. The P1 container set is the container toolchain, not containerd.
 - VMM from Flatpak is a pilot. The minimum VM host stack is P2: QEMU/KVM, libvirt, the default network, Virtiofsd, and the guest agent. The full VM and guest-agent stack is P3. The VMM Flatpak app and its permission set are still open.
-- Implementation status: batch 1 (130 packages) is implemented and verified. The image manifest includes it, and this matrix reflects the built image. The next implementation pull requests are Flatpak and container tooling, the security packages, the sudo swap, the IBus engine set, the greetd login stack, and the VMM Flatpak pilot.
+- Implementation status: batches 1 and 2a (130 plus 6 packages) are implemented and verified. The image manifest includes them, and this matrix reflects the built image. The next implementation pull requests are the security packages, the sudo swap, the IBus engine set, the greetd login stack, and the VMM Flatpak pilot. The Flatpak app set, remote, and runtime policy are still a separate workstream.
 
 ## 2. How the numbers were measured
 
@@ -46,19 +46,19 @@ The measurements are snapshots, not a live query. They are reproducible with the
 
 | Item | Source | Count |
 | --- | --- | ---: |
-| Meja runtime image | `localhost/meja:test`, image ID `7e7b46f3707f` | 1078 packages |
+| Meja runtime image | `localhost/meja:test`, image ID `a1917aa36a9b` | 1106 packages |
 | Utah runtime image | `ghcr.io/projectbluefin/utah:testing@sha256:dca043cffd1fd97646cc609916369539cad0ea39309e4c9de7ca937fb621ba02` | 1,544 packages |
 | Shared package names | set intersection | 1037 |
 | Utah-only package names | set difference | 507 |
 | Utah contract rows | manifests, including 5 unavailable | 444 |
 | Utah installable contract rows | manifests, excluding 5 unavailable | 439 |
-| Meja image contract rows | packages present in the Meja image | 212 |
-| Utah contract gaps | absent from the Meja image | 227 |
+| Meja image contract rows | packages present in the Meja image | 219 |
+| Utah contract gaps | absent from the Meja image | 220 |
 | Non-GNOME runtime rows | not GNOME, not build-time, not unavailable | 381 |
-| Non-GNOME runtime present | in the Meja image | 198 |
-| Non-GNOME runtime gaps | absent from the Meja image | 183 |
-| Non-GNOME runtime P1 gaps | first wave after the scope decisions | 42 |
-| Non-GNOME runtime P2 gaps | second wave | 123 |
+| Non-GNOME runtime present | in the Meja image | 205 |
+| Non-GNOME runtime gaps | absent from the Meja image | 176 |
+| Non-GNOME runtime P1 gaps | first wave after the scope decisions | 36 |
+| Non-GNOME runtime P2 gaps | second wave | 122 |
 | Non-GNOME runtime P3 gaps | deferred or decision-gated | 18 |
 
 The package availability check uses the real repodata, not the manifests:
@@ -83,23 +83,23 @@ The table covers the 381-package non-GNOME runtime surface. P1 is the remaining 
 | Input, remap, and accessibility | 17 | 0 | 17 | 15 | 1 | 1 |
 | Security and smartcard | 25 | 4 | 21 | 19 | 2 | 0 |
 | Media, codecs, and GPU | 10 | 9 | 1 | 0 | 0 | 1 |
-| Containers | 4 | 0 | 4 | 4 | 0 | 0 |
+| Containers | 4 | 4 | 0 | 0 | 0 | 0 |
 | Virtual machines and guest agents | 10 | 0 | 10 | 0 | 6 | 4 |
 | File systems and storage | 17 | 5 | 12 | 0 | 10 | 2 |
-| Power, sensors, and monitoring | 29 | 5 | 24 | 1 | 23 | 0 |
-| Base, boot, and system | 30 | 19 | 11 | 3 | 6 | 2 |
+| Power, sensors, and monitoring | 29 | 6 | 23 | 1 | 22 | 0 |
+| Base, boot, and system | 30 | 21 | 9 | 1 | 6 | 2 |
 | Command-line tools | 48 | 35 | 13 | 0 | 13 | 0 |
 | Fonts and languages | 16 | 16 | 0 | 0 | 0 | 0 |
 | Configuration and service files | 23 | 0 | 23 | 0 | 22 | 1 |
 | Desktop integration and applications | 15 | 5 | 10 | 0 | 5 | 5 |
 | Device and peripheral support | 7 | 3 | 4 | 0 | 2 | 2 |
-| **Total** | **381** | **198** | **183** | **42** | **123** | **18** |
+| **Total** | **381** | **205** | **176** | **36** | **122** | **18** |
 
-The largest gaps are power and monitoring (24), configuration and service files (23), networking (22), security and smartcard (21), and input, remap, and accessibility (17). The smallest are media and GPU (1), firmware and microcode (0), and fonts and languages (0).
+The largest gaps are power and monitoring (23), configuration and service files (23), networking (22), security and smartcard (21), and input, remap, and accessibility (17). The smallest are media and GPU (1), firmware and microcode (0), and fonts and languages (0).
 
 ## 4. First wave
 
-The first wave is now 42 packages. Batch 1 closed 132 of the original 174 P1 gaps: 130 manifest additions and two dependency contracts, `pkcs11-helper` and `xmlsec1`. The remaining 42 are the IBus and input stack, Flatpak, the sudo swap, oo7, the remaining security and smartcard tools, containers, and `power-profiles-daemon`. Flatpak still needs an app policy. `sudo-rs` is a swap, not an add. `oo7` is a Secret Service redesign. Containers and IBus need configuration and testing. Those items are P1 because the scope is approved, not because they are simple package adds.
+The first wave is now 36 packages. Batch 1 closed 132 of the original 174 P1 gaps: 130 manifest additions and two dependency contracts, `pkcs11-helper` and `xmlsec1`. Batch 2a closed six Flatpak and container packages. Buildah also pulled capstone as a dependency, closing one P2 gap. The remaining 36 are the IBus and input stack, the sudo swap, oo7, the remaining security and smartcard tools, and `power-profiles-daemon`. Flatpak and containers are closed for package adds. Flatpak still needs an app policy. `sudo-rs` is a swap, not an add. `oo7` is a Secret Service redesign. IBus needs configuration and testing. Those items are P1 because the scope is approved, not because they are simple package adds.
 
 The P1 lists are grouped by component. Package names are the exact RPM names. The action map is in the TSV. The Base row includes `flatpak`, `flatpak-spawn`, and `sudo-rs`. The Flatpak subsection is a subset of that row. The totals use the component table, not a sum of the subsection headings. A subsection that says "closed by batch 1" has no remaining P1 gaps; its list is the historical P1 set, not a work list.
 
@@ -218,7 +218,7 @@ The `oo7` packages and `sudo-rs` are P1. They need configuration work, not a dec
 
 ## 6. What Meja already has
 
-The Meja image has 198 of the 381 non-GNOME runtime packages. 136 are explicit in Meja's manifest: the six long-standing entries plus the 130 batch 1 additions. The other 62 arrived as dependencies of the desktop, the portal, or the base image. That is good for parity, but it means the manifest does not describe the full runtime surface. The matrix treats "present in the image" as the real test. In the table, bold names are explicit in the manifest and plain names are dependencies.
+The Meja image has 205 of the 381 non-GNOME runtime packages. 142 are explicit in Meja's manifest: the six long-standing entries, the 130 batch 1 additions, and the six Flatpak and container tools. The other 63 arrived as dependencies of the desktop, the portal, or the base image. That is good for parity, but it means the manifest does not describe the full runtime surface. The matrix treats "present in the image" as the real test. In the table, bold names are explicit in the manifest and plain names are dependencies.
 
 | Component | Present packages |
 | --- | --- |
@@ -236,7 +236,7 @@ The Meja image has 198 of the 381 non-GNOME runtime packages. 136 are explicit i
 | Desktop integration and applications | `gst-editing-services`, `gupnp-av`, `gupnp-dlna`, `rygel`, `switcheroo-control` |
 | Device and peripheral support | `bolt`, `ethtool`, `hdparm` |
 
-The Meja manifest explicitly lists 136 runtime packages: `bootc`, `bootupd`, `cups`, `ffmpeg-free`, `wl-clipboard`, `xdg-desktop-portal`, and the 130 batch 1 additions. The rest of the 198 are dependencies. If Meja wants a manifest that describes the image, the next step is to promote the important dependencies to explicit entries.
+The Meja manifest explicitly lists 142 runtime packages: `bootc`, `bootupd`, `cups`, `ffmpeg-free`, `wl-clipboard`, `xdg-desktop-portal`, the 130 batch 1 additions, and `flatpak`, `flatpak-spawn`, `buildah`, `distrobox`, `toolbox`, and `systemd-container`. The rest of the 205 are dependencies. If Meja wants a manifest that describes the image, the next step is to promote the important dependencies to explicit entries.
 
 ## 7. Out of scope
 

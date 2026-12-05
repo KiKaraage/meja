@@ -1,6 +1,3 @@
-# Meja image: localhost/meja:test (image ID 7e7b46f3707f187e0894c0173331ea02d4a1805e1c4eef8570202792fee14432).
-# Captured 2026-12-05 with rpm -qa --qf '%{NAME}\n'.
-# 1078 packages.
 ModemManager
 ModemManager-glib
 NetworkManager
@@ -75,14 +72,17 @@ bootupd
 brcmfmac-firmware
 btrfs-progs
 bubblewrap
+buildah
 bzip2
 bzip2-libs
 c2esp
 ca-certificates
 cairo
 cairo-gobject
+capstone
 catatonit
 cdparanoia-libs
+checkpolicy
 chrony
 cirrus-audio-firmware
 cjson
@@ -135,6 +135,7 @@ desktop-file-utils
 device-mapper
 device-mapper-libs
 diffutils
+distrobox
 dmidecode
 dnf5
 dnf5daemon-server
@@ -175,7 +176,11 @@ firewall-config
 firewalld
 firewalld-filesystem
 flac-libs
+flatpak
 flatpak-libs
+flatpak-selinux
+flatpak-session-helper
+flatpak-spawn
 flite
 fmt
 fontconfig
@@ -418,6 +423,7 @@ libXv
 libXxf86vm
 libacl
 libadwaita
+libaio
 libaom
 libarchive
 libaribcaption
@@ -494,6 +500,7 @@ libevdev
 libevent
 libexif
 libfdisk
+libfdt
 libffi
 libfido2
 libfontenc
@@ -587,6 +594,7 @@ libqmi
 libqmi-utils
 libqrtr-glib
 libraqm
+librdmacm
 librepo
 librist
 librsvg2
@@ -602,6 +610,7 @@ libselinux-utils
 libsemanage
 libsepol
 libshout
+libslirp
 libsmartcols
 libsmbclient
 libsndfile
@@ -632,6 +641,7 @@ libtracefs
 libudisks2
 libunibreak
 libunistring
+liburing
 libusb1
 libusbmuxd
 libuser
@@ -772,6 +782,7 @@ osinfo-db-tools
 ostree
 ostree-libs
 p11-kit
+p11-kit-server
 p11-kit-trust
 pam
 pam-libs
@@ -854,6 +865,7 @@ plymouth-scripts
 podman
 podman-sequoia
 policycoreutils
+policycoreutils-python-utils
 polkit
 polkit-libs
 poppler
@@ -878,25 +890,36 @@ python-pip-wheel
 python-unversioned-command
 python3
 python3-argcomplete
+python3-audit
 python3-cairo
 python3-charset-normalizer
 python3-cups
 python3-dbus
+python3-distro
 python3-firewall
 python3-gobject
 python3-gobject-base
 python3-ibus
 python3-idna
 python3-libs
+python3-libselinux
+python3-libsemanage
 python3-linux-procfs
 python3-nftables
 python3-olefile
 python3-pam
 python3-pillow
 python3-pip
+python3-policycoreutils
 python3-pyinotify
 python3-pyudev
+python3-setools
 qcom-wwan-firmware
+qemu-common
+qemu-device-display-virtio-gpu
+qemu-device-display-virtio-vga
+qemu-kvm-core
+qemu-system-x86-core
 rav1e-libs
 rdma-core-common
 readline
@@ -958,6 +981,7 @@ system-config-printer-libs
 system-config-printer-udev
 systemd
 systemd-boot-unsigned
+systemd-container
 systemd-libs
 systemd-pam
 systemd-resolved
@@ -973,6 +997,7 @@ tinysparql
 tinyxml2
 tiwilink-firmware
 tmux
+toolbox
 totem-pl-parser
 tpm2-tss
 tree

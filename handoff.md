@@ -1,6 +1,6 @@
 # Handoff: Utah parity implementation
 
-Status: batch 1 is merged and verified (commit f162d17). U3 is done and verified (commit 99042bb): the parity matrix now reflects the 185-package image. U4, Flatpak and containers, is next. Date: 2026-12-05. Scope: Meja's non-GNOME Utah parity work.
+Status: batch 1 is merged and verified (commit f162d17). U3 is done and verified (commit 99042bb): the parity matrix now reflects the 185-package image. U4, Flatpak and containers, is done and this commit records the build, headless, and matrix verification. Date: 2026-12-05. Scope: Meja's non-GNOME Utah parity work.
 
 This document is the work queue. Each unit below is one atomic commit and one apply/verify cycle. Work the units in order unless a dependency says otherwise. A unit is done only when its acceptance list passes and the result is committed.
 
@@ -14,8 +14,8 @@ After U3 the matrix refresh runs after every package batch. It stays separate fr
 - The U2 dry run resolves to 265 installs including dependencies, 6 upgrades, 0 risky swaps, about 600 MiB of downloads, and about 990 MiB of extra disk.
 - No package in U2 needs a Fedora runtime repository.
 - DEsk 0.2.2 implements the `text_input_v3` server protocol and talks to IBus over the IBus D-Bus API from `src/ime.c`. DEsk is its own IBus client. It does not use `input-method-unstable-v2`.
-- The image manifest includes the 130 batch 1 packages. The matrix reflects the built image after batch 1.
-- Matrix counts: 444 contract rows, 381 non-GNOME runtime rows, 198 present, 183 gaps, 42 P1, 123 P2, and 18 P3.
+- The image manifest includes the 130 batch 1 packages and the six U4 packages. The matrix reflects the built image after batch 2a.
+- Matrix counts: 444 contract rows, 381 non-GNOME runtime rows, 205 present, 176 gaps, 36 P1, 122 P2, and 18 P3.
 - Meja bundles Podman and containerd. The matrix does not list `containerd` because it is not a Utah contract package. It is part of Meja's runtime bundle.
 
 ## Work queue
@@ -74,17 +74,17 @@ DONE: committed as `99042bb`. Verifier verdict: PASS, including a determinism di
 
 All six names are available on the current image: flatpak 1.19.0 and flatpak-spawn 1.0.6 from utah-packages, buildah 1.46.1, toolbox 0.3, and distrobox 1.8.2.6 from utah-packages, and systemd-container 261.2 from Hummingbird. None is installed yet.
 
-- [ ] Add `flatpak` and `flatpak-spawn` to `[services]`. Add `buildah`, `distrobox`, `toolbox`, and `systemd-container` to `[desk]`.
-- [ ] Build `meja:test` and run the headless suite.
-- [ ] Test the container tools in the image: `buildah --version`, `toolbox --version`, `distrobox --version`, `podman info`, and one rootless container with a mounted directory. Record a known limit if rootless nesting does not work in the test container.
-- [ ] Test Flatpak without changing policy: `flatpak --version`, `flatpak-spawn --help`, and one local or remote app if the sandbox works in the test container. Do not choose the app set or the remote policy here.
-- [ ] Refresh the matrix in the same commit: export the snapshot and run `python3 scripts/utah-parity.py --out docs/matrices/utah-parity.tsv`.
-- [ ] Update the contract counts, the docs, and `docs/buildlog.md`.
-- [ ] Do not add the VM host stack.
+- [x] Add `flatpak` and `flatpak-spawn` to `[services]`. Add `buildah`, `distrobox`, `toolbox`, and `systemd-container` to `[desk]`.
+- [x] Build `meja:test` and run the headless suite.
+- [x] Test the container tools in the image: `buildah --version`, `toolbox --version`, `distrobox --version`, `podman info`, and one rootless container with a mounted directory. Rootless nesting is blocked in the test container by its UID/GID mapping; see `docs/buildlog.md` section 19.
+- [x] Test Flatpak without changing policy: `flatpak --version` and `flatpak-spawn --help` pass. No app install or remote policy was attempted, per the task boundary.
+- [x] Refresh the matrix in the same commit: export the snapshot and run `python3 scripts/utah-parity.py --out docs/matrices/utah-parity.tsv`.
+- [x] Update the contract counts, the docs, and `docs/buildlog.md`.
+- [x] Do not add the VM host stack.
 
 Acceptance: build and headless suite pass, the container commands run, the Flatpak result is recorded with its limits, the contract count is 191, and the matrix check passes. Commit message: `packages: add Flatpak and container tooling`.
 
-DONE: committed as `<hash>` after U4 verification. Real counts go here.
+DONE: committed after U4 verification. The commit hash is recorded in the close commit.
 
 ### U5: Batch 3a, security and smartcard packages
 
@@ -168,7 +168,7 @@ The 174 P1 packages split into batches by risk.
 | 2b: Input | IBus stack | 15 | Depends on DEsk's Wayland text-input path |
 | 3: Security, secrets, sudo | Security P1 plus `sudo-rs` | 22 | PAM, login, and secret changes can lock you out |
 
-Batch 1 is 131 names in the matrix. 130 are manifest adds because `power-profiles-daemon` conflicts with `tuned-ppd`. The split is 130 + 1 + 6 + 15 + 22 = 174, where the 1 is `power-profiles-daemon` provided by `tuned-ppd`, and the 22 are the 21 security packages plus `sudo-rs`. After batch 1, 132 of the 174 P1 packages are present and 42 P1 gaps remain. The table still describes the original split by risk.
+Batch 1 is 131 names in the matrix. 130 are manifest adds because `power-profiles-daemon` conflicts with `tuned-ppd`. The split is 130 + 1 + 6 + 15 + 22 = 174, where the 1 is `power-profiles-daemon` provided by `tuned-ppd`, and the 22 are the 21 security packages plus `sudo-rs`. After batch 2a, 138 of the 174 P1 packages are present and 36 P1 gaps remain. The table still describes the original split by risk.
 
 ## Open questions
 

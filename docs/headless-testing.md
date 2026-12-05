@@ -20,9 +20,9 @@ The test does not change the runtime image. It does not install packages into `m
 
 The host checks run before the container scenarios:
 
-- The package manifest contract. The check must report 185 contract packages and 0 unavailable entries.
-- The install manifest check. It must report the same 185 packages and 0 unavailable entries.
-- The installed image contract. The image verifier must report 185 verified contract packages and the DEsk session files.
+- The package manifest contract. The check must report 191 contract packages and 0 unavailable entries.
+- The install manifest check. It must report the same 191 packages and 0 unavailable entries.
+- The installed image contract. The image verifier must report 191 verified contract packages and the DEsk session files.
 - The desk version. `/usr/bin/desk --version` must print `DEsk v0.2.2 (BETA)`.
 - The X11 input probe build. The harness builds `tests/headless/bin/xwayland-input` from `tests/headless/xwayland-input.c`.
 

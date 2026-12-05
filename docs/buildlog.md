@@ -422,3 +422,89 @@ The X11 input probe is `tests/headless/xwayland-input.c`. It is a test binary, n
 This pass adds 130 packages to `[desk]` in 10 groups: firmware and microcode, networking, fonts, command line tools, audio and Bluetooth, base and boot, file systems, power and monitoring, printing and scanning, and media and GPU. It does not add `power-profiles-daemon`. The image ships `tuned-ppd`, which provides `ppd-service`, and the two packages conflict.
 
 `podman build -t meja:test .` completed and reported `verified 185 contract packages and the DEsk session files`. The contract count moved from 55 to 185. The headless regression suite reported 5 host checks passed, 23 scenario checks passed, and `OVERALL: PASS`.
+
+## 19. Batch 2a: Flatpak and container tooling
+
+This pass adds six manifest packages: `flatpak` and `flatpak-spawn` to `[services]`, and `buildah`, `distrobox`, `toolbox`, and `systemd-container` to `[desk]`. It does not add a Flatpak remote, an app set, or a Flatpak policy. It does not add the VM host stack. `power-profiles-daemon` stays out; `tuned-ppd` provides `ppd-service`.
+
+The contract checks report 191 validated contract packages and 0 unavailable. The manifest went from 185 to 191 entries: the existing 185 plus the six new names. The install check reports the same 191 names and the same three repositories: `meja-local`, `utah-packages`, and `public-hummingbird-x86_64-rpms`.
+
+### Dry run and image build
+
+The dry run against the enabled repositories resolves to 28 installs: the six requested packages plus 22 dependencies. The transaction summary is 28 installing, 0 removing, 42 MiB to download, and 172 MiB of extra disk. There are no conflicting requests. The command exits 1 because `--assumeno` aborts the transaction, which is the expected result. The log is `build/logs/resolve-u4.log`.
+
+The first `podman build -t meja:test .` run completed the 191-package verification but failed at the OCI commit step with `no space left on device`. The image tag was not updated. The build log ended with the verification line and then the commit error. The fix was to remove stopped test containers and dangling images, which freed about 25 GiB. The rebuild succeeded. The final log is `build/logs/image-build-u4.log`. The build reports:
+
+```text
+verified 191 contract packages and the DEsk session files
+```
+
+The new image is `localhost/meja:test` with ID `a1917aa36a9b`. The image has 1106 packages. The six direct packages account for 28 image packages because `buildah` pulls a QEMU and capstone closure. The matrix snapshot exports 1106 names.
+
+### Headless suite
+
+`build/logs/headless-u4.log` reports:
+
+```text
+Host checks: 5 passed, 0 failed
+Scenarios:   4 passed, 0 failed
+OVERALL: PASS
+```
+
+The command exited 0. The four scenarios are boot, interactive, idle, and session. The 23 scenario checks pass. The known limits are the documented ones: no ScreenCast positive test on pixman, no locked-screen visual capture, and no real-seat input. The suite did not test ScreenCast and does not claim it works.
+
+### In-image checks
+
+One container from the new image runs these commands:
+
+```text
+== flatpak --version ==
+Flatpak 1.19.0
+
+== flatpak-spawn --help (head) ==
+Usage:
+  flatpak-spawn [OPTION…] COMMAND [ARGUMENT…]
+
+Run a command in a sandbox
+
+== buildah --version ==
+buildah version 1.46.1 (image-spec 1.1.1, runtime-spec 1.3.0)
+== toolbox --version ==
+bash: line 5: /usr/sbin/toolbox: cannot execute: required file not found
+exit=127
+== distrobox --version ==
+distrobox: 1.8.2.5
+== podman info OCIRuntime ==
+time="2026-12-05T21:53:09Z" level=warning msg="Using rootless single mapping into the namespace. This might break some images. Check /etc/subuid and /etc/subgid for adding sub*ids if not using a network user"
+crun
+== systemd-container / systemctl ==
+systemd 261 (261.2-1.1.hum1)
+```
+
+The RPM NEVRAs are: `flatpak-1.19.0-2.hum1.bfin.x86_64`, `flatpak-spawn-1.0.6-1.hum1.bfin.x86_64`, `buildah-1.46.1-1.1.hum1.x86_64`, `toolbox-0.3-7.hum1.bfin.x86_64`, `distrobox-1.8.2.6-1.hum1.bfin.noarch`, and `systemd-container-261.2-1.1.hum1.x86_64`. `distrobox --version` prints `1.8.2.5` while the package NEVRA is `1.8.2.6`. The full log is `build/logs/inimage-u4-checks.log`.
+
+`toolbox` is installed but does not run in the test container. Its ELF interpreter is `/run/host/usr/lib64/ld-linux-x86-64.so.2`, which the container does not have. With a temporary symlink to `/lib64/ld-linux-x86-64.so.2`, the same binary prints `toolbox version 0.3`. The stock container result is the `required file not found` failure. This is a container environment limit, not a package build failure.
+
+`systemd-container` installs `systemd-nspawn`, `machinectl`, and related tools, but no `systemd-container` executable. `systemctl --version` reports systemd 261.2, which is the package version. No libvirt stack was started.
+
+### Rootless container limit
+
+The rootless mount test is blocked in the test container. The stock image has empty `/etc/subuid` and `/etc/subgid`. `podman info` reports the OCI runtime `crun` and warns that it uses a rootless single mapping. A throwaway container run as `pipewire` (UID 982) with a temporary subuid range reaches `newuidmap` and fails with:
+
+```text
+newuidmap: write to uid_map failed: Operation not permitted
+```
+
+A rootful control with the same container also fails to unpack `alpine:latest` because the image contains `/etc/shadow` owned by GID 42 and the container's single mapping has no GID 42:
+
+```text
+potentially insufficient UIDs or GIDs available in user namespace (requested 0:42 for /etc/shadow)
+```
+
+The bind mount itself was not verified. The test container's user namespace and missing subuid/subgid files are the limits. This is not evidence that podman or the mount is broken on a normal host. Do not claim a rootless container mount works from this run.
+
+### Matrix refresh
+
+The new snapshot is `docs/matrices/meja-rpms.txt` with 1106 names. The regenerated TSV has 444 contract rows and 381 non-GNOME runtime rows. The new counts are 205 present, 176 gaps, 36 P1, 122 P2, and 18 P3. The six new packages account for six P1 closures. `buildah` also pulled `capstone` as a dependency, which closes one P2 gap in power and monitoring. The component table and counts table in `docs/matrices/UTAH-PARITY.md` were updated to the TSV. `python3 scripts/utah-parity.py --check` and `./scripts/test-utah-parity.sh` both pass. The `scripts/test-utah-parity.sh` expected counts were updated to 205, 176, 36, and 122.
+
+The contract count also moved from 185 to 191 in `AGENTS.md`, `docs/glossary.md`, `docs/headless-testing.md`, `docs/decisions.md` D13 and D24, and the `scripts/test-headless.sh` checks. Historical build log entries keep the original 185. The headless script now expects 191.

@@ -43,10 +43,10 @@ bsdcat	parity	gap	Command-line tools	yes	P2	add to desk	no	no	no
 bsdcpio	parity	gap	Command-line tools	yes	P2	add to desk	no	no	no
 bsdtar	parity	gap	Command-line tools	yes	P2	add to desk	no	no	no
 bsdunzip	parity	gap	Command-line tools	yes	P2	add to desk	no	no	no
-buildah	parity	gap	Containers	yes	P1	add to desk	no	no	no
+buildah	parity	present	Containers	yes	P1	already present	no	no	yes
 bzip2	parity	present	Command-line tools	yes	P1	already present	no	no	yes
 c2esp	parity	present	Printing and scanning	yes	P1	already present	no	no	yes
-capstone	parity	gap	Power, sensors, and monitoring	yes	P2	add to desk	no	no	no
+capstone	parity	present	Power, sensors, and monitoring	yes	P2	already present	no	no	no
 cifs-utils	parity	gap	Networking	yes	P2	add to desk	no	no	no
 cifs-utils-info	parity	gap	Networking	yes	P2	add to desk	no	no	no
 cracklib-dicts	parity	gap	Security and smartcard	yes	P1	add to desk	no	no	no
@@ -81,7 +81,7 @@ default-fonts-core-mono	parity	present	Fonts and languages	yes	P1	already presen
 default-fonts-core-sans	parity	present	Fonts and languages	yes	P2	already present	no	no	no
 default-fonts-core-serif	parity	present	Fonts and languages	yes	P1	already present	no	no	yes
 desktop-file-utils	parity	present	Base, boot, and system	yes	P2	already present	no	no	no
-distrobox	base	gap	Containers	yes	P1	add to desk	no	no	no
+distrobox	base	present	Containers	yes	P1	already present	no	no	yes
 dnf5daemon-server	parity	present	Base, boot, and system	yes	P1	already present	no	no	yes
 dnsmasq	parity	gap	Networking	yes	P2	add to desk	no	no	no
 dracut-live	base	gap	Base, boot, and system	yes	P2	add to desk	no	no	no
@@ -101,8 +101,8 @@ file	parity	present	Command-line tools	yes	P2	already present	no	no	no
 firefox	unavailable	unavailable	Unavailable / installer	unavailable (documented)	-	unavailable, document	no	no	no
 firewall-config	base	present	Networking	yes	P1	already present	no	no	yes
 fish	base	gap	Desktop integration and applications	decision (Utah/Bluefin identity)	P3	decision (not a package add)	no	no	no
-flatpak	services	gap	Base, boot, and system	yes	P1	add to services, plan app policy	no	no	no
-flatpak-spawn	base	gap	Base, boot, and system	yes	P1	add to services, plan app policy	no	no	no
+flatpak	services	present	Base, boot, and system	yes	P1	already present	no	no	yes
+flatpak-spawn	base	present	Base, boot, and system	yes	P1	already present	no	no	yes
 foo2zjs	parity	present	Printing and scanning	yes	P1	already present	no	no	yes
 foomatic-db-filesystem	parity	present	Printing and scanning	yes	P1	already present	no	no	yes
 fpaste	parity	gap	Command-line tools	yes	P2	add to desk	no	no	no
@@ -394,7 +394,7 @@ sysstat	parity	present	Power, sensors, and monitoring	yes	P1	already present	no	
 system-config-printer-libs	parity	present	Printing and scanning	yes	P1	already present	no	no	yes
 system-config-printer-udev	parity	present	Printing and scanning	yes	P1	already present	no	no	yes
 systemd-boot-unsigned	services	present	Base, boot, and system	yes	P1	already present	no	no	yes
-systemd-container	parity	gap	Containers	yes	P1	add to desk	no	no	no
+systemd-container	parity	present	Containers	yes	P1	already present	no	no	yes
 systemd-resolved	services	present	Base, boot, and system	yes	P1	already present	no	no	yes
 tailscale	services	present	Networking	yes	P1	already present	no	no	yes
 tcl	parity	gap	Build tooling	no (build-time)	-	out of scope (build-time)	no	yes	no
@@ -403,7 +403,7 @@ tealdeer	parity	gap	Command-line tools	yes	P2	add to desk	no	no	no
 thermald	parity	present	Power, sensors, and monitoring	yes	P1	already present	no	no	yes
 tiptop	parity	gap	Power, sensors, and monitoring	yes	P2	add to desk	no	no	no
 tmux	parity	present	Command-line tools	yes	P1	already present	no	no	yes
-toolbox	parity	gap	Containers	yes	P1	add to desk	no	no	no
+toolbox	parity	present	Containers	yes	P1	already present	no	no	yes
 totem-pl-parser	parity	present	Audio and Bluetooth	yes	P1	already present	no	no	yes
 tpm2-tools	parity	gap	Security and smartcard	yes	P1	add to desk	no	no	no
 trace-cmd	parity	gap	Power, sensors, and monitoring	yes	P2	add to desk	no	no	no

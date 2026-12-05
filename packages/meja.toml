@@ -239,6 +239,16 @@ packages = [
 
     # Media and GPU (Utah parity P1).
     "mesa-libGLU",
+
+    # Container tools (Utah parity P1).
+    # buildah builds and runs OCI containers.
+    "buildah",
+    # distrobox provides containerized desktop environments.
+    "distrobox",
+    # toolbox provides containerized desktop environments.
+    "toolbox",
+    # systemd-container runs systemd as the init in a container.
+    "systemd-container",
 # total 130
 ]
 
@@ -249,6 +259,10 @@ packages = [
     "cups",
     # Fedora's package is bluez; "bluetooth" is a virtual/distro name elsewhere.
     "bluez",
+    # flatpak is the Flatpak package manager.
+    "flatpak",
+    # flatpak-spawn is the Flatpak session bus helper.
+    "flatpak-spawn",
 ]
 
 [swap]

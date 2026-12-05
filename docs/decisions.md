@@ -110,7 +110,7 @@ Date: 2026-12-05.
 
 - Decision: Keep the local repo unsigned during development. Sign Meja RPMs and set `gpgcheck=1` when the image is ready for daily driving.
 - Why: Signing adds key, CI, and verification work. It should not block iteration. An unsigned repo is acceptable for the development scaffold, not for production.
-- Status: Deferred until the daily-drive gate. Do not ship an unsigned repo as production.
+- Status: Deferred until the daily-drive gate. Do not ship an unsigned repo as production. See `docs/rpm-signing.md` for the release procedure.
 
 ## D19. Rebuild `libdisplay-info03` from upstream if zero TunaOS provenance is required
 

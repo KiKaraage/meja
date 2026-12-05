@@ -52,6 +52,7 @@ For screen sharing, start a session bus, PipeWire, and `xdg-desktop-portal`, the
 ## See also
 
 - `docs/decisions.md` - hard-to-reverse choices and why.
+- `docs/rpm-signing.md` - release signing runbook.
 - `docs/glossary.md` - project terms.
 - `docs/BUILD-LOG.md` - build history, failures, and fixes.
 - `docs/matrices/DEsk-WLROOTS-0.20.md` - wlroots 0.20 audit.

@@ -25,6 +25,8 @@ for build-time devel packages.
 | Manifest `--check` | success | 54 packages, 1 documented unavailable |
 | Full install resolve / image build | success with Meja-only runtime | 54 packages; installed from Hummingbird + utah-packages + meja-local; Fedora 44 supplemental repo removed; libdisplay-info03 and webrtc-audio-processing1 built for the soname gaps; fonts-klee and fonts-dejavu-core built from upstream TTFs; Meja packages OCI consumed by the image; verifier reports 54/1 |
 
+Current state after sections 13-14: 14 RPMs in `repo/`; 55 contract packages and 0 documented unavailable; `meja:test` builds and verifies. The rows above record each step at the time it ran.
+
 ## 1. Environment and tooling
 
 ```sh
@@ -521,3 +523,88 @@ command and the last 100 lines into this file under the step heading, state
 the cause, and record the fix. When a step passes, record the NEVRA and the
 verification command output. Do not delete failed runs; they are the record
 of what the scaffold had to learn.
+
+## 14. xdg-desktop-portal-wlr 0.9.0 and runtime checks
+
+### Build
+
+Added `packaging/xdg-desktop-portal-wlr.spec` and a build step in
+`packaging/build.sh`; added the package to `packages/meja.toml`, the Meja
+packages OCI label, and the image comments. It builds upstream v0.9.0
+(SHA-256 `b1ffd69748e565a2628ac2a6837f9e46697d6e44a0f11d2719b46d99572f1c13`)
+against wlroots 0.18's `zwlr_screencopy_manager_v1`; it does not use
+ext-image-copy and does not require wlroots 0.20. The spec's BuildRequires
+include `pipewire-devel`, `inih-devel`, `systemd-devel`,
+`wayland-protocols-devel`, `mesa-libgbm-devel`, and the usual meson/ninja
+toolchain. The build container needed `pipewire-devel` and `inih-devel`
+installed; those are now recorded as build requirements, not build steps.
+
+Result: `xdg-desktop-portal-wlr-0.9.0-100.hum1.x86_64.rpm`. The repo was
+refreshed (14 RPMs), the Meja packages OCI rebuilt, and `meja:test`
+rebuilt. The image verification is:
+
+```text
+verified 55 contract packages and the DEsk session files
+```
+
+`xdg-desktop-portal-wlr` is no longer in `[unavailable]`; the manifest has
+55 contract packages and no unavailable entries.
+
+### Runtime checks (headless, pixman)
+
+All runs used `meja:test`, `desk --headless --size 1280x800`, and the built-in
+`--screenshot`/`--exit-after-screenshot` path unless noted.
+
+- Desktop: boots and captures. The screenshot contains the DEsk boot letter;
+  OCR reads `DEsk` and `Setting out the desk`.
+- Xwayland: a tiny X11 client (`XWAYLAND-OK`) started with `desk -s` appears
+  on the desk. DEsk logs `an X11 window comes onto the desk: XWAYLAND-OK
+  (-) at 320,124, 540x298`, and the screenshot OCR reads `XWAYLAND-OK`.
+  Xwayland and X11 embedding work on 0.18.
+- Idle lock: with `DESK_IDLE_TEST_S=35`, DEsk logs `lock: locked` and
+  `screen: nobody has touched anything for 35 s: dark, the door locked
+  first`. The lock transition is confirmed. `grim` cannot copy the locked
+  output (`failed to copy output HEADLESS-1`), which is the expected
+  screencopy denial for a locked screen; the lock screen itself was not
+  visually captured in this headless run.
+- Screen sharing: started a session bus, PipeWire, and `xdg-desktop-portal`
+  inside the DEsk session, then called ScreenCast
+  `CreateSession`/`SelectSources`/`Start` with python-dbus. The wlr backend
+  starts and reaches xdpw, but on the pixman/headless compositor it stops at:
+
+  ```text
+  Compositor supports neither ext_image_copy_capture or wlr_screencopy!
+  xdpw: failed to initialize screencast
+  ```
+
+  This is the documented 0.18 CPU limitation: xdpw 0.9.0 accepts
+  wlr-screencopy only with `linux-dmabuf`, and a pixman/2D headless desk
+  exposes no DMA-BUF. It is not a build or package failure. The working
+  screencast path needs a GL/DRM host (the 0.20 matrix notes GPU hosts
+  work); per-window capture still needs wlroots 0.20/ext-image-copy. The
+  package is built and installed, but screen sharing is **not** proven
+  end-to-end in this headless test.
+
+## 15. Current open items after 3 and 4
+
+Done by this pass:
+
+- `xdg-desktop-portal-wlr` 0.9.0 built, packaged, and installed; the manifest
+  has no unavailable entries; the image verifies 55 contract packages.
+- Headless desktop, an Xwayland application, and idle screen lock were
+  exercised.
+
+Still open:
+
+1. Test ScreenCast on a GL/DRM host (or a nested GL compositor) to prove the
+   positive path; the headless pixman run hits the documented no-linux-dmabuf
+   limit. Test a real browser/video-call client and the
+   `desk-screen-chooser` on that host.
+2. Test lock/unlock and the Super+L binding on a real seat; the headless test
+   used idle lock and could not capture the locked screen.
+3. Sign the Meja-built RPMs and set `gpgcheck=1` in production; rebuild
+   `libdisplay-info03` from upstream 0.3.0 if zero TunaOS provenance is
+   required.
+4. The wlroots 0.20 migration remains optional (15 `src/wm.c` call sites,
+   payoff screen sharing/per-window capture); do not do it before the image
+   boots.

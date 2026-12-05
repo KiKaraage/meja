@@ -63,5 +63,6 @@ For screen sharing, start a session bus, PipeWire, and `xdg-desktop-portal`, the
 - `docs/glossary.md` - project terms.
 - `docs/buildlog.md` - build history, failures, and fixes.
 - `docs/headless-testing.md` - headless test harness, checks, and limits.
+- `handoff.md` - current Utah parity implementation handoff, work division, and next steps.
 - `docs/matrices/UTAH-PARITY.md` - Utah non-GNOME parity matrix and gap plan.
 - `docs/matrices/DEsk-WLROOTS-0.20.md` - wlroots 0.20 audit.

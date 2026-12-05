@@ -4,7 +4,7 @@
 # Run inside the meja-build container (or any Hummingbird/Fedora 44 buildroot
 # with the packages in packaging/BuildRequires installed):
 #
-#   packaging/build.sh                  build libseat, wlroots, desk; refresh repo/
+#   packaging/build.sh                  build the Meja packages and fonts; refresh repo/
 #   packaging/build.sh --only libseat    build one package and refresh repo/
 #   packaging/build.sh --only repo       refresh repo/ from existing RPMs
 #
@@ -24,6 +24,8 @@ mkdir -p "$LOGS" "$TOP"/{BUILD,BUILDRPMS,BUILDSRCS,RPMS,SOURCES,SPECS} "$REPO"
 
 LOG="$LOGS/build.log"
 STEP=0
+BUILT=0
+BUILT_RPMS=()
 
 log() {
     printf '%s [%s] %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$STEP" "$*" | tee -a "$LOG"
@@ -63,34 +65,45 @@ fetch() {
     fi
 }
 
-build_one() {
-    local name=$1 spec=$2 source=$3 expected=$4
+build_spec() {
+    local name=$1 spec=$2
     STEP=$((STEP + 1))
+    BUILT=1
     log "=== BUILD $name ($spec) ==="
     cp -f "$SPECS/$spec" "$TOP/SPECS/"
-    if [ -n "$source" ] && [ ! -f "$SOURCES/$source" ]; then
-        die "missing source $SOURCES/$source"
-    fi
-    if [ -n "$source" ]; then
-        verify_sha "$SOURCES/$source" "$expected"
-    fi
     run rpmbuild -bb --define "_topdir $TOP" "$TOP/SPECS/$spec"
     local rpms
     rpms=$(find "$TOP/RPMS" -name "${name}-*.rpm" ! -name '*-debuginfo-*.rpm' ! -name '*-debugsource-*.rpm' | sort)
     [ -n "$rpms" ] || die "no RPM produced for $name"
     log "OK $name"
+    while IFS= read -r rpm; do
+        [ -n "$rpm" ] && BUILT_RPMS+=("$rpm")
+    done <<< "$rpms"
     printf '%s\n' "$rpms"
+}
+
+build_one() {
+    local name=$1 spec=$2 source=$3 expected=$4
+    if [ -n "$source" ]; then
+        [ -f "$SOURCES/$source" ] || die "missing source $SOURCES/$source"
+        verify_sha "$SOURCES/$source" "$expected"
+    fi
+    build_spec "$name" "$spec"
 }
 
 refresh_repo() {
     STEP=$((STEP + 1))
     log "=== REFRESH $REPO ==="
     mkdir -p "$REPO"
-    find "$REPO" -maxdepth 1 -type f -name '*.rpm' -delete
     find "$REPO" -maxdepth 1 -type d -name repodata -exec rm -rf {} +
-    find "$TOP/RPMS" -name '*.rpm' \
-        ! -name '*-debuginfo-*.rpm' ! -name '*-debugsource-*.rpm' \
-        -exec cp -f {} "$REPO/" \;
+    if [ ${#BUILT_RPMS[@]} -gt 0 ]; then
+        local rpm name
+        for rpm in "${BUILT_RPMS[@]}"; do
+            name=$(rpm -qp --qf '%{NAME}\n' "$rpm")
+            find "$REPO" -maxdepth 1 -type f -name "${name}-*.rpm" -delete
+            cp -f "$rpm" "$REPO/"
+        done
+    fi
     # The local repo is x86_64-only for M1. Keep repodata at the repo root.
     command -v createrepo_c >/dev/null || run dnf -y install createrepo_c
     run createrepo_c "$REPO"
@@ -154,7 +167,44 @@ if want desk || [ ${#ONLY[@]} -eq 0 ]; then
         cb13b3e8ea8941666e2c4d0cabd05c9aecdb998b9fef10e56d56f696e3c2e0ee || true
 fi
 
-if [ ${#ONLY[@]} -eq 0 ] || printf '%s\n' "${ONLY[@]}" | grep -qx repo; then
+if want google-noto-sans-cjk-fonts || [ ${#ONLY[@]} -eq 0 ]; then
+    fetch "https://github.com/googlefonts/noto-cjk/releases/download/Sans2.004/03_NotoSansCJK-OTC.zip" \
+        "$SOURCES/03_NotoSansCJK-OTC.zip" \
+        528f4e1b25ff3badb0321b38d015d954c4c0de926c7830ef50e4a1948f6a3eed
+    cp -f "$SPECS"/fonts/* "$SOURCES"/
+    build_spec google-noto-sans-cjk-fonts google-noto-sans-cjk-fonts.spec
+fi
+
+if want google-noto-serif-cjk-fonts || [ ${#ONLY[@]} -eq 0 ]; then
+    fetch "https://github.com/googlefonts/noto-cjk/releases/download/Serif2.003/04_NotoSerifCJKOTC.zip" \
+        "$SOURCES/04_NotoSerifCJKOTC.zip" \
+        c76ed8fd491ce98182ec6430238b90a1eabea8857c7db64e9037efa38e198a31
+    cp -f "$SPECS"/fonts/* "$SOURCES"/
+    build_spec google-noto-serif-cjk-fonts google-noto-serif-cjk-fonts.spec
+fi
+
+if want fonts-klee || [ ${#ONLY[@]} -eq 0 ]; then
+    fetch "https://github.com/google/fonts/raw/main/ofl/kleeone/KleeOne-Regular.ttf" \
+        "$SOURCES/KleeOne-Regular.ttf" \
+        bf4063f030cc2ae6adf0a11424a1888e5c0eb4438f1f6d02f52294af868e9b3a
+    fetch "https://github.com/google/fonts/raw/main/ofl/kleeone/KleeOne-SemiBold.ttf" \
+        "$SOURCES/KleeOne-SemiBold.ttf" \
+        b031ec426c23ca1143ef1f7d58bee7a79efe119ed654152f121c922202b303fd
+    fetch "https://github.com/google/fonts/raw/main/ofl/kleeone/OFL.txt" \
+        "$SOURCES/OFL.txt" \
+        e376b0df8e8a2345a9533db6f0a5333a1107975569ad9d1973a7ee557161ca38
+    build_spec fonts-klee fonts-klee.spec
+fi
+
+if want fonts-dejavu-core || [ ${#ONLY[@]} -eq 0 ]; then
+    fetch "https://github.com/dejavu-fonts/dejavu-fonts/releases/download/version_2_37/dejavu-fonts-ttf-2.37.tar.bz2" \
+        "$SOURCES/dejavu-fonts-ttf-2.37.tar.bz2" \
+        fa9ca4d13871dd122f61258a80d01751d603b4d3ee14095d65453b4e846e17d7
+    build_one fonts-dejavu-core fonts-dejavu-core.spec dejavu-fonts-ttf-2.37.tar.bz2 \
+        fa9ca4d13871dd122f61258a80d01751d603b4d3ee14095d65453b4e846e17d7
+fi
+
+if [ ${#ONLY[@]} -eq 0 ] || printf '%s\n' "${ONLY[@]}" | grep -qx repo || [ "$BUILT" -eq 1 ]; then
     refresh_repo
 fi
 

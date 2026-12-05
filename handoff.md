@@ -113,6 +113,8 @@ All 15 resolve on the current image: cracklib-dicts, crypto-policies-scripts, fi
 
 Acceptance: build and headless suite pass, PAM files are byte-identical before and after, the tool commands run, and the matrix check passes. Commit message: `packages: add the security tools`.
 
+DONE: committed as `ae304057747dad696892ac04cf9b38fd9d0387f3`, with the follow-up fixes as `34ac067`. Verifier verdict: PASS. The contract is 206 packages. The image snapshot has 1125 names. The matrix shows 234 present contract rows, 205 gaps, 21 P1, 122 P2, and 18 P3. The PAM proof is a byte-identical `/etc/pam.d` set of 12 files owned by 11 packages plus one unowned file. The dry run installed 19 packages: the 15 plus `libfprint`, `openpace`, `opensc-libs`, and `tpm2-tss-fapi`, and it upgraded `tpm2-tss` 4.2.2 to 4.2.3. It removed nothing. Known limits: `fprintd` runs as `/usr/libexec/fprintd`, not on `PATH`; `pcsc_scan` is in the separate `pcsc-tools` package and was not added; no fingerprint reader, smartcard, or FIDO device exists in the container, so no hardware test was possible. `fido2-token` rejects the long `--help` form.
+
 ### U5b: oo7 Secret Service redesign (high risk)
 
 This is a redesign, not a package batch. `gnome-keyring` is already installed and provides the Secret Service. `oo7` is a replacement. Do not install the four oo7 packages on the main image without a plan for which provider owns the interface.
@@ -123,6 +125,8 @@ This is a redesign, not a package batch. `gnome-keyring` is already installed an
 - [ ] Record the result and the rollback command in `docs/decisions.md` and `docs/buildlog.md`.
 
 Acceptance: a tested rollback path and a written decision on gnome-keyring. Do not merge this into the main image without the design note and the test result.
+
+APPLIED and verified: commit `a17d41be557fad3797365521192de1875d588df1` adds `docs/spikes/oo7-secret-service.md` and a buildlog section, and `4bea955` fixes one buildlog wording error. Verifier verdict: PASS, after that one wording fix. The recommendation is to defer the swap. The only acceptable path is a replace: remove gnome-keyring and its autostart and units, install oo7-daemon and pam_oo7, rebuild or reconfigure oo7-portal for a non-GNOME session, add a real authselect feature or package-maintained PAM drop-in, run the VM test matrix, and prove the rollback. There is no RPM file conflict. The conflict is the D-Bus name: gnome-keyring owns the classic `org.freedesktop.secrets.service` file and oo7-daemon registers the same bus name from a systemd user unit, so the first owner wins and the other daemon exits. `pam_oo7` ships no PAM configuration, and its README example would also run for `sudo` because it has no service guard. The real PAM socket is `/run/user/$UID/oo7-pam.sock`. The design note is honest that it did not test boot, first-user login, sudo, the portal selection, a real keyring unlock, or rollback, because the container has no systemd user manager and no display.
 
 ### U6: `sudo-rs` swap pilot
 

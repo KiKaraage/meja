@@ -1,6 +1,6 @@
 # Decisions
 
-This file records hard-to-reverse choices. It is not a build log. For build history, failures, and fixes, see `docs/BUILD-LOG.md`.
+This file records hard-to-reverse choices. It is not a build log. For build history, failures, and fixes, see `docs/buildlog.md`.
 
 Date: 2026-12-05.
 
@@ -84,7 +84,7 @@ Date: 2026-12-05.
 
 ## D14. Keep build and decision records
 
-- Decision: Record builds, failures, fixes, and product choices in `docs/BUILD-LOG.md` and `docs/decisions.md`.
+- Decision: Record builds, failures, fixes, and product choices in `docs/buildlog.md` and `docs/decisions.md`.
 - Why: The work has many failed attempts and hard-to-reverse choices. Future sessions need the evidence, not just the result.
 - Status: Current.
 

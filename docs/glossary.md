@@ -98,5 +98,5 @@ This file defines terms used in the repo and its docs. Read it with `AGENTS.md` 
 - **meja-build**: The persistent build container. It has the rpmbuild toolchain. It may not have network or every devel package.
 - **meja:test**: The local runtime image name. It should verify 55 contract packages and 0 unavailable.
 - **tmux**: A terminal multiplexer. Use it for long-running builds and tests.
-- **BUILD-LOG**: `docs/BUILD-LOG.md`. It records builds, failures, fixes, and evidence.
+- **buildlog**: `docs/buildlog.md`. It records builds, failures, fixes, and evidence.
 - **decisions**: `docs/decisions.md`. It records hard-to-reverse choices.

@@ -47,12 +47,12 @@ podman run --rm --network=none -v /tmp/shots:/shots meja:test bash -lc '
 '
 ```
 
-For screen sharing, start a session bus, PipeWire, and `xdg-desktop-portal`, then call the ScreenCast portal. The pixman/headless result is a known limit. See `docs/BUILD-LOG.md` section 14.
+For screen sharing, start a session bus, PipeWire, and `xdg-desktop-portal`, then call the ScreenCast portal. The pixman/headless result is a known limit. See `docs/buildlog.md` section 14.
 
 ## See also
 
 - `docs/decisions.md` - hard-to-reverse choices and why.
 - `docs/rpm-signing.md` - release signing runbook.
 - `docs/glossary.md` - project terms.
-- `docs/BUILD-LOG.md` - build history, failures, and fixes.
+- `docs/buildlog.md` - build history, failures, and fixes.
 - `docs/matrices/DEsk-WLROOTS-0.20.md` - wlroots 0.20 audit.

@@ -1,6 +1,6 @@
 # Handoff: Utah parity implementation
 
-Status: batch 1 and batch 2a are merged and verified. U1 is the text-input spike (`5e089d5`). U2 is the 130-package batch (`f162d17`). U3 is the matrix refresh (`99042bb`). U4 is Flatpak and containers (`c9f670e`) plus its doc fix (`6e7bcf1`). The image has 191 contract packages and the parity matrix shows 205 present and 176 gaps. U5a, the 15 security tools, is next. U5b, oo7, is a separate high-risk unit. Date: 2026-12-05. Scope: Meja's non-GNOME Utah parity work.
+Status: batches 1 and 2a are merged and verified, and the IBus wave is merged and verified. U1 is the text-input spike (`5e089d5`). U2 is the 130-package batch (`f162d17`). U3 is the matrix refresh (`99042bb`). U4 is Flatpak and containers (`c9f670e`) with its doc fix (`6e7bcf1`). U5a is the 15 security tools (`ae30405`) with fixes (`34ac067`). U5b is the oo7 design spike (`a17d41b`) with a wording fix (`4bea955`). U7 is the IBus and input set (`fa08196`) with a prose fix. The image has 222 contract packages. The matrix shows 236 present, 146 gaps, and 6 P1 gaps. U6, the sudo-rs swap, is next, then U8, the greetd login stack, then U9, the VMM pilot. Date: 2026-12-05. Scope: Meja's non-GNOME Utah parity work.
 
 This document is the work queue. Each unit below is one atomic commit and one apply/verify cycle. Work the units in order unless a dependency says otherwise. A unit is done only when its acceptance list passes and the result is committed.
 
@@ -9,8 +9,6 @@ Batch 1 is merged and verified. Commit `f162d17` adds the 130 safe P1 packages. 
 U4 is merged and verified. Commit `c9f670e` adds Flatpak and the four container tools, takes the contract to 191, and passes the headless suite. Its first pass left the parity document with a stale section 6 table and several old counts. Commit `6e7bcf1` fixes those and the independent review passed all twelve checks, including a full recompute of every number in the document.
 
 Two lessons apply to the remaining units. A docs-only refresh still needs a review pass that recomputes every number. And a batch that installs a replacement service must not be mixed with the packages of the service it replaces.
-
-Suggested run order: U5a, then U5b, then U7, then U6, then U8, then U9. U7 is independent of the login work, so it can run while a spare image is being prepared for U5b and U6.
 
 ### U5: split into two units
 
@@ -140,11 +138,20 @@ Run U6 after U5b, not before. Both touch PAM and the login path, and doing them 
 
 ### U7: Batch 2b, IBus packages
 
-- [ ] Start only if U1 says go.
-- [ ] Add the 15 IBus, input, and access packages to `[desk]`: the IBus stack, `ibus-gtk4`, `ibus-typing-booster`, `emoji-picker`, the Korean, Japanese, and Chinese engines, `kanata`, `ydotool`, and `brltty`.
-- [ ] Do not install both IBus and Fcitx.
-- [ ] Test one language on a GL/DRM host with a real keyboard: candidate window, commit, and one GTK, one Qt, and one terminal app.
-- [ ] Record the headless result as a configuration check only.
+Suggested run order: U5a, then U5b, then U7, then U6, then U8, then U9. U5a, U5b, and U7 are done. U6 is next.
+
+### U7: Batch 2b, IBus packages
+
+- [x] Start only if U1 says go. The spike says go.
+- [x] Add 16 packages to `[desk]`: the 15 matrix P1 input packages plus `ibus-mozc`. The sixteenth is the IBus engine bridge. `mozc` alone ships only `mozc_server` and `mozc_tool`, so without `ibus-mozc` the Japanese engine never registers.
+- [x] Do not install both IBus and Fcitx. Fcitx stays out.
+- [x] Correct the matrix classification: `ibus-mozc` was in the script's GNOME set. It is an IBus engine bridge, so it moved to the Input component and stayed in P1. This is the only classification change in the unit.
+- [x] Build `meja:test` and run the headless suite.
+- [ ] The functional IBus test is still owed: one language, one framework, and a real keyboard on a GL/DRM host, with a candidate window, commit, and one GTK, one Qt, and one terminal app. The container has no `/dev/dri`, no session, no keyboard, and no display, and `/dev/dri` is not passed through. Record this as an owed test, not a pass.
+
+Acceptance for the package work: build and headless suite pass, the contract is 222, the matrix check passes, and the document claims no functional input. The functional acceptance still needs a GL/DRM host. Commit message: `packages: add the IBus and input set`.
+
+DONE: committed as `fa08196cdc03e8edb33929e2e2d484fd970a9ff7`. Verifier verdict: PASS on all checks, with one documentation clarity note that the prose said the U7 wave closed 16 P1 packages. The correct statement is 16 packages added and 15 P1 gaps closed, because `ibus-mozc` was an unprioritized GNOME row and is present, so it closed no P1 gap. The prose now says 16 added and 15 closed. Final counts: 444 contract rows, 382 runtime rows, 236 present, 146 gaps, 6 P1, 122 P2, 18 P3, 46 GNOME rows. The image snapshot has 1184 names. Known limits: no functional IBus test was possible, and `ibus-gtk4` is the beta 1.5.35~beta2.
 
 ### U8: Greetd and gtkgreet login stack (D26)
 

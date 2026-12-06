@@ -50,7 +50,7 @@ The measurements are snapshots, not a live query. They are reproducible with the
 | Utah runtime image | `ghcr.io/projectbluefin/utah:testing@sha256:dca043cffd1fd97646cc609916369539cad0ea39309e4c9de7ca937fb621ba02` | 1,544 packages |
 | Shared package names | set intersection | 1142 |
 | Utah-only package names | set difference | 402 |
-| Meja-only package names | set difference | 42 |
+| Meja-only package names | set difference | 46 |
 | Utah contract rows | manifests, including 5 unavailable | 444 |
 | Utah installable contract rows | manifests, excluding 5 unavailable | 439 |
 | Meja image contract rows | packages present in the Meja image | 250 |

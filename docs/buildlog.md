@@ -1217,7 +1217,7 @@ The build uses the existing `meja-build` container and the existing `packaging/b
 - RPM: `cage-0.2.0-100.hum1.x86_64.rpm`
 - Build log: `build/logs/u8c-cage-build.log`
 
-The RPM builds against `wlroots0.18-devel` and the Meja libseat stack. The built binary links `libwlroots-0.18.so`, `libwayland-server.so.0`, and `libseat.so.1` through wlroots. A smoke test in the build container ran `cage -v` and exited 0 with `Cage version 0.2.0`. No greeter was run in the build container.
+The RPM builds against `wlroots0.18-devel` and the Meja libseat stack. `rpm -qpR` on the built RPM lists `libwlroots-0.18.so()(64bit)`, and `ldd /usr/bin/cage` in the image resolves `libwlroots-0.18.so` (not a 0.19 or 0.20 soname), plus `libwayland-server.so.0` and `libseat.so.1`. A smoke test in the build container ran `cage -v` and exited 0 with `Cage version 0.2.0`. The `u8c-cage-build.log` tail is only the final steps and does not contain a link line, so the linkage is evidenced by the RPM requirements and the image `ldd`, not by that log. No greeter was run in the build container.
 
 ### Greetd config and greeter account
 
@@ -1354,22 +1354,18 @@ No seat, no DRM, and no GL renderer were available. The greeter did not render a
 
 ### Rollback
 
-1. Restore the config backup. The image build did not create a config backup, so take one before a future runtime switch:
-
-```text
-cp -a /etc/greetd/config.toml /etc/greetd/config.toml.bak
-```
-
-2. Put GDM back as the display manager:
+1. Put GDM back as the display manager:
 
 ```text
 systemctl disable greetd.service
 systemctl enable gdm.service
 ```
 
+2. Restore the greetd configuration if you changed it at runtime. The image build wrote the new config and kept no backup, so do not assume `/etc/greetd/config.toml.bak` exists. To return to the stock upstream config, reinstall the greetd RPM with `dnf reinstall greetd`, which restores the packaged config, or place the stock `config.toml` back by hand.
+
 3. Reboot.
 
-GDM stays installed, so rollback is one command plus the config restore and reboot. If the greeter never appears and there is no working session, switch to a console VT, log in as a sudo-capable user or from a rescue medium, and repeat step 2. The root account is locked, so a rescue medium or a sudo-capable user is required for console recovery.
+GDM stays installed, so rollback is two systemctl commands, a config restore if you changed the config, and a reboot. If the greeter never appears and there is no working session, switch to a console VT, log in as a sudo-capable user or from a rescue medium, and repeat step 1. The root account is locked, so a rescue medium or a sudo-capable user is required for console recovery.
 
 ### Deviations and notes
 

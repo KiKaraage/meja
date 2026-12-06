@@ -1,6 +1,6 @@
 # Handoff: Utah parity implementation
 
-Status: batches 1 and 2a are merged and verified, the IBus wave is merged and verified, and the sudo-rs work is a verified spike rather than a swap. U1 is the text-input spike (`5e089d5`). U2 is the 130-package batch (`f162d17`). U3 is the matrix refresh (`99042bb`). U4 is Flatpak and containers (`c9f670e`) with its doc fix (`6e7bcf1`). U5a is the 15 security tools (`ae30405`) with fixes (`34ac067`). U5b is the oo7 design spike (`a17d41b`) with a wording fix (`4bea955`). U7 is the IBus and input set (`fa08196`) with a prose fix (`b6c0da5`). U6 is the sudo-rs spike (`7b39bd7`): the stock RPM cannot replace sudo, so the image stays on GNU sudo. The image has 222 contract packages. The matrix shows 236 present, 146 gaps, and 6 P1 gaps. U8, the greetd login stack, is next, then U9, the VMM pilot. Date: 2026-12-05. Scope: Meja's non-GNOME Utah parity work.
+Status: batches 1 and 2a are merged and verified, the IBus wave is merged and verified, the sudo-rs work is a verified spike rather than a swap, and the greetd packages are in the image with the login switch still owed. U1 is the text-input spike (`5e089d5`). U2 is the 130-package batch (`f162d17`). U3 is the matrix refresh (`99042bb`). U4 is Flatpak and containers (`c9f670e`) with its doc fix (`6e7bcf1`). U5a is the 15 security tools (`ae30405`) with fixes (`34ac067`). U5b is the oo7 design spike (`a17d41b`) with a wording fix (`4bea955`). U7 is the IBus and input set (`fa08196`) with a prose fix (`b6c0da5`). U6 is the sudo-rs spike (`7b39bd7`): the stock RPM cannot replace sudo, so the image stays on GNU sudo. U8a is the greetd RPMs (`b263aa2`) and U8b puts them in the image (`616059d`). The image has 225 contract packages. The three greetd packages are not Utah contract rows, so the matrix counts are unchanged at 444 contract rows, 382 runtime rows, 236 present, 146 gaps, and 6 P1 gaps; the snapshot is refreshed to 1187 names in commit `d64a9a2` and the doc cites the new image ID. U8c, the switch itself, is the next unit and needs a GL/DRM host; U9, the VMM pilot, follows. Date: 2026-12-05. Scope: Meja's non-GNOME Utah parity work.
 
 This document is the work queue. Each unit below is one atomic commit and one apply/verify cycle. Work the units in order unless a dependency says otherwise. A unit is done only when its acceptance list passes and the result is committed.
 
@@ -140,7 +140,7 @@ DONE: committed as `7b39bd78f11e8d105e9b60351558fda04d2f57ed`. Verifier verdict:
 
 ### U7: Batch 2b, IBus packages
 
-Suggested run order: U5a, U5b, U7, U6, U8, U9. U5a, U5b, U6 as a spike, and U7 are done. U8 is next.
+Suggested run order: U5a, U5b, U7, U6, U8, U9. U5a, U5b, U6 as a spike, U7, U8a, and U8b are done. U8c is next, then U9. U8c cannot be completed here because it needs a GL/DRM seat and a real login; record it as owed rather than switching the image untested.
 
 ### U7: Batch 2b, IBus packages
 
@@ -157,13 +157,17 @@ DONE: committed as `fa08196cdc03e8edb33929e2e2d484fd970a9ff7`. Verifier verdict:
 
 ### U8: Greetd and gtkgreet login stack (D26)
 
-U8a built the three RPMs and proved they install and run. U8b adds them to the image and fills the two gaps the build exposed: a PAM service for greetd, which the packages do not ship, and a Wayland session entry for DEsk. U8c is the switch itself: enable greetd, disable gdm. U8c needs a GL/DRM host. This environment has no seat, so the switch stays owed.
+U8a built the three RPMs and proved they install and run. U8b puts them in the image and ships the PAM service the packages do not include. The `desk.desktop` session entry already existed in the image, owned by `desk`, pointing at `desk-session`, so U8b did not need to add it. U8c is the switch itself: enable greetd, disable gdm. U8c needs a GL/DRM host. This environment has no seat, so the switch stays owed.
 
 U8a: committed as `b263aa2d0ae7a4f3d46a706df53e3cdd53b8a8d9`. Verifier verdict: PASS. `greetd-0.10.3-100.hum1`, `agreety-0.10.3-100.hum1`, and `gtkgreet-0.8-100.hum1` build from upstream and install cleanly with `--network=none`. `greetd --help` and `agreety --help` and `gtkgreet --help` exit 0; `gtkgreet` with no arguments fails on `Cannot open display`, which is expected without a seat. A greetd config check exits 0 but reports `PAM 'greetd' service missing`, which is the gap U8b fills. The image is unchanged at 222 contract packages, the same image ID, and the headless suite still passes. The Meja packages OCI was not rebuilt and the Containerfile label still lists the old set. The RPMs are ignored build output, not committed.
 
+U8b: committed as `616059d7df8ee35790fe9ee24e3329cbb33881c3`. Verifier verdict: PASS. The contract is 225. The greetd spec now writes `/etc/pam.d/greetd` as `%config(noreplace)` with the standard stack, and the rebuilt RPM ships it. The Meja packages OCI is at ID `88243b55fc931574e8e495a9300c135877bb2ffaa6930a32d3679ca52ab1fc30` with 18 RPMs, byte-identical to `repo/`, including the 15 pre-existing Meja-built packages at the versions the image needs. The image is ID `f84ed7707bbd4ead70ff1b7960c0e98d274ce0992de16dcf569518f8c0db3b97` and reports 225. The headless suite passes with 5 host checks and 4 scenarios. In the image, gdm 51.0 is still installed and enabled, greetd is installed and disabled, and no session was started. The config check no longer reports the missing PAM service; greetd still fails on the missing terminal in a container, which is expected.
+
+Matrix refresh: commit `d64a9a2`. The three greetd packages are not Utah contract rows, so the TSV is unchanged and `utah-parity.py --check` still passes. The image snapshot goes from 1184 to 1187 names and the doc cites image ID `f84ed7707bbd`.
+
 - [x] Build `greetd`, `agreety`, and `gtkgreet` as Meja RPMs and prove they install and run.
-- [ ] U8b: add the three to the manifest, add a Meja-owned `/etc/pam.d/greetd` and a `desk.desktop` session entry, update the Containerfile label, and keep GDM enabled.
-- [ ] U8c: enable `greetd.service`, remove `gdm`, and test the login flow on a GL/DRM host. Treat a pixman test as a configuration check only.
+- [x] Add the three to the manifest at 225, ship `/etc/pam.d/greetd`, update the OCI and the Containerfile label, and keep GDM enabled.
+- [ ] U8c: enable `greetd.service`, remove `gdm`, and test the login flow on a GL/DRM host. Treat a pixman test as a configuration check only. Not started: this environment has no seat and no GL/DRM session, so a switch here could leave the image unable to reach a desktop without any way to catch it.
 
 ### U9: Flatpak VMM pilot
 

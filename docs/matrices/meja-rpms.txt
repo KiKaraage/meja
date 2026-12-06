@@ -1,6 +1,7 @@
-# Meja image: localhost/meja:test (image ID c2378c9821159a9bdf7af213cf0dbc02e28c3fef02db443d934620b760fe7b54).
-# Captured 2026-12-06 with rpm -qa --qf '%{NAME}\n'.
-# 1189 packages.
+# Meja image: localhost/meja:test (image ID ef786a212a7150d7aa9f304308f120d6214981d7983a2686eae3f38a44dd6c24).
+# Captured 2026-12-06 with rpm -qa --qf '%{NAME}
+'.
+# 1191 packages.
 ModemManager
 ModemManager-glib
 NetworkManager
@@ -259,8 +260,6 @@ gnome-control-center
 gnome-control-center-filesystem
 gnome-desktop3
 gnome-desktop4
-gnome-keyring
-gnome-keyring-pam
 gnome-online-accounts
 gnome-online-accounts-libs
 gnome-remote-desktop
@@ -806,6 +805,9 @@ ntfsprogs
 numactl-libs
 nvidia-gpu-firmware
 nxpwireless-firmware
+oo7-cli
+oo7-daemon
+oo7-portal
 openal-soft
 openapv-libs
 openconnect
@@ -837,6 +839,7 @@ p11-kit-trust
 pam
 pam-libs
 pam-u2f
+pam_oo7
 pamu2fcfg
 pango
 passt

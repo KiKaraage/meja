@@ -1,6 +1,6 @@
 # Utah parity matrix for Meja: non-GNOME components
 
-Status: batches 1, 2a, the U5a security tools, the U7 IBus and input set, and the U10 `sudo-rs` package are implemented and verified. Date: 2026-12-06. Scope: Meja's runtime image and the non-GNOME part of Utah's package contract. This is a package matrix, not a functional test report.
+Status: batches 1, 2a, the U5a security tools, the U7 IBus and input set, and the U10 `sudo-rs` package are implemented and verified. The oo7 replace is a trial on branch `oo7-replace-trial`, not merged: the trial image passes the headless suite, but it still needs a real boot and login test. Date: 2026-12-06. Scope: Meja's runtime image and the non-GNOME part of Utah's package contract. This is a package matrix, not a functional test report.
 
 The machine-readable appendix is [`utah-parity.tsv`](utah-parity.tsv). It has one row for every Utah contract package. The inputs are [`utah-rpms.txt`](utah-rpms.txt) and [`meja-rpms.txt`](meja-rpms.txt). The generator is [`scripts/utah-parity.py`](../scripts/utah-parity.py).
 
@@ -35,7 +35,7 @@ These are the owner's decisions for the next matrix pass.
 - `kanata`, `ydotool`, and `brltty` are P1.
 - The auth packages are P1: `fprintd`, `fprintd-pam`, `tpm2-tools`, `pcsc-lite`, `pcsc-lite-ccid`, `opensc`, `pkcs11-helper`, `pam-u2f`, `pamu2fcfg`, `fido2-tools`, and the GnuPG utilities.
 - `sudo-rs` is P1 and ships beside GNU `sudo`, as Utah ships both. The image keeps GNU `sudo` and `/usr/bin/sudo`. The package is present; functional sudo-rs tests are still owed.
-- `oo7-daemon`, `oo7-portal`, `oo7-cli`, and `pam_oo7` are P1. This is a Secret Service redesign, not a package add. It needs PAM and portal configuration.
+- `oo7-daemon`, `oo7-portal`, `oo7-cli`, and `pam_oo7` are P1. This is a Secret Service redesign, not a package add. It needs PAM and portal configuration. The trial image on branch `oo7-replace-trial` has them present and wired; the real boot and login test is still owed.
 - Meja bundles Podman and containerd, like Utah and Dakota. The matrix does not list `containerd` because it is not a Utah contract package; it is part of Meja's runtime bundle. The P1 container set is the container toolchain, not containerd.
 - VMM from Flatpak is a pilot. The minimum VM host stack is P2: QEMU/KVM, libvirt, the default network, Virtiofsd, and the guest agent. The full VM and guest-agent stack is P3. The VMM Flatpak app and its permission set are still open.
 - Implementation status: batches 1, 2a, the 15-package U5a security wave (130 plus 6 plus 15), and the 16-package U7 IBus and input wave are implemented and verified. The image manifest includes them, and this matrix reflects the built image. U10 adds the `sudo-rs` package beside GNU `sudo`. The next implementation pull requests are the greetd login stack and the VMM Flatpak pilot. The Flatpak app set, remote, and runtime policy are still a separate workstream.
@@ -46,19 +46,19 @@ The measurements are snapshots, not a live query. They are reproducible with the
 
 | Item | Source | Count |
 | --- | --- | ---: |
-| Meja runtime image | `localhost/meja:test`, image ID `c2378c982115` | 1189 packages |
+| Meja runtime image | `localhost/meja:test`, image ID `ef786a212a71` | 1191 packages |
 | Utah runtime image | `ghcr.io/projectbluefin/utah:testing@sha256:dca043cffd1fd97646cc609916369539cad0ea39309e4c9de7ca937fb621ba02` | 1,544 packages |
-| Shared package names | set intersection | 1143 |
-| Utah-only package names | set difference | 401 |
-| Meja-only package names | set difference | 46 |
+| Shared package names | set intersection | 1147 |
+| Utah-only package names | set difference | 397 |
+| Meja-only package names | set difference | 44 |
 | Utah contract rows | manifests, including 5 unavailable | 444 |
 | Utah installable contract rows | manifests, excluding 5 unavailable | 439 |
 | Meja image contract rows | packages present in the Meja image | 251 |
 | Utah contract gaps | absent from the Meja image | 188 |
 | Non-GNOME runtime rows | not GNOME, not build-time, not unavailable | 382 |
-| Non-GNOME runtime present | in the Meja image | 237 |
-| Non-GNOME runtime gaps | absent from the Meja image | 145 |
-| Non-GNOME runtime P1 gaps | first wave after the scope decisions | 5 |
+| Non-GNOME runtime present | in the Meja image | 241 |
+| Non-GNOME runtime gaps | absent from the Meja image | 141 |
+| Non-GNOME runtime P1 gaps | first wave after the scope decisions | 1 |
 | Non-GNOME runtime P2 gaps | second wave | 122 |
 | Non-GNOME runtime P3 gaps | deferred or decision-gated | 18 |
 
@@ -82,7 +82,7 @@ The table covers the 382-package non-GNOME runtime surface. P1 is the remaining 
 | Audio and Bluetooth | 33 | 27 | 6 | 0 | 6 | 0 |
 | Printing and scanning | 32 | 27 | 5 | 0 | 5 | 0 |
 | Input, remap, and accessibility | 18 | 16 | 2 | 0 | 1 | 1 |
-| Security and smartcard | 25 | 19 | 6 | 4 | 2 | 0 |
+| Security and smartcard | 25 | 23 | 2 | 0 | 2 | 0 |
 | Media, codecs, and GPU | 10 | 9 | 1 | 0 | 0 | 1 |
 | Containers | 4 | 4 | 0 | 0 | 0 | 0 |
 | Virtual machines and guest agents | 10 | 0 | 10 | 0 | 6 | 4 |
@@ -94,13 +94,13 @@ The table covers the 382-package non-GNOME runtime surface. P1 is the remaining 
 | Configuration and service files | 23 | 0 | 23 | 0 | 22 | 1 |
 | Desktop integration and applications | 15 | 5 | 10 | 0 | 5 | 5 |
 | Device and peripheral support | 7 | 3 | 4 | 0 | 2 | 2 |
-| **Total** | **382** | **237** | **145** | **5** | **122** | **18** |
+| **Total** | **382** | **241** | **141** | **1** | **122** | **18** |
 
 The largest gaps are power and monitoring (23), configuration and service files (23), networking (22), input, remap, and accessibility (2), and command-line tools (13). The smallest are media and GPU (1), firmware and microcode (0), and fonts and languages (0).
 
 ## 4. First wave
 
-The first wave is now 5 packages. Batch 1 closed 132 of the original 174 P1 gaps: 130 manifest additions and two dependency contracts, `pkcs11-helper` and `xmlsec1`. Batch 2a closed six Flatpak and container packages. The U5a security wave closed 15 P1 packages: the fingerprint, TPM, smartcard and CCID, FIDO2 and U2F, GnuPG and crypto, and PAM askpass tools. Buildah also pulled capstone as a dependency, closing one P2 gap. The U7 IBus and input wave added 16 packages and closed 15 P1 gaps: the IBus framework and GTK module, the Korean, Chinese, and Japanese engines, the remappers, the accessibility tool, and the m17n data. The sixteenth package, the `ibus-mozc` engine bridge, was an unprioritized row that the matrix had classified as GNOME. It is now an Input package and is present. U10 added `sudo-rs` beside GNU `sudo` and closed the last `sudo` P1 gap. The remaining 5 are the four `oo7` packages and `power-profiles-daemon`. Flatpak and containers are closed for package adds. Flatpak still needs an app policy. `sudo-rs` ships beside GNU `sudo`; it is a coexistence package, not a swap. `oo7` is a Secret Service redesign. IBus needs configuration and testing. Those items are P1 because the scope is approved, not because they are simple package adds.
+The first wave is now 5 packages. Batch 1 closed 132 of the original 174 P1 gaps: 130 manifest additions and two dependency contracts, `pkcs11-helper` and `xmlsec1`. Batch 2a closed six Flatpak and container packages. The U5a security wave closed 15 P1 packages: the fingerprint, TPM, smartcard and CCID, FIDO2 and U2F, GnuPG and crypto, and PAM askpass tools. Buildah also pulled capstone as a dependency, closing one P2 gap. The U7 IBus and input wave added 16 packages and closed 15 P1 gaps: the IBus framework and GTK module, the Korean, Chinese, and Japanese engines, the remappers, the accessibility tool, and the m17n data. The sixteenth package, the `ibus-mozc` engine bridge, was an unprioritized row that the matrix had classified as GNOME. It is now an Input package and is present. U10 added `sudo-rs` beside GNU `sudo` and closed the last `sudo` P1 gap. The remaining 1 is `power-profiles-daemon`. The trial image on branch `oo7-replace-trial` has the four `oo7` packages present and wired to PAM and the portal, and it passes the headless suite. The real boot, login, PAM unlock, migration, and rollback test is still owed, so the replace is not merged to main. Flatpak and containers are closed for package adds. Flatpak still needs an app policy. `sudo-rs` ships beside GNU `sudo`; it is a coexistence package, not a swap. `oo7` is a Secret Service redesign. IBus needs configuration and testing. Those items are P1 because the scope is approved, not because they are simple package adds.
 
 The P1 lists are grouped by component. Package names are the exact RPM names. The action map is in the TSV. The Base row includes `flatpak`, `flatpak-spawn`, and `sudo-rs`. The Flatpak subsection is a subset of that row. The totals use the component table, not a sum of the subsection headings. A subsection that says "closed by batch 1" has no remaining P1 gaps; its list is the historical P1 set, not a work list.
 
@@ -184,11 +184,11 @@ Sixteen packages are P1 and are closed by batch 1. Batch 1 added the CUPS filter
 
 ### Security and smartcard
 
-Twenty-five packages are in this component. Nineteen are present and six are gaps. The U5a security wave added the 15 non-oo7 tools: `cracklib-dicts`, `crypto-policies-scripts`, `fido2-tools`, `fprintd`, `fprintd-pam`, `gnupg2-utils`, `gnutls-utils`, `keyutils`, `opensc`, `openssh-askpass`, `pam-u2f`, `pamu2fcfg`, `pcsc-lite`, `pcsc-lite-ccid`, and `tpm2-tools`. `pkcs11-helper` and `xmlsec1` were already present as dependencies. The four remaining P1 gaps are the `oo7` packages, which are a Secret Service redesign and need PAM and portal configuration, not just an install. The two P2 gaps are `gnupg2-scdaemon` and `gnupg2-smime`.
+Twenty-five packages are in this component. Twenty-three are present and two are gaps. The U5a security wave added the 15 non-oo7 tools: `cracklib-dicts`, `crypto-policies-scripts`, `fido2-tools`, `fprintd`, `fprintd-pam`, `gnupg2-utils`, `gnutls-utils`, `keyutils`, `opensc`, `openssh-askpass`, `pam-u2f`, `pamu2fcfg`, `pcsc-lite`, `pcsc-lite-ccid`, and `tpm2-tools`. `pkcs11-helper` and `xmlsec1` were already present as dependencies. The four `oo7` packages are present in the trial image and are wired to PAM and the portal; the real boot and login test is still owed. The two P2 gaps are `gnupg2-scdaemon` and `gnupg2-smime`.
 
 Present: `cracklib-dicts`, `crypto-policies-scripts`, `fido2-tools`, `fprintd`, `fprintd-pam`, `gnupg2-utils`, `gnutls-utils`, `keyutils`, `opensc`, `openssh-askpass`, `pam-u2f`, `pamu2fcfg`, `pcsc-lite`, `pcsc-lite-ccid`, `pkcs11-helper`, `tpm2-tools`, `xmlsec1`, `pinentry`, and `pinentry-gnome3`.
 
-Gaps: `oo7-cli`, `oo7-daemon`, `oo7-portal`, and `pam_oo7` (P1), plus `gnupg2-scdaemon` and `gnupg2-smime` (P2).
+Gaps: `gnupg2-scdaemon` and `gnupg2-smime` (P2). The four `oo7` packages are present in the trial image and are wired to PAM and the portal.
 
 `sudo-rs` ships the Rust sudo beside GNU `sudo`. It is in the Base row, not this list. It is present since U10. Its boot, PAM, and wheel-group tests are still owed.
 
@@ -219,11 +219,11 @@ The second wave is 122 P2 gaps. The deferred wave is 18 P3 gaps. These are real 
 
 The deferred or decision-gated items include `dvb-tools`, `kmscon`, `kmscon-pango`, `plymouth-system-theme`, `plymouth-theme-spinner`, `bluefin-cli`, `fastfetch`, `fish`, `gum`, `ptyxis`, `openrgb-udev-rules`, `libratbag-ratbagd`, `dakota-config-custom-command-menu-dconf`, `fcitx5-gtk`, and the four deferred VM packages: `waypipe`, `spice-vdagent`, `open-vm-tools`, and `hyperv-daemons`. The minimum VM host stack (`qemu-kvm`, `qemu-guest-agent`, `libvirt-client`, `libvirt-daemon-kvm`, `libvirt-daemon-config-network`, and `virtiofsd`) is P2 for the VMM Flatpak pilot.
 
-The `oo7` packages are P1. They need configuration work, not a decision to defer. `oo7` needs the PAM stack, the portal preference, and session integration. `sudo-rs` is present beside GNU `sudo` since U10; its boot, PAM, and wheel-group tests are still owed.
+The `oo7` packages are present in the trial image. They still need the boot, login, PAM unlock, migration, and rollback test on a real image before the replace is signed off. `sudo-rs` is present beside GNU `sudo` since U10; its boot, PAM, and wheel-group tests are still owed.
 
 ## 6. What Meja already has
 
-The Meja image has 237 of the 382 non-GNOME runtime packages. 174 are explicit in Meja's manifest: the six long-standing entries, the 130 batch 1 additions, the six Flatpak and container tools, the 15 U5a security tools, the 16 U7 IBus and input tools, and `sudo-rs`. The other 63 arrived as dependencies of the desktop, the portal, or the base image. That is good for parity, but it means the manifest does not describe the full runtime surface. The matrix treats "present in the image" as the real test. In the table, bold names are explicit in the manifest and plain names are dependencies.
+The Meja image has 241 of the 382 non-GNOME runtime packages. 178 are explicit in Meja's manifest: the six long-standing entries, the 130 batch 1 additions, the six Flatpak and container tools, the 15 U5a security tools, the 16 U7 IBus and input tools, the four oo7 packages, and `sudo-rs`. The other 63 arrived as dependencies of the desktop, the portal, or the base image. That is good for parity, but it means the manifest does not describe the full runtime surface. The matrix treats "present in the image" as the real test. In the table, bold names are explicit in the manifest and plain names are dependencies.
 
 | Component | Present packages |
 | --- | --- |
@@ -245,7 +245,7 @@ The Meja image has 237 of the 382 non-GNOME runtime packages. 174 are explicit i
 | Desktop integration and applications | gst-editing-services, gupnp-av, gupnp-dlna, rygel, switcheroo-control |
 | Device and peripheral support | bolt, ethtool, hdparm |
 
-The Meja manifest explicitly lists 174 runtime packages: `bootc`, `bootupd`, `cups`, `ffmpeg-free`, `wl-clipboard`, `xdg-desktop-portal`, the 130 batch 1 additions, the six Flatpak and container tools, the 15 U5a security tools, the 16 U7 IBus and input tools, and `sudo-rs`. The rest of the 237 are dependencies. If Meja wants a manifest that describes the image, the next step is to promote the important dependencies to explicit entries.
+The Meja manifest explicitly lists 178 runtime packages: `bootc`, `bootupd`, `cups`, `ffmpeg-free`, `wl-clipboard`, `xdg-desktop-portal`, the 130 batch 1 additions, the six Flatpak and container tools, the 15 U5a security tools, the 16 U7 IBus and input tools, the four `oo7` packages, and `sudo-rs`. The rest of the 241 are dependencies. If Meja wants a manifest that describes the image, the next step is to promote the important dependencies to explicit entries.
 
 ## 7. Out of scope
 
@@ -285,11 +285,11 @@ Meja's image has `gnome-shell`, `mutter`, `gnome-control-center`, `gtk4`, and `l
 
 ### sudo and the Secret Service
 
-The decision is to ship the Rust `sudo-rs` beside GNU `sudo` and to use `oo7` for secrets. Meja uses GNU `sudo` as the default and does not use the GNOME keyring stack. This is a P1 package and configuration project.
+The decision is to ship the Rust `sudo-rs` beside GNU `sudo` and to use `oo7` for secrets. Meja uses GNU `sudo` as the default and does not use the GNOME keyring stack. The trial image implements the oo7 replace on branch `oo7-replace-trial`; it still needs the real boot and login test. This is a P1 package and configuration project.
 
 `sudo-rs` is a coexistence package. Utah ships both `sudo` and `sudo-rs`, and the utah-packages build is 0.2.15, `Requires: sudo`, and ships only `/usr/bin/sudo-rs`, `/usr/bin/visudo-rs`, and `/usr/bin/su-rs`. It ships no `/usr/bin/sudo`, so it cannot replace GNU `sudo`. Meja adds it alongside, as Utah does, and `/usr/bin/sudo` stays GNU sudo. Tests for `sudo-rs -u`, PAM, and the wheel group are still owed. The defaults stay GNU `sudo`.
 
-`oo7-daemon`, `oo7-portal`, `oo7-cli`, and `pam_oo7` replace the GNOME Secret Service and keyring path. They need the PAM module in the passwd and GDM stacks, the portal preference in `gnome-portals.conf`, and a session startup path. They also need a migration or rekey story for existing secrets. This is more than a package add.
+`oo7-daemon`, `oo7-portal`, `oo7-cli`, and `pam_oo7` replace the GNOME Secret Service and keyring path. They need the PAM module in the passwd and greetd/login stacks, the portal preference in `desk-portals.conf`, and a session startup path. The trial image implements the PAM and portal wiring and the activation seam. It still needs a migration or rekey story for existing secrets and the real boot and login test. This is more than a package add.
 
 ### Audio stack
 
@@ -344,7 +344,7 @@ Add the 31 CLI packages and the 15 font and language packages. These are broad w
 
 ### Tier 1C: security, printing, and secrets
 
-Add the 21 security packages and the 16 printing packages. This includes the `oo7` Secret Service packages and the auth stack. Test fingerprint enrollment, TPM enrollment, smartcard login, FIDO2 and U2F, printing a test page, and scanning a test page. Some of these need hardware. The matrix can prove package presence; it cannot prove the device works. Test the oo7 PAM and portal path on a fresh user.
+Add the 21 security packages and the 16 printing packages. This includes the `oo7` Secret Service packages and the auth stack. Test fingerprint enrollment, TPM enrollment, smartcard login, FIDO2 and U2F, printing a test page, and scanning a test page. Some of these need hardware. The matrix can prove package presence; it cannot prove the device works. The trial build has the oo7 packages present and the PAM and portal wiring; test the oo7 PAM and portal path on a fresh user and a real boot.
 
 ### Tier 1D: networking, audio, file systems, power, and Mesa GLU
 
@@ -383,7 +383,7 @@ Or use DNF directly in the build container. Check these specific risks:
 - `libdisplay-info`: both `.so.3` and `.so.4` may be present. Verify that no new package requires the wrong soname.
 - `wlroots`: keep 0.18.3. Verify that no new package requires 0.20 symbols.
 - `sudo`: `sudo-rs` is a coexistence package. Check the transaction keeps GNU `sudo` and `/usr/bin/sudo`, adds only the three `*-rs` binaries, keeps the PAM stacks, and does not break boot or first-user setup.
-- `oo7`: check the PAM module, the portal preference, the session startup, and the secrets migration. Do not treat it as a plain package add.
+- `oo7`: the trial image has the PAM module, the portal preference, the session startup, and the activation seam in place. Check the real boot, PAM unlock, secrets migration, and rollback. Do not treat it as a plain package add.
 - `flatpak`: adding the daemon is safe, but the first app install needs a remote, runtimes, and a policy. Check SELinux and `/var/lib/flatpak` permissions.
 - `containers`: check rootless Podman, Buildah, and Distrobox together. Meja bundles Podman and containerd. Do not add a third runtime without a reason.
 - `vmm-flatpak`: check the VMM Flatpak manifest for `/dev/kvm`, the libvirt socket, disk image paths, and host command access. Confirm the P2 host stack before the pilot.
@@ -396,7 +396,7 @@ Or use DNF directly in the build container. Check these specific risks:
 - The matrix is generated from the manifests and the two RPM snapshots. `./scripts/test-utah-parity.sh` and `python3 scripts/utah-parity.py --check` pass.
 - Every Utah contract row is marked present, gap, out of scope, or unavailable. There are no unassigned packages.
 - The first wave resolves in a Meja transaction and passes the headless suite.
-- `sudo-rs` coexists with GNU `sudo`, and the oo7 configuration passes boot, PAM, and fresh-user tests on a spare image.
+- `sudo-rs` coexists with GNU `sudo`. The oo7 trial image passes the headless suite; the boot, PAM unlock, and fresh-user test on a spare image is still owed before the replace is signed off.
 - Flatpak and container workflows pass a small pilot: one Flatpak app, one VMM Flatpak app with a tiny guest, one rootless container, and a mounted directory.
 - The IBus pilot passes one language, one framework, and a real keyboard on a GL/DRM host.
 - The image still boots and the DEsk session starts.
@@ -419,14 +419,14 @@ Open questions for the owner:
 3. What is the Flatpak app set and remote policy? Flatpak is in scope, but the apps and runtime versions are not chosen.
 4. What triggers the PipeWire migration? Start with PulseAudio. Revisit with a test that shows a real audio, Bluetooth, or latency need.
 5. Is the GDM and GNOME dependency stack in scope for removal?
-6. What is the rollout plan for oo7? It is P1, but it needs a test image and a rollback plan. `sudo-rs` is present; the open question is which management tasks, if any, should use it instead of GNU `sudo`.
+6. What is the rollout plan for oo7? The trial image on branch `oo7-replace-trial` implements the replace and passes the headless suite. The next step is a spare-image boot, first login, PAM unlock, migration, and rollback test. If those pass, the replace can be merged; if not, keep gnome-keyring. `sudo-rs` is present; the open question is which management tasks, if any, should use it instead of GNU `sudo`.
 
 ## 13. Regenerating the matrix
 
 The checked-in snapshots are:
 
 - `docs/matrices/utah-rpms.txt`: the Utah image package list, 1,544 names.
-- `docs/matrices/meja-rpms.txt`: the Meja image package list, 1189 names.
+- `docs/matrices/meja-rpms.txt`: the Meja image package list, 1191 names.
 - `docs/matrices/utah-parity.tsv`: the 444-row contract matrix.
 
 Regenerate the TSV with:
@@ -468,7 +468,7 @@ The script is a reporting and drift-check tool. It does not install packages. It
 
 ## 14. Evidence and provenance
 
-- Meja image: `localhost/meja:test`, image ID `c2378c982115`, captured 2026-12-06.
+- Meja image: `localhost/meja:test`, image ID `ef786a212a71`, 1191 packages, captured 2026-12-06.
 - Utah image: `ghcr.io/projectbluefin/utah:testing@sha256:dca043cffd1fd97646cc609916369539cad0ea39309e4c9de7ca937fb621ba02`, from `baselines/utah/rpms.tsv`.
 - Utah manifests: `packages/base.toml` and `packages/utah.toml` at commit `8dc0154ff4d45c0037bc0318cbff7c59188cc6be`.
 - Hummingbird repodata: `public-hummingbird-x86_64-rpms`, 38,940 names.

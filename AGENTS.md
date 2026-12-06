@@ -34,7 +34,7 @@ python3 scripts/install-packages.py --check packages/base.toml packages/meja.tom
 ./scripts/test-utah-parity.sh
 ```
 
-The image must verify 227 contract packages and 0 unavailable. Update these numbers when the manifest changes.
+The image must verify 231 contract packages and 0 unavailable. Update these numbers when the manifest changes.
 
 ## Runtime tests
 
@@ -52,7 +52,7 @@ Run the automated headless regression suite:
 
     ./scripts/test-headless.sh
 
-It checks the 227-package contract, boots `meja:test` under pixman, and tests Xwayland, X11 input, clipboard, idle lock, session autostart, and screenshots. It prints PASS/FAIL per check. The full check list and the known limits are in `docs/headless-testing.md`. The suite keeps tmux sessions and logs under `build/logs/`.
+It checks the 231-package contract, boots `meja:test` under pixman, and tests Xwayland, X11 input, clipboard, idle lock, session autostart, and screenshots. It prints PASS/FAIL per check. The full check list and the known limits are in `docs/headless-testing.md`. The suite keeps tmux sessions and logs under `build/logs/`.
 
 For screen sharing, start a session bus, PipeWire, and `xdg-desktop-portal`, then call the ScreenCast portal. The pixman/headless result is a known limit. Do not claim ScreenCast works headless. See `docs/headless-testing.md` and `docs/decisions.md` D16.
 

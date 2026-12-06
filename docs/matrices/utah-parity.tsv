@@ -304,9 +304,9 @@ nss-mdns	services	present	Networking	yes	P2	already present	no	no	no
 numactl	parity	gap	Power, sensors, and monitoring	yes	P2	add to desk	no	no	no
 nvme-cli	parity	gap	Power, sensors, and monitoring	yes	P2	add to desk	no	no	no
 nvtop	parity	gap	Power, sensors, and monitoring	yes	P2	add to desk	no	no	no
-oo7-cli	parity	gap	Security and smartcard	yes (Secret Service, approved)	P1	add to desk/services, configure PAM and portal	no	no	no
-oo7-daemon	parity	gap	Security and smartcard	yes (Secret Service, approved)	P1	add to desk/services, configure PAM and portal	no	no	no
-oo7-portal	parity	gap	Security and smartcard	yes (Secret Service, approved)	P1	add to desk/services, configure PAM and portal	no	no	no
+oo7-cli	parity	present	Security and smartcard	yes (Secret Service, approved)	P1	already present	no	no	yes
+oo7-daemon	parity	present	Security and smartcard	yes (Secret Service, approved)	P1	already present	no	no	yes
+oo7-portal	parity	present	Security and smartcard	yes (Secret Service, approved)	P1	already present	no	no	yes
 open-vm-tools	parity	gap	Virtual machines and guest agents	yes	P3	defer until VM use case is confirmed	no	no	no
 openal-soft	parity	present	Audio and Bluetooth	yes	P2	already present	no	no	no
 openconnect	parity	present	Networking	yes	P1	already present	no	no	yes
@@ -320,7 +320,7 @@ orca	parity	gap	GNOME	no (GNOME)	-	out of scope (GNOME)	yes	no	no
 ostree	parity	present	Base, boot, and system	yes	P2	already present	no	no	no
 ostree-libs	parity	present	Base, boot, and system	yes	P2	already present	no	no	no
 pam-u2f	parity	present	Security and smartcard	yes	P1	already present	no	no	yes
-pam_oo7	parity	gap	Security and smartcard	yes (Secret Service, approved)	P1	add to desk/services, configure PAM and portal	no	no	no
+pam_oo7	parity	present	Security and smartcard	yes (Secret Service, approved)	P1	already present	no	no	yes
 pamu2fcfg	parity	present	Security and smartcard	yes	P1	already present	no	no	yes
 papers-libs	parity	gap	GNOME	no (GNOME)	-	out of scope (GNOME)	yes	no	no
 papers-nautilus	parity	gap	GNOME	no (GNOME)	-	out of scope (GNOME)	yes	no	no

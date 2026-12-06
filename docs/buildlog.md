@@ -1599,3 +1599,55 @@ OVERALL: PASS
 - The descriptor is committed as a data file. No RPM, `repo/repodata`, or build log is committed.
 - The remote is configured at build time, so a login does not need network to see it. A `flatpak install` still needs network for the download.
 - No user remote was added. `flatpak remotes` reports one system remote and no user installation, because the image has no user installation.
+
+## 30. oo7 replace trial (branch, not merged)
+
+Status: trial build on branch `oo7-replace-trial`, not merged to main. Image `ef786a212a7150d7aa9f304308f120d6214981d7983a2686eae3f38a44dd6c24`, 231 contract packages. The pre-oo7 image is tagged `meja:pre-oo7` (`3d721ee08215`).
+
+### The change
+
+The trial adds the four oo7 packages to `packages/meja.toml` `[services]` and excludes `gnome-keyring` and `gnome-keyring-pam` in `packages/base.toml` `[excluded]`. The install transaction installs `pam_oo7` with the rest, then the excluded step removes the two gnome-keyring packages. A dry run on the old image confirmed the order: with `pam_oo7` installed first, `dnf remove gnome-keyring gnome-keyring-pam` is exactly 2 packages and 4 MiB. Without it, the same removal cascades to 141 packages and 479 MiB.
+
+The image diff is the source of truth: 4 added, 2 removed.
+
+```text
+added:   oo7-cli oo7-daemon oo7-portal pam_oo7
+removed: gnome-keyring gnome-keyring-pam
+```
+
+The trial build's excluded step printed `No excluded packages found to remove`, which means this build's install did not pull the two gnome-keyring packages; the old image carried them as dependencies. The image is clean either way. The excluded list is correct and the dry run proves the removal is safe when the packages are present.
+
+### Wiring
+
+The `scripts/oo7-configure` step runs after the package install and fails if gnome-keyring is still installed, an oo7 package is missing, the stale gnome-keyring portal Secret file is present, or the wiring is incomplete. It:
+
+- Ships `/usr/share/dbus-1/services/org.freedesktop.secrets.service` with `Exec=/usr/libexec/oo7-daemon`.
+- Replaces the oo7-portal `/bin/false` + `SystemdService=` trampoline with `Exec=/usr/libexec/oo7-portal`, so the portal can start without a systemd user manager.
+- Ships `/etc/xdg/xdg-desktop-portal/desk-portals.conf` with `org.freedesktop.impl.portal.Secret=oo7-portal;`. The `/etc/xdg` copy wins over the desk package's `/usr/share` file.
+- Appends `auth optional pam_oo7.so` and `session optional pam_oo7.so auto_start` to `/etc/pam.d/greetd` and `/etc/pam.d/login`. It deliberately does not touch `system-auth`, so sudo does not receive the unlock payload.
+
+### Verified
+
+The build log ends with `verified 231 contract packages and the DEsk session files`. The headless suite passes:
+
+```text
+Host checks: 5 passed, 0 failed
+Scenarios:   4 passed, 0 failed
+OVERALL: PASS
+```
+
+Log: `build/logs/headless-oo7-trial2.log`.
+
+The matrix regenerates to 444 rows with the four oo7 rows now present. The new totals are 241 present, 141 gaps, 1 P1 (`power-profiles-daemon`), 122 P2, 18 P3. `python3 scripts/utah-parity.py --check` passes.
+
+### What is proven and what is not
+
+Proven in this container: the 4-package install, the 2-package/4 MiB removal when the packages are present, the activation files, the portal drop-in selection, the PAM lines, the headless boot and session behavior, and the matrix.
+
+Not proven, and not claimed: a real boot, greetd login, first-user setup, PAM unlock with a real keyring, wrong-password rejection, keyring migration, the systemd user unit activation (including `PrivateUsers=yes`), a real portal app id, and rollback. The container has no systemd user manager, logind seat, or login keyring. The oo7 daemon's `PrivateUsers=yes` and the `ImportCredential` are unverified in a real session.
+
+### Rollback
+
+The primary rollback is the `meja:pre-oo7` image tag or the previous deployment. On a booted trial system, install gnome-keyring and gnome-keyring-pam, remove the oo7 packages, restore the three PAM files from a backup or `authselect select local`, remove the two added service files and the `/etc/xdg` drop-in, and reboot. Keep a PAM backup before the first boot of the trial. The image tag is the reliable rollback; file-level rollback is error-prone.
+
+The branch is not merged until a spare-image boot, first login, PAM unlock, migration, and rollback test pass.

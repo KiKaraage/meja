@@ -1,6 +1,6 @@
 # Handoff: Utah parity implementation
 
-Status: batches 1 and 2a are merged and verified, the IBus wave is merged and verified, the sudo-rs work is a verified spike rather than a swap, and the greetd packages are in the image with the login switch still owed. U1 is the text-input spike (`5e089d5`). U2 is the 130-package batch (`f162d17`). U3 is the matrix refresh (`99042bb`). U4 is Flatpak and containers (`c9f670e`) with its doc fix (`6e7bcf1`). U5a is the 15 security tools (`ae30405`) with fixes (`34ac067`). U5b is the oo7 design spike (`a17d41b`) with a wording fix (`4bea955`). U7 is the IBus and input set (`fa08196`) with a prose fix (`b6c0da5`). U6 is the sudo-rs spike (`7b39bd7`): the stock RPM cannot replace sudo, so the image stays on GNU sudo. U8a is the greetd RPMs (`b263aa2`) and U8b puts them in the image (`616059d`). The image has 225 contract packages. The three greetd packages are not Utah contract rows, so the matrix counts are unchanged at 444 contract rows, 382 runtime rows, 236 present, 146 gaps, and 6 P1 gaps; the snapshot is refreshed to 1187 names in commit `d64a9a2` and the doc cites the new image ID. U8c, the switch itself, is the next unit and needs a GL/DRM host; U9, the VMM pilot, follows. Date: 2026-12-05. Scope: Meja's non-GNOME Utah parity work.
+Status: batches 1 and 2a are merged and verified, the IBus wave is merged and verified, the sudo-rs work is a verified spike rather than a swap, and the greetd packages are in the image with the login switch still owed. U1 is the text-input spike (`5e089d5`). U2 is the 130-package batch (`f162d17`). U3 is the matrix refresh (`99042bb`). U4 is Flatpak and containers (`c9f670e`) with its doc fix (`6e7bcf1`). U5a is the 15 security tools (`ae30405`) with fixes (`34ac067`). U5b is the oo7 design spike (`a17d41b`) with a wording fix (`4bea955`). U7 is the IBus and input set (`fa08196`) with a prose fix (`b6c0da5`). U6 is the sudo-rs spike (`7b39bd7`): the stock RPM cannot replace sudo, so the image stays on GNU sudo. U8a is the greetd RPMs (`b263aa2`) and U8b puts them in the image (`616059d`). The image has 225 contract packages. The three greetd packages are not Utah contract rows, so the matrix counts are unchanged at 444 contract rows, 382 runtime rows, 236 present, 146 gaps, and 6 P1 gaps; the snapshot is refreshed to 1187 names in commit `d64a9a2` and the doc cites the new image ID. U8c's runbook is verified (`92e934a`, corrected in `f59b879` and `2f883b9`), but the switch itself is blocked on a GL/DRM seat. U9's spike is verified (`5ea52d2`, app-ID fix in `88688da`), but the VMM pilot is blocked on a KVM host. The remaining P1 gaps are the sudo-rs swap, the four oo7 packages, and power-profiles-daemon, and each needs a test this environment cannot provide. Date: 2026-12-05. Scope: Meja's non-GNOME Utah parity work.
 
 This document is the work queue. Each unit below is one atomic commit and one apply/verify cycle. Work the units in order unless a dependency says otherwise. A unit is done only when its acceptance list passes and the result is committed.
 
@@ -258,14 +258,25 @@ podman run --rm --network=slirp4netns meja:test \
   dnf5 repoquery --available --enablerepo=utah-packages --enablerepo=meja-local PACKAGE
 ```
 
+## Hardware-blocked work
+
+The package and documentation work is merged and verified. These items need hardware this environment does not have. Each has a runbook or a spike, so the remaining work is execution, not design.
+
+- U8c greetd switch: needs a GL/DRM seat and console access. The runbook is `docs/runbooks/greetd-switch.md`. The config must create or reuse a greeter account, run `gtkgreet --command desk-session` because the default is the uninstalled sway, and re-point the display-manager alias by disabling GDM before enabling greetd.
+- oo7 replace: needs a spare image with a systemd user manager and a real login. The design is in `docs/spikes/oo7-secret-service.md`. The acceptable path is a replace that removes gnome-keyring, not an add beside it.
+- sudo-rs swap: needs a Meja-built sudo-rs package that provides /usr/bin/sudo without requiring sudo, plus a boot test. The stock RPM cannot do it.
+- VMM Flatpak pilot: needs a host with /dev/kvm. The spike is `docs/spikes/vmm-flatpak-pilot.md` and it recommends virt-manager with a narrow permission set.
+- IBus functional test: needs a GL/DRM host, a session, and a real keyboard. The packages are in the image; no engine load or key path is proven.
+- Hardware QA for fingerprint, TPM, smartcard, printing, scanning, and audio: needs the devices. The packages are installed and the CLIs run.
+
 ## Definition of done for the parity push
 
-- U1 to U9 are implemented, verified, and merged.
+- U1 to U9 are implemented, verified, and merged, except the hardware-blocked execution items listed above.
 - The matrix counts are regenerated and the doc matches the image.
 - The headless suite passes.
-- The hardware tests pass for fingerprint, TPM, smartcard, printing, scanning, audio, and the VMM pilot.
-- The `sudo-rs` and `oo7` changes have a rollback plan and a tested path.
-- The IBus pilot passes on the final login stack.
+- The hardware tests pass for fingerprint, TPM, smartcard, printing, scanning, audio, and the VMM pilot. These are blocked on devices and are not claimed as passed.
+- The sudo-rs and oo7 changes have a rollback plan and a tested path. The plans exist; the tests are blocked on a spare image.
+- The IBus pilot passes on the final login stack. This is blocked on a GL/DRM host.
 - This handoff is updated with the next open decision.
 
 ## See also

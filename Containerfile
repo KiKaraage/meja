@@ -35,6 +35,8 @@ COPY scripts/install-packages.py /usr/local/libexec/meja-install-packages
 COPY scripts/verify-rpm-contract.py /usr/local/libexec/meja-verify-rpm-contract
 COPY packages/base.toml packages/meja.toml /usr/share/meja/
 COPY contracts/meja-desktop.toml /usr/share/meja/
+COPY packages/oo7-secrets.service packages/oo7-portal.service packages/desk-portals.conf /usr/share/meja/oo7/
+COPY scripts/oo7-configure /usr/local/libexec/meja-oo7-configure
 
 RUN rpm --import /etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release-2
 
@@ -46,6 +48,14 @@ RUN /usr/local/libexec/meja-install-packages \
         /usr/share/meja/base.toml /usr/share/meja/meja.toml && \
     /usr/local/libexec/meja-verify-rpm-contract \
         /usr/share/meja/base.toml /usr/share/meja/meja.toml
+
+# oo7 replaces gnome-keyring. The install step removes gnome-keyring and
+# gnome-keyring-pam only after pam_oo7 is present, so the removal is two
+# packages. This step wires the activation seam, the portal preference, and
+# the PAM login path. It fails if gnome-keyring is still installed, if an
+# oo7 package is missing, or if the wiring is incomplete.
+RUN chmod +x /usr/local/libexec/meja-oo7-configure && \
+    /usr/local/libexec/meja-oo7-configure
 
 # The package repositories are build inputs. Disable the factory and local
 # repos after the transaction so the image cannot resolve a package from a

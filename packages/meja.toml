@@ -325,6 +325,15 @@ packages = [
     "gtkgreet",
     # cage is the minimal Wayland compositor that runs the GTK greeter.
     "cage",
+
+    # oo7 replaces gnome-keyring as the Secret Service. pam_oo7 is installed
+    # in this same transaction, so the later gnome-keyring removal in
+    # base.toml [excluded] is a clean two-package removal. Without pam_oo7
+    # the same removal cascades to 141 packages.
+    "oo7-cli",
+    "oo7-daemon",
+    "oo7-portal",
+    "pam_oo7"
 ]
 
 [swap]

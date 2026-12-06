@@ -18,4 +18,9 @@ packages = [
 
 [excluded]
 # Packages the base image or the MEJA overlay must not leave installed.
-packages = []
+packages = [
+    # oo7 replaces gnome-keyring. pam_oo7 is installed first by meja.toml,
+    # so this removal is two packages, not the gnome-keyring cascade.
+    "gnome-keyring",
+    "gnome-keyring-pam",
+]

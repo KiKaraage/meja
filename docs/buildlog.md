@@ -1120,7 +1120,7 @@ The Flathub search API and the app manifests were used. No remote was configured
 
 | Item | virt-manager | GNOME Boxes |
 | --- | --- | --- |
-| App ID | `org.virt_manager.virt-manager` | `org.gnome.Boxs` (the manifest file is `org.gnome.Boxes.json`) |
+| App ID | `org.virt_manager.virt-manager` | `org.gnome.Boxes` |
 | Runtime | `org.freedesktop.Platform/x86_64/25.08` | `org.gnome.Platform/x86_64/50` |
 | Manifest source | virt-manager 5.1.0, libvirt 12.10.0 | GNOME Boxes 50.0, QEMU 7.2.0, libvirt 11.7.0 |
 | Libvirt | Bundles libvirt client libraries and libvirt-glib. Uses the host libvirtd for the system instance. | Bundles libvirt 11.7.0 and libvirt-glib. Uses the host libvirtd for a system-style instance, or its bundled QEMU and libvirt for a session-style setup. |
@@ -1128,7 +1128,7 @@ The Flathub search API and the app manifests were used. No remote was configured
 | Host commands | Host `libvirtd`, host QEMU, and possibly host `virtiofsd` for shared directories. No host `virsh` or `virt-install` requirement. | Host `libvirtd` for the system-style instance. The bundled QEMU can run inside the sandbox for the session-style path. Needs host `/dev/kvm` and host disk paths. |
 | Permission style | Explicit libvirt socket directories, common folders, SSH files, standard display and audio sockets, and a few D-Bus talks. | `--filesystem=host`, `--device=all`, dconf files, GNOME D-Bus talks, a system-timedate talk, and the usual display and audio sockets. |
 
-Recommendation: `org.virt_manager.virt-manager` for the pilot. It is libvirt-native, its README documents the host split for the system and user instances, and its manifest uses explicit socket permissions instead of a whole-host filesystem grant. The runner-up is `org.gnome.Boxs`. It is easier for guided VM creation and bundles QEMU, but its published `--filesystem=host` permission is too broad for a minimal image, and its GNOME-specific integrations are a poorer fit for DEsk. The pilot should use the libvirt system instance, not the unprivileged user session. The system instance uses the host `libvirtd` and host QEMU. The user session requires the separate `org.virt_manager.virt_manager.Extension.Qemu` Flatpak and has a documented virtiofsd limitation.
+Recommendation: `org.virt_manager.virt-manager` for the pilot. It is libvirt-native, its README documents the host split for the system and user instances, and its manifest uses explicit socket permissions instead of a whole-host filesystem grant. The runner-up is `org.gnome.Boxes`. It is easier for guided VM creation and bundles QEMU, but its published `--filesystem=host` permission is too broad for a minimal image, and its GNOME-specific integrations are a poorer fit for DEsk. The pilot should use the libvirt system instance, not the unprivileged user session. The system instance uses the host `libvirtd` and host QEMU. The user session requires the separate `org.virt_manager.virt_manager.Extension.Qemu` Flatpak and has a documented virtiofsd limitation.
 
 What would change the recommendation: the virt-manager system instance cannot authenticate or reach `/run/libvirt/libvirt-sock` in the sandbox and the only workaround is an unacceptable broad host bridge; the pilot's primary use case becomes guided ISO installation and virt-manager proves too slow; Boxes is repackaged without `--filesystem=host`; the virt-manager Flathub build is unavailable or broken; or a future app or host helper provides a cleaner integration.
 

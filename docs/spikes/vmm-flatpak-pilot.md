@@ -6,7 +6,7 @@ Raw evidence is in `build/logs/u9-flatpak-vmm-research.log`, `build/logs/u9-flat
 
 ## Bottom line
 
-Recommend `org.virt_manager.virt-manager` (Virtual Machine Manager, version 5.1.0 in the Flathub manifest) for the pilot. The runner-up is `org.gnome.Boxs` (GNOME Boxes, version 50.0 in its manifest). The app ID for Boxes is spelled `org.gnome.Boxs` in the manifest and in Flathub metadata. The manifest file is named `org.gnome.Boxes.json`.
+Recommend `org.virt_manager.virt-manager` (Virtual Machine Manager, version 5.1.0 in the Flathub manifest) for the pilot. The runner-up is `org.gnome.Boxes` (GNOME Boxes, version 50.0 in its manifest). That is the app ID in the Flathub metadata and in the published manifest, whose file is `org.gnome.Boxes.json`. An earlier draft spelled the ID `org.gnome.Boxs`; Flathub returns not found for that spelling.
 
 Choose virt-manager because it is a libvirt-native client, its README documents the host split for the system and user instances, and its manifest uses explicit libvirt socket permissions instead of a whole-host filesystem grant. Choose Boxes as the runner-up because it is easier for guided VM creation and bundles its own QEMU, but its published `--filesystem=host` permission is too broad for a minimal image and its GNOME-specific integrations are a poorer fit for DEsk.
 
@@ -18,7 +18,7 @@ The pilot should use the libvirt system instance, not the unprivileged user sess
 
 | Item | virt-manager | GNOME Boxes |
 | --- | --- | --- |
-| App ID | `org.virt_manager.virt-manager` | `org.gnome.Boxs` |
+| App ID | `org.virt_manager.virt-manager` | `org.gnome.Boxes` |
 | Name | Virtual Machine Manager | Boxes |
 | Runtime | `org.freedesktop.Platform/x86_64/25.08` | `org.gnome.Platform/x86_64/50` |
 | Manifest source version | virt-manager 5.1.0, libvirt 12.10.0 | GNOME Boxes 50.0, QEMU 7.2.0, libvirt 11.7.0 |

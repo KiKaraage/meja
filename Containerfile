@@ -55,6 +55,20 @@ RUN sed -i 's/^enabled=1$/enabled=0/' /etc/yum.repos.d/utah-packages.repo /etc/y
       grep -q '^enabled=0$' "/etc/yum.repos.d/$f" || exit 1; \
     done
 
+# Flathub is the default system Flatpak remote. The build must not depend on
+# an HTTPS fetch at image time, so the canonical flathub.flatpakrepo file is
+# shipped (packages/flathub.flatpakrepo, sha256
+# 3371dd250e61d9e1633630073fefda153cd4426f72f4afa0c3373ae2e8fea03a) and
+# imported with --from. The step writes the remote config and the trusted key
+# and drops the summary cache that remote-add may fetch. The build fails if
+# flathub is not the only system remote or if the GPG check is off.
+COPY packages/flathub.flatpakrepo /usr/share/meja/flathub.flatpakrepo
+RUN flatpak remote-add --if-not-exists --from --system flathub /usr/share/meja/flathub.flatpakrepo && \
+    rm -rf /var/lib/flatpak/repo/tmp/cache && \
+    test "$(flatpak remotes --columns=name --system)" = "flathub" && \
+    grep -q '^gpg-verify=true$' /var/lib/flatpak/repo/config && \
+    test -s /var/lib/flatpak/repo/flathub.trustedkeys.gpg
+
 # greetd is the login manager; DEsk is the session it starts. Disable GDM
 # first so its display-manager alias is removed, then enable greetd so the
 # alias points at the greetd unit. GDM stays installed for rollback. The

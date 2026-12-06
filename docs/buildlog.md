@@ -1504,3 +1504,98 @@ The host checks include the 227-package manifest contract, the 227-package insta
 - Historical build log sections keep their original counts. The current-state count is 227 in `AGENTS.md`, `docs/glossary.md`, `docs/headless-testing.md`, and the grep strings in `scripts/test-headless.sh`.
 - The functional `sudo-rs` tests are still owed: the PAM service mapping, the wheel group, the sudoers drop-ins, and one real boot and login on a GL/DRM host. This unit proves that the binary runs, that `sudo-rs -u nobody id` works, and that GNU sudo and `/usr/bin/sudo` are unchanged.
 - No `[swap]` entry was added. No RPM, `repo/repodata`, or build log was committed.
+
+## 29. U11: Flathub as the default system remote
+
+Date: 2026-12-06. Scope: make Flathub the only system-wide Flatpak remote in the runtime image. This unit adds no package, does not change `packages/base.toml` or `packages/meja.toml`, and installs no application.
+
+### Mechanism
+
+The image already ships Flatpak 1.19.0 from the contract, so the remote needs only configuration. `flatpak remote-add --from` takes a `.flatpakrepo` descriptor file, not a repository URL. The descriptor carries the repository URL, the title, and the embedded GPG key. Meja commits the canonical descriptor as `packages/flathub.flatpakrepo` and copies it to `/usr/share/meja/flathub.flatpakrepo`. Its SHA-256 is `3371dd250e61d9e1633630073fefda153cd4426f72f4afa0c3373ae2e8fea03a`, and the Containerfile comment records that value.
+
+The exact command is:
+
+```text
+flatpak remote-add --if-not-exists --from --system flathub /usr/share/meja/flathub.flatpakrepo
+```
+
+The `--system` installation writes the remote to `/var/lib/flatpak/repo/config` and the imported key to `/var/lib/flatpak/repo/flathub.trustedkeys.gpg`. The build needs no HTTPS fetch, because the descriptor is a local file. The step then removes `/var/lib/flatpak/repo/tmp/cache` and fails the build unless three conditions hold: the system remote list is exactly `flathub`, the config has `gpg-verify=true`, and the trusted keys file is not empty.
+
+### Build
+
+`podman build --no-cache -t meja:test .` finished with exit code 0 and image ID `3d721ee08215b00024fb3336b7ce453d283d96a45835202991c6d3d1e6742de1`. The log is `build/logs/image-build-u11.log`. The install step still printed:
+
+```text
+verified 227 contract packages and the DEsk session files
+```
+
+The first attempt failed with ENOSPC partway through the build. After the repository cache and dangling images were freed, the rebuild ran uncached from the committed sources and passed every step. The source tree did not change between the attempts.
+
+### Remote verification
+
+Verification ran in `meja:test` with `--network=none`, so it proves the configuration and not a download. Raw output is in `build/logs/u11-remote-verify.log`.
+
+```text
+flatpak --version
+Flatpak 1.19.0
+
+flatpak remotes --system
+flathub
+
+flatpak remotes --system --show-disabled
+flathub
+
+flatpak remotes
+flathub	system
+
+grep -n gpg-verify /var/lib/flatpak/repo/config
+9:gpg-verify=true
+10:gpg-verify-summary=true
+```
+
+- `flathub` is the only system remote. The system remote count is 1, and it is the only remote in the system installation.
+- It is enabled and it is the default. A disabled remote needs `--show-disabled` to appear and carries `disabled` in its options. The default listing shows it, `--show-disabled` adds nothing, and `/var/lib/flatpak/repo/config` contains no `disabled` key.
+- The details listing shows priority 1. That column is the priority, not an enabled flag.
+- The trusted keys file is 2888 bytes and non-empty.
+- `/etc/flatpak/remotes.d/` is empty, so nothing else preconfigures a system remote.
+
+### Network resolution
+
+A throwaway container with network access listed the remote. Raw output is in `build/logs/u11-remote-network.log`.
+
+```text
+flatpak remote-ls --system flathub --app | head -3
+Jan	ai.jan.Jan		stable
+lm-studio	ai.lmstudio.lm-studio		stable
+Loomfy	ai.loomfy.Loomfy		stable
+```
+
+The listing returned 3559 application refs. `flatpak search --system gimp` returned the Flathub matches, including `org.gimp.GIMP 3.2.8`. The URL, the summary, and the key all resolve, so the pinned descriptor still matches the live repository.
+
+No application was installed. The throwaway container was removed after the check, and the image still has an empty application set.
+
+### Contract, parity, and headless results
+
+No package was added, so the counts do not move:
+
+```text
+python3 scripts/verify-rpm-contract.py --check packages/base.toml packages/meja.toml
+validated 227 contract packages
+documented as unavailable: 0
+```
+
+`python3 scripts/utah-parity.py --check` reports `OK: 444 contract rows match docs/matrices/utah-parity.tsv`. `./scripts/test-utah-parity.sh` reports the same line and then `PASS: Utah parity matrix (444 rows, 382 runtime, 145 gaps)`. The SHA-256 of `packages/base.toml`, `packages/meja.toml`, `docs/matrices/utah-parity.tsv`, and `docs/matrices/UTAH-PARITY.md` is identical before and after the unit, so the matrix and the TSV did not change.
+
+`./scripts/test-headless.sh` passed with log `build/logs/headless-u11.log`:
+
+```text
+Host checks: 5 passed, 0 failed
+Scenarios:   4 passed, 0 failed
+OVERALL: PASS
+```
+
+### Deviations and notes
+
+- The descriptor is committed as a data file. No RPM, `repo/repodata`, or build log is committed.
+- The remote is configured at build time, so a login does not need network to see it. A `flatpak install` still needs network for the download.
+- No user remote was added. `flatpak remotes` reports one system remote and no user installation, because the image has no user installation.

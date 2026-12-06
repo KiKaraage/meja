@@ -80,14 +80,22 @@ RUN flatpak remote-add --if-not-exists --from --system flathub /usr/share/meja/f
     test -s /var/lib/flatpak/repo/flathub.trustedkeys.gpg
 
 # greetd is the login manager; DEsk is the session it starts. Disable GDM
-# first so its display-manager alias is removed, then enable greetd so the
-# alias points at the greetd unit. GDM stays installed for rollback. The
+# first so its display-manager alias is removed, then apply the preset policy so
+# the alias points at the greetd unit. GDM stays installed for rollback. The
 # image has no running systemd, so this only writes the presets/symlinks.
+#
+# Use `systemctl preset`, not `systemctl enable`: the first boot of an
+# image-based system re-applies the preset policy (99-default-disable.preset
+# disables every unit that no preset lists) and drops every enablement the
+# presets do not agree with. A plain `enable` therefore did not survive the
+# first boot. packages/meja.preset lists the units this image wants on.
 # The build fails if the display-manager alias does not resolve to greetd.
+COPY packages/meja.preset /usr/lib/systemd/system-preset/50-meja.preset
 RUN systemctl disable gdm.service && \
-    systemctl enable greetd.service && \
-    systemctl enable NetworkManager.service cups.service bluetooth.service && \
-    test "$(readlink -f /etc/systemd/system/display-manager.service)" = "/usr/lib/systemd/system/greetd.service"
+    systemctl preset greetd.service NetworkManager.service cups.service bluetooth.service && \
+    test "$(readlink -f /etc/systemd/system/display-manager.service)" = "/usr/lib/systemd/system/greetd.service" && \
+    test "$(systemctl is-enabled greetd.service)" = "enabled" && \
+    grep -qxF 'command = "cage -- gtkgreet --command desk-session"' /etc/greetd/config.toml
 
 # Remove build-time residue and leave a clean machine-id.
 RUN dnf clean all && rm -rf /var/cache/libdnf5 /var/cache/dnf /var/log/dnf* && \

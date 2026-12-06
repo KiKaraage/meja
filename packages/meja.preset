@@ -1,0 +1,16 @@
+# Meja systemd presets.
+#
+# The image is built without a running systemd, so `systemctl enable` only
+# writes symlinks. On the first boot of an image-based system, systemd applies
+# the preset policy and replaces those symlinks with the preset decision.
+# 99-default-disable.preset disables every unit that no earlier preset lists,
+# so a unit the image wants on must be enabled here or the first boot turns it
+# off. This happened to greetd: its only install entry is the display-manager
+# alias, so the first-boot preset pass removed the alias and greetd never
+# started.
+#
+# Preset files are read in name order and the first match wins, so this file
+# must sort before 99-default-disable.preset.
+enable greetd.service
+enable cups.service
+enable bluetooth.service

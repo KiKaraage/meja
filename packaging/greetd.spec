@@ -57,7 +57,10 @@ cat > %{buildroot}%{_sysconfdir}/greetd/config.toml <<'CONFIG_EOF'
 vt = 1
 
 [default_session]
-command = "cage gtkgreet --command desk-session"
+# cage 0.2.0 parses options until `--`, so the greeter's own --command would
+# stop cage with "invalid option -- '-'" before any graphical code ran. Pass
+# `--` first; the greeter command and its arguments go after it.
+command = "cage -- gtkgreet --command desk-session"
 user = "greeter"
 CONFIG_EOF
 # greetd 0.10.3 does not ship a PAM service file. This is the standard

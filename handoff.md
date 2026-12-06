@@ -1,6 +1,6 @@
 # Handoff: Utah parity implementation
 
-Status: batches 1 and 2a are merged and verified, and the IBus wave is merged and verified. U1 is the text-input spike (`5e089d5`). U2 is the 130-package batch (`f162d17`). U3 is the matrix refresh (`99042bb`). U4 is Flatpak and containers (`c9f670e`) with its doc fix (`6e7bcf1`). U5a is the 15 security tools (`ae30405`) with fixes (`34ac067`). U5b is the oo7 design spike (`a17d41b`) with a wording fix (`4bea955`). U7 is the IBus and input set (`fa08196`) with a prose fix. The image has 222 contract packages. The matrix shows 236 present, 146 gaps, and 6 P1 gaps. U6, the sudo-rs swap, is next, then U8, the greetd login stack, then U9, the VMM pilot. Date: 2026-12-05. Scope: Meja's non-GNOME Utah parity work.
+Status: batches 1 and 2a are merged and verified, the IBus wave is merged and verified, and the sudo-rs work is a verified spike rather than a swap. U1 is the text-input spike (`5e089d5`). U2 is the 130-package batch (`f162d17`). U3 is the matrix refresh (`99042bb`). U4 is Flatpak and containers (`c9f670e`) with its doc fix (`6e7bcf1`). U5a is the 15 security tools (`ae30405`) with fixes (`34ac067`). U5b is the oo7 design spike (`a17d41b`) with a wording fix (`4bea955`). U7 is the IBus and input set (`fa08196`) with a prose fix (`b6c0da5`). U6 is the sudo-rs spike (`7b39bd7`): the stock RPM cannot replace sudo, so the image stays on GNU sudo. The image has 222 contract packages. The matrix shows 236 present, 146 gaps, and 6 P1 gaps. U8, the greetd login stack, is next, then U9, the VMM pilot. Date: 2026-12-05. Scope: Meja's non-GNOME Utah parity work.
 
 This document is the work queue. Each unit below is one atomic commit and one apply/verify cycle. Work the units in order unless a dependency says otherwise. A unit is done only when its acceptance list passes and the result is committed.
 
@@ -128,17 +128,19 @@ APPLIED and verified: commit `a17d41be557fad3797365521192de1875d588df1` adds `do
 
 ### U6: `sudo-rs` swap pilot
 
-Run U6 after U5b, not before. Both touch PAM and the login path, and doing them in the wrong order wastes the spare-image setup.
+Done as a spike, not a swap. The stock utah `sudo-rs-0.2.15-1` provides only `/usr/bin/sudo-rs`, `/usr/bin/visudo-rs`, and `/usr/bin/su-rs`. It `Requires: sudo` and ships no `/usr/bin/sudo`, so a transaction that removes GNU sudo cannot install it. The base also protects `sudo` in `/etc/dnf/protected.d/sudo.conf`. The installer's `[swap]` removes the old name but never adds the replacement, and `--check` rejects a swap whose replacement is not also listed. A real swap needs a Meja-built sudo-rs package that provides `/usr/bin/sudo` without requiring sudo, plus a build-time override of the protection.
 
-- [ ] Do this only on a spare image with console access and a rollback plan.
-- [ ] Add the `[swap]` entry `sudo = "sudo-rs"` and build a test image that is not tagged `meja:test`.
-- [ ] Test boot, the wheel group, `sudo -i`, `sudo -u`, and first-user setup.
-- [ ] Coordinate with U8. Do not swap on GDM and then redo it on greetd.
-- [ ] Record the result and the rollback command in `docs/decisions.md` and `docs/buildlog.md`.
+The functional tests that did run are useful: the wheel gate works, `sudo -u` and `sudo -i` work, `/etc/sudoers.d` drop-ins are honored, PAM maps `-i` to `sudo-i` and the rest to `sudo`, and a broken `/etc/sudoers` fails open for line-level syntax errors in both implementations. That last point means a `visudo -c` check belongs in the build or firstboot whichever way the swap goes.
+
+- [x] Spike the swap on a spare image and record the RPM metadata, the installer behaviour, and the protection.
+- [x] Test the parts a container can prove: the wheel gate, `sudo -u`, `sudo -i`, drop-ins, and the PAM service mapping.
+- [ ] A real swap is not done and is not recommended yet. It needs a Meja-built sudo-rs package and a GL/DRM host test of boot, first-user setup, and console recovery. Keep this open until U8 sets the login stack.
+
+DONE: committed as `7b39bd78f11e8d105e9b60351558fda04d2f57ed`. Verifier verdict: PASS. The recommendation is to stay on GNU sudo and revisit after U8 and after a replacement package exists. The spike is at `docs/spikes/sudo-rs-swap.md` and the buildlog section records the failed stock swap build, the coexistence test, and the cannot-prove list.
 
 ### U7: Batch 2b, IBus packages
 
-Suggested run order: U5a, then U5b, then U7, then U6, then U8, then U9. U5a, U5b, and U7 are done. U6 is next.
+Suggested run order: U5a, U5b, U7, U6, U8, U9. U5a, U5b, U6 as a spike, and U7 are done. U8 is next.
 
 ### U7: Batch 2b, IBus packages
 

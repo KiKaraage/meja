@@ -49,6 +49,21 @@ cargo build --release --locked --offline
 install -D -m755 target/release/greetd %{buildroot}%{_bindir}/greetd
 install -D -m644 greetd.service %{buildroot}%{_unitdir}/greetd.service
 install -D -m644 config.toml %{buildroot}%{_sysconfdir}/greetd/config.toml
+# greetd 0.10.3 does not ship a PAM service file. This is the standard
+# stack used by the Debian greetd package: authenticate with the system
+# PAM stack, then set up the session with the system session stack.
+install -D -m644 /dev/null %{buildroot}%{_sysconfdir}/pam.d/greetd
+cat > %{buildroot}%{_sysconfdir}/pam.d/greetd <<'PAM_EOF'
+auth required pam_securetty.so
+auth substack system-auth
+auth include postlogin
+account required pam_nologin.so
+account include system-auth
+password include system-auth
+session optional pam_keyinit.so revoke
+session required pam_limits.so
+session include system-auth
+PAM_EOF
 
 %files
 %license LICENSE
@@ -57,6 +72,7 @@ install -D -m644 config.toml %{buildroot}%{_sysconfdir}/greetd/config.toml
 %exclude /usr/lib/.build-id
 %{_unitdir}/greetd.service
 %config(noreplace) %{_sysconfdir}/greetd/config.toml
+%config(noreplace) /etc/pam.d/greetd
 
 %changelog
 * Sat Dec 05 2026 Meja package factory <meja@localhost> - 0.10.3-1

@@ -313,6 +313,12 @@ packages = [
     "flatpak",
     # flatpak-spawn is the Flatpak session bus helper.
     "flatpak-spawn",
+    # greetd is the login daemon that runs the greeter.
+    "greetd",
+    # agreety is the text greeter that talks to greetd.
+    "agreety",
+    # gtkgreet is the GTK greeter that draws the login screen.
+    "gtkgreet",
 ]
 
 [swap]

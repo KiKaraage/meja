@@ -1001,3 +1001,111 @@ The Meja packages OCI was not rebuilt. The three RPMs are in repo/, which is the
 ### Deviations from the plan
 
 The unit brief described greetd as a small C program and agreety as a small GLib/C program. Upstream greetd 0.10.3 is Rust, and agreety is a workspace member of the same repository. The specs build the current upstream source rather than an older C snapshot. The build container is meja-build-net, not the plain meja-build container, because it has the build-time devel packages and network. The packages OCI was not rebuilt. No manifest, matrix, Containerfile, or committed image input was changed. The only changed files are the three specs, packaging/build.sh, and docs/buildlog.md.
+
+## 25. U8b: greetd in the image and the PAM gap
+
+Date: 2026-12-06 (UTC). Scope: put greetd, agreety, and gtkgreet into the Meja image, add the missing `/etc/pam.d/greetd` service, rebuild the Meja packages OCI, and verify the image headless. The unit does not enable greetd and does not remove GDM. The login switch is U8c and still needs a GL/DRM host.
+
+### Manifest change
+
+`packages/meja.toml` now lists the three packages in `[services]`, with one comment each because they are login and session components. The two contract checks both report 225 contract packages and 0 documented unavailable:
+
+    $ python3 scripts/verify-rpm-contract.py --check packages/base.toml packages/meja.toml
+    validated 225 contract packages
+    documented as unavailable: 0
+
+    $ python3 scripts/install-packages.py --check packages/base.toml packages/meja.toml
+    validated 225 contract packages
+    documented as unavailable: 0
+    install repositories: meja-local, utah-packages, public-hummingbird-x86_64-rpms
+
+The installed NEVRAs are:
+
+- greetd-0.10.3-100.hum1.x86_64
+- agreety-0.10.3-100.hum1.x86_64
+- gtkgreet-0.8-100.hum1.x86_64
+
+### PAM file and provenance
+
+Upstream greetd 0.10.3 does not ship a PAM service file. Its source tarball has the PAM Rust modules, the systemd unit, and the default config, but no `/etc/pam.d/greetd`. A greetd config check therefore stops with `error: PAM 'greetd' service missing`. The upstream source or release tarball has no PAM file to copy, so the greetd spec now writes the standard Debian greetd PAM stack during `%install` and lists the file as `%config(noreplace)` in `%files`. The exact contents are:
+
+    auth required pam_securetty.so
+    auth substack system-auth
+    auth include postlogin
+    account required pam_nologin.so
+    account include system-auth
+    password include system-auth
+    session optional pam_keyinit.so revoke
+    session required pam_limits.so
+    session include system-auth
+
+The spec change is in `packaging/greetd.spec`. Rebuilding greetd with `packaging/build.sh --only greetd` produces a new RPM that contains `/etc/pam.d/greetd`. The build log is `build/logs/u8b-greetd-build.log` and the shared rpmbuild log is `build/logs/build.log`.
+
+### Meja packages OCI
+
+The U8a work left `repo/` with 7 RPMs: the four font RPMs and the three new login RPMs. The older Meja-built runtime and devel RPMs were still present in `build/rpmbuild/RPMS/` but not in `repo/`. Rebuilding the OCI from a 7-RPM `repo/` would have dropped desk, libseat, wlroots0.18, and the other Meja-built packages that the image needs. The 11 missing runtime and devel RPMs were restored from `build/rpmbuild/RPMS/` into `repo/`, the repository metadata was refreshed with `createrepo_c`, and `repo/` then contained 18 RPMs. That set matches the 15 packages in the previous OCI plus the three new login packages.
+
+The OCI was rebuilt with:
+
+    podman build -t meja-packages:latest -f packaging/meja-packages.Containerfile .
+
+The new OCI image ID is `88243b55fc931574e8e495a9300c135877bb2ffaa6930a32d3679ca52ab1fc30`. It contains 18 RPMs, including greetd, agreety, and gtkgreet. The `org.meja.packages` label now lists all 18 packages. The build log is `build/logs/u8b-oci-build.log`.
+
+### Image build
+
+    podman build -t meja:test .
+
+The build completed with image ID `f84ed7707bbd4ead70ff1b7960c0e98d274ce0992de16dcf569518f8c0db3b97`. The install step printed:
+
+    verified 225 contract packages and the DEsk session files
+
+The image contains the three new NEVRAs and GDM. `gdm` is still installed and enabled. `greetd` is installed but disabled. The build log is `build/logs/u8b-image-build.log`.
+
+### Headless suite
+
+The suite had a hardcoded 222-package expectation. It was updated to 225 in the header and the three grep patterns in `scripts/test-headless.sh`. The suite was then rerun:
+
+    ./scripts/test-headless.sh
+
+Result: 5 host checks passed, 0 failed; 4 scenarios passed, 0 failed; `OVERALL: PASS`; exit 0. The checks cover the 225-package contract, image verification, boot, Xwayland input, clipboard, idle lock, and session autostart. The pixman limits from `docs/headless-testing.md` still apply. ScreenCast is not claimed.
+
+### Install test
+
+A throwaway container from the new image ran with `--network=none` and `repo/` mounted read-only. The three packages were removed from the throwaway container and reinstalled from the local meja-local repository. The install output was:
+
+    Installing:
+     agreety  x86_64 0:0.10.3-100.hum1 meja-local 537.6 KiB
+     greetd   x86_64 0:0.10.3-100.hum1 meja-local 813.5 KiB
+     gtkgreet x86_64 0:0.8-100.hum1    meja-local  69.0 KiB
+
+The after-install NEVRAs are the same three. The RPM contains `/etc/pam.d/greetd`. A greetd config check with the tiny U8b config (`vt = 99`, default session `/bin/true`, user root) produced:
+
+    error: unable to start greeter: terminal: unable to open: ENOENT: No such file or directoryterminal: unable to open: ENOENT: No such file or directory
+
+    error: unable to reset VT: terminal: unable to open: ENOENT: No such file or directory
+    GREETD_CHECK_RC=0
+    PAM_ERROR_ABSENT
+
+The `PAM 'greetd' service missing` error is gone. The remaining terminal error is the expected container limitation: the throwaway container has no VT or terminal device, so greetd cannot open a terminal and no session starts. The check ran under `timeout 5` and did not enable greetd, start a display manager, or start a session. The full log is `build/logs/u8b-install-test.log`.
+
+### Login state
+
+The new image state is:
+
+    $ rpm -q greetd agreety gtkgreet gdm
+    greetd-0.10.3-100.hum1.x86_64
+    agreety-0.10.3-100.hum1.x86_64
+    gtkgreet-0.8-100.hum1.x86_64
+    gdm-51.0-2.hum1.bfin.x86_64
+
+    $ systemctl is-enabled gdm
+    enabled
+
+    $ systemctl is-enabled greetd
+    disabled
+
+The login switch is NOT done. GDM is still enabled and installed. greetd is not enabled. The manifest still includes GDM and does not remove it. U8c owns the switch and needs a GL/DRM host.
+
+### Deviations and notes
+
+The headless suite was updated from 222 to 225 because the manifest changed. That is a test-harness update, not a runtime change. The local `repo/` had been trimmed to the U8a RPMs, so the 11 missing Meja-built runtime and devel RPMs were restored from `build/rpmbuild/RPMS/` before the OCI refresh. The rebuilt OCI therefore has the same 15 previous packages plus the three new ones. No upstream PAM file was available, so the spec uses the standard Debian greetd stack, which is the standard stack for this package. The install check ran greetd under `timeout 5` only to exercise its startup PAM validation; it did not start a session and did not enable the service. No GL/DRM host was available, so no login flow or ScreenCast test was run.

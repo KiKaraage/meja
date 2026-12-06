@@ -26,7 +26,7 @@ After U3 the matrix refresh runs after every package batch. It stays separate fr
 - No package in U2 needs a Fedora runtime repository.
 - DEsk 0.2.2 implements the `text_input_v3` server protocol and talks to IBus over the IBus D-Bus API from `src/ime.c`. DEsk is its own IBus client. It does not use `input-method-unstable-v2`.
 - The image manifest includes the 130 batch 1 packages and the six U4 packages. The matrix reflects the built image after batch 2a.
-- Matrix counts: 444 contract rows, 382 non-GNOME runtime rows, 237 present, 145 gaps, 5 P1, 122 P2, and 18 P3. The snapshot is 1189 names.
+- Matrix counts: 444 contract rows, 382 non-GNOME runtime rows, 241 present, 141 gaps, 1 P1, 122 P2, and 18 P3. The snapshot is 1191 names.
 - Meja bundles Podman and containerd. The matrix does not list `containerd` because it is not a Utah contract package. It is part of Meja's runtime bundle.
 
 ## Work queue

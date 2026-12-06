@@ -53,8 +53,8 @@ The measurements are snapshots, not a live query. They are reproducible with the
 | Meja-only package names | set difference | 44 |
 | Utah contract rows | manifests, including 5 unavailable | 444 |
 | Utah installable contract rows | manifests, excluding 5 unavailable | 439 |
-| Meja image contract rows | packages present in the Meja image | 251 |
-| Utah contract gaps | absent from the Meja image | 188 |
+| Meja image contract rows | packages present in the Meja image | 255 |
+| Utah contract gaps | absent from the Meja image | 184 |
 | Non-GNOME runtime rows | not GNOME, not build-time, not unavailable | 382 |
 | Non-GNOME runtime present | in the Meja image | 241 |
 | Non-GNOME runtime gaps | absent from the Meja image | 141 |

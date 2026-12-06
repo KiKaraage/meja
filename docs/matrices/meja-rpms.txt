@@ -1,6 +1,5 @@
 # Meja image: localhost/meja:test (image ID ef786a212a7150d7aa9f304308f120d6214981d7983a2686eae3f38a44dd6c24).
-# Captured 2026-12-06 with rpm -qa --qf '%{NAME}
-'.
+# Captured 2026-12-06 with rpm -qa --qf '%{NAME}\n'.
 # 1191 packages.
 ModemManager
 ModemManager-glib

@@ -1109,3 +1109,91 @@ The login switch is NOT done. GDM is still enabled and installed. greetd is not 
 ### Deviations and notes
 
 The headless suite was updated from 222 to 225 because the manifest changed. That is a test-harness update, not a runtime change. The local `repo/` had been trimmed to the U8a RPMs, so the 11 missing Meja-built runtime and devel RPMs were restored from `build/rpmbuild/RPMS/` before the OCI refresh. The rebuilt OCI therefore has the same 15 previous packages plus the three new ones. No upstream PAM file was available, so the spec uses the standard Debian greetd stack, which is the standard stack for this package. The install check ran greetd under `timeout 5` only to exercise its startup PAM validation; it did not start a session and did not enable the service. No GL/DRM host was available, so no login flow or ScreenCast test was run.
+
+## 26. U9: Flatpak VMM pilot spike
+
+Date: 2026-12-06. Scope: a design spike and throwaway-container checks. It did not modify `packages/meja.toml`, did not change the `meja:test` image, and did not install anything into the main image. The design note is `docs/spikes/vmm-flatpak-pilot.md`. The raw commands and outputs are `build/logs/u9-flatpak-vmm-research.log`, `build/logs/u9-flatpak-vmm-base.log`, and `build/logs/u9-flatpak-vmm-availability.log`.
+
+### App research
+
+The Flathub search API and the app manifests were used. No remote was configured and no app was installed. The image has Flatpak 1.19.0 and no remotes or apps. Two candidates were compared.
+
+| Item | virt-manager | GNOME Boxes |
+| --- | --- | --- |
+| App ID | `org.virt_manager.virt-manager` | `org.gnome.Boxs` (the manifest file is `org.gnome.Boxes.json`) |
+| Runtime | `org.freedesktop.Platform/x86_64/25.08` | `org.gnome.Platform/x86_64/50` |
+| Manifest source | virt-manager 5.1.0, libvirt 12.10.0 | GNOME Boxes 50.0, QEMU 7.2.0, libvirt 11.7.0 |
+| Libvirt | Bundles libvirt client libraries and libvirt-glib. Uses the host libvirtd for the system instance. | Bundles libvirt 11.7.0 and libvirt-glib. Uses the host libvirtd for a system-style instance, or its bundled QEMU and libvirt for a session-style setup. |
+| QEMU | Does not bundle QEMU. The host libvirtd runs host QEMU for the system instance. | Bundles QEMU 7.2.0 with KVM, SPICE, and USB redirection. Can run QEMU inside the sandbox for a session-style setup. |
+| Host commands | Host `libvirtd`, host QEMU, and possibly host `virtiofsd` for shared directories. No host `virsh` or `virt-install` requirement. | Host `libvirtd` for the system-style instance. The bundled QEMU can run inside the sandbox for the session-style path. Needs host `/dev/kvm` and host disk paths. |
+| Permission style | Explicit libvirt socket directories, common folders, SSH files, standard display and audio sockets, and a few D-Bus talks. | `--filesystem=host`, `--device=all`, dconf files, GNOME D-Bus talks, a system-timedate talk, and the usual display and audio sockets. |
+
+Recommendation: `org.virt_manager.virt-manager` for the pilot. It is libvirt-native, its README documents the host split for the system and user instances, and its manifest uses explicit socket permissions instead of a whole-host filesystem grant. The runner-up is `org.gnome.Boxs`. It is easier for guided VM creation and bundles QEMU, but its published `--filesystem=host` permission is too broad for a minimal image, and its GNOME-specific integrations are a poorer fit for DEsk. The pilot should use the libvirt system instance, not the unprivileged user session. The system instance uses the host `libvirtd` and host QEMU. The user session requires the separate `org.virt_manager.virt_manager.Extension.Qemu` Flatpak and has a documented virtiofsd limitation.
+
+What would change the recommendation: the virt-manager system instance cannot authenticate or reach `/run/libvirt/libvirt-sock` in the sandbox and the only workaround is an unacceptable broad host bridge; the pilot's primary use case becomes guided ISO installation and virt-manager proves too slow; Boxes is repackaged without `--filesystem=host`; the virt-manager Flathub build is unavailable or broken; or a future app or host helper provides a cleaner integration.
+
+### Permissions and host commands
+
+The virt-manager manifest finish arguments are: `--device=all`; `--filesystem=xdg-documents`, `xdg-download`, `xdg-music`, `xdg-pictures`, `xdg-public-share`, and `xdg-videos`; `--filesystem=/run/libvirt`; `--filesystem=xdg-run/libvirt`; `--filesystem=~/.ssh`; `--socket=ssh-auth`; `--env=PATH=/app/bin:/usr/bin:/app/lib/extensions/bin`; `--own-name=org.virt-manager.virt-manager`; `--share=ipc`; `--share=network`; `--socket=fallback-x11`; `--socket=pulseaudio`; `--socket=wayland`; `--talk-name=org.freedesktop.secrets`; and `--talk-name=org.kde.StatusNotifierWatcher`.
+
+The manifest does not include `--socket=system-bus`, `--talk-name=org.libvirt`, `--filesystem=host`, or a `flatpak-spawn` wrapper. The app is expected to use the local libvirt Unix socket, not a system D-Bus name, and not a host command bridge. The `/run/libvirt` permission is the system libvirtd socket directory. The `xdg-run/libvirt` permission is the session socket directory. The README says a remote libvirt connection needs nothing else, a system instance needs `libvirtd` on the host, and a user instance needs the QEMU extension. It also says virtiofsd directory passthrough is not supported with unprivileged user session connections. The pilot should use the system instance.
+
+The app can connect to the local libvirtd Unix socket, define and start domains, read ISOs and media from the exposed common folders, and use the guest console and audio. It cannot run host `/usr/bin/qemu-system-x86_64`, host `virsh`, or host `virt-install` directly. The host `libvirtd` runs QEMU for the system instance. The sandbox's `--device=all` exposes devices but does not replace the host daemon or host QEMU. The manifest does not expose `/var/lib/libvirt/images` or arbitrary host paths. The default libvirt image pool is managed by libvirtd. A custom pool or an ISO outside the exposed folders needs a narrow `flatpak override`. The app does not require host `virt-install`; the host `libvirt-client` package provides `virsh` for host-side inspection.
+
+The Boxes manifest uses `--device=all`, `--filesystem=host`, `--filesystem=xdg-run/dconf`, `--filesystem=~/.config/dconf:ro`, `--system-talk-name=org.freedesktop.timedate1`, `--talk-name=org.gnome.ControlCenter`, `--talk-name=org.gnome.Settings`, `--talk-name=ca.desrt.dconf`, and the usual display, audio, IPC, and network shares. It bundles QEMU 7.2.0 and libvirt 11.7.0. Its host-command split is less documented. That is a second reason to prefer virt-manager for the pilot.
+
+### Host-package availability check
+
+The base image is `localhost/meja:test` with ID `f84ed7707bbd4ead70ff1b7960c0e98d274ce0992de16dcf569518f8c0db3b97`. The checks ran in a throwaway `podman run --rm` container. The exact Flatpak and package state was:
+
+```text
+== flatpak version
+Flatpak 1.19.0
+== remotes
+
+== apps
+== VM packages installed?
+package qemu-kvm is not installed
+package qemu-guest-agent is not installed
+package libvirt-client is not installed
+package libvirt-daemon-kvm is not installed
+package libvirt-daemon-config-network is not installed
+package virtiofsd is not installed
+package waypipe is not installed
+package spice-vdagent is not installed
+package open-vm-tools is not installed
+package hyperv-daemons is not installed
+== /dev/kvm in container
+ls: cannot access '/dev/kvm': No such file or directory
+```
+
+The image does have some QEMU core and display device packages as dependencies. A broader check showed `qemu-common`, `qemu-device-display-virtio-gpu`, `qemu-system-x86-core`, `qemu-kvm-core`, and `qemu-device-display-virtio-vga`. It also has `/usr/sbin/qemu-system-x86_64` and a `/usr/sbin/qemu-kvm` symlink provided by `qemu-system-x86-core`. It does not have `qemu-img`, `libvirtd`, `virtqemud`, `virt-install`, `virsh`, or `virtiofsd`. The exact P2 and P3 package names are not installed. The QEMU binaries are not a substitute for the libvirt host daemon, the guest agent, or Virtiofsd.
+
+The utah-packages repository is at `file:///etc/utah-packages` and is disabled in the image. Enabling it only for the read-only query showed all ten P2 and P3 packages available:
+
+```text
+hyperv-daemons	7.3.1-1.hum1.bfin	x86_64
+libvirt-client	12.9.0-3.hum1.bfin	x86_64
+libvirt-daemon-config-network	12.9.0-3.hum1.bfin	x86_64
+libvirt-daemon-kvm	12.9.0-3.hum1.bfin	x86_64
+open-vm-tools	13.1.0-1.hum1.bfin	x86_64
+qemu-guest-agent	11.1.3-3.hum1.bfin	x86_64
+qemu-kvm	11.1.3-3.hum1.bfin	x86_64
+spice-vdagent	0.23.0-3.hum1.bfin	x86_64
+virtiofsd	1.14.0-1.hum1.bfin	x86_64
+waypipe	0.11.3-1.hum1.bfin	x86_64
+```
+
+Two additional availability facts matter. `qemu-img` is available as `11.1.3-3.hum1.bfin` but is not installed and is not in the P2 list. The pilot should check whether libvirt needs it for image operations and, if so, add it as a pilot-only host helper with a decision. `virt-install` and a host `virt-manager` package are not available in utah-packages. `libvirt-client` provides `virsh` for host-side inspection. The Flatpak app is the intended VMM UI.
+
+No install was performed. The container query did not change the image. No libvirt daemon was enabled and no VM was started. The host build machine also has no `/dev/kvm`, so the pilot needs a separate host with KVM. The pilot is not started.
+
+### Recommendation
+
+Do not add the P2 host stack to the Meja manifest or the `meja:test` image now. The pilot is not started. The app choice and permission set are confirmed enough for a disposable test host. The next step is to add the P2 stack to that test host, not to the image. This follows the rule to add P2 after the app is chosen and the permissions are confirmed. Both conditions are met for virt-manager. If the pilot shows a different app or a different permission need, stop and revise before adding packages.
+
+The P2 stack remains the minimum: `qemu-kvm`, `qemu-guest-agent`, `libvirt-client`, `libvirt-daemon-kvm`, `libvirt-daemon-config-network`, and `virtiofsd`. The P3 stack stays deferred: `waypipe`, `spice-vdagent`, `open-vm-tools`, and `hyperv-daemons`. If the pilot needs P3 for clipboard or file transfer, record the gap and make a separate decision. The pilot can use a guest-side SPICE agent or a shared directory without adding P3. The remote and runtime policy also remain a separate workstream. The image has no Flathub remote and no apps; the pilot needs Flathub on the test host unless the project later decides to preinstall the app.
+
+### Deviations and blockers
+
+The Flathub app detail endpoint returned 404 for both app IDs, so the research used the Flathub search API and the manifests in the Flathub GitHub repositories. The app manifests were read from the `master` branches on 2026-12-06. The Flathub install counts are a snapshot and change over time. The build machine has no `/dev/kvm` and this container does not expose it, so the KVM and VM execution tests are blocked until a KVM host is available. No blocker prevents the app and permission research. The pilot itself is not started and no host stack was added.

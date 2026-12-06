@@ -5,7 +5,10 @@
 # removes gnome-keyring and gnome-keyring-pam (see base.toml [excluded]).
 # This step fails if that removal did not happen, replaces the gnome-keyring
 # activation files, points the DEsk portal at oo7-portal, and adds the PAM
-# unlock lines to the greetd and login paths only.
+# lines to the greetd and login paths only. The module goes in the auth,
+# session, and password stacks: the auth stack stashes the login password,
+# the session stack unlocks the keyring, and the password stack re-encrypts
+# the keyrings when the user changes the login password.
 #
 # The PAM module has no service guard. Keep these two files out of
 # system-auth: sudo includes system-auth and would otherwise receive the
@@ -52,8 +55,16 @@ install -D -m 0644 /usr/share/meja/oo7/desk-portals.conf \
 # system-auth.
 for f in /etc/pam.d/greetd /etc/pam.d/login; do
     if ! grep -q 'pam_oo7\.so' "$f"; then
-        printf '\n# Meja: oo7 Secret Service unlock (replaces gnome-keyring)\nauth       optional   pam_oo7.so\nsession    optional   pam_oo7.so auto_start\n' >> "$f"
+        printf '\n# Meja: oo7 Secret Service unlock (replaces gnome-keyring)\n' >> "$f"
     fi
+    # Add each stack separately so an image with only the auth and session
+    # lines gains the password line on rebuild.
+    for line in \
+        'auth       optional   pam_oo7.so' \
+        'session    optional   pam_oo7.so auto_start' \
+        'password   optional   pam_oo7.so'; do
+        grep -qxF "$line" "$f" || printf '%s\n' "$line" >> "$f"
+    done
 done
 
 # Fail the build if any wiring is missing.
@@ -63,7 +74,10 @@ grep -q 'Exec=/usr/libexec/oo7-portal' \
     /usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.oo7.service
 grep -q 'Secret=oo7-portal' \
     /etc/xdg/xdg-desktop-portal/desk-portals.conf
-grep -q 'pam_oo7\.so' /etc/pam.d/greetd
-grep -q 'pam_oo7\.so' /etc/pam.d/login
+for f in /etc/pam.d/greetd /etc/pam.d/login; do
+    grep -qxF 'auth       optional   pam_oo7.so' "$f"
+    grep -qxF 'session    optional   pam_oo7.so auto_start' "$f"
+    grep -qxF 'password   optional   pam_oo7.so' "$f"
+done
 
 echo "meja-oo7-configure: oo7 is the Secret Service; gnome-keyring removed"

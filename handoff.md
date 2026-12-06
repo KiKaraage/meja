@@ -157,7 +157,7 @@ DONE: committed as `fa08196cdc03e8edb33929e2e2d484fd970a9ff7`. Verifier verdict:
 
 ### U8: Greetd and gtkgreet login stack (D26)
 
-U8a built the three RPMs and proved they install and run. U8b puts them in the image and ships the PAM service the packages do not include. The `desk.desktop` session entry already existed in the image, owned by root, pointing at `desk-session`, so U8b did not need to add it. U8c is the switch itself: enable greetd, disable gdm. U8c needs a GL/DRM host. This environment has no seat, so the switch stays owed.
+U8a built the three RPMs and proved they install and run. U8b puts them in the image and ships the PAM service the packages do not include. The `desk.desktop` session entry already existed in the image, owned by root, pointing at `desk-session`, so U8b did not need to add it. U8c is the switch itself: disable gdm, then enable greetd. U8c needs a GL/DRM host. This environment has no seat, so the switch stays owed.
 
 U8a: committed as `b263aa2d0ae7a4f3d46a706df53e3cdd53b8a8d9`. Verifier verdict: PASS. `greetd-0.10.3-100.hum1`, `agreety-0.10.3-100.hum1`, and `gtkgreet-0.8-100.hum1` build from upstream and install cleanly with `--network=none`. `greetd --help` and `agreety --help` and `gtkgreet --help` exit 0; `gtkgreet` with no arguments fails on `Cannot open display`, which is expected without a seat. A greetd config check exits 0 but reports `PAM 'greetd' service missing`, which is the gap U8b fills. The image is unchanged at 222 contract packages, the same image ID, and the headless suite still passes. The Meja packages OCI was not rebuilt and the Containerfile label still lists the old set. The RPMs are ignored build output, not committed.
 

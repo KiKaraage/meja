@@ -154,6 +154,14 @@ The RPM install is clean and the package transaction can be made a clean two-pac
 
 This is not safe to ship yet, and it cannot be proven in a container. Before any image change, three things need a real image with a systemd user manager and a real login: that `dbus-org.freedesktop.secrets.service` is honoured so the Secret Service activates, that `oo7-portal` can be activated and gets an app id from a real desktop launch, and that the keyring created by gnome-keyring migrates to one file that the login password unlocks. Without those three, the replace risks a desktop with no Secret Service at all, which is worse than the current gnome-keyring state.
 
+## 9. Second Deepseek run
+
+A second Deepseek run re-tested the same questions from a clean container. Its detailed findings agree with the first run: the install is clean (4 packages, 0 removed), the D-Bus owner is first-owner-wins, `pam_oo7` has no service guard and must stay `optional`, and the swap needs a real image with a systemd user manager and a login. It adds two specifics: wire the PAM lines into `/etc/pam.d/login` and `greetd` after the system-auth substack, and into `postlogin`, and keep them out of `system-auth` because sudo includes it.
+
+Two claims in its summary are not supported by its own tests and contradict the first run. Its detailed section uses `session optional pam_oo7.so auto_start`, and the first run observed that `auto_start` spawns `/usr/libexec/oo7-daemon-login`, which logs a 120s timeout when nothing connects, so the option is supported. Its detailed portal section never sets up an `/etc/xdg` drop-in, but the first run did (`oo7-etc-precedence.sh`, `oo7-etc-precedence.log`) and the portal chose `oo7-portal.portal` with `Using oo7-portal.portal for org.freedesktop.impl.portal.Secret (interface specific config)`, so the `/etc/xdg/xdg-desktop-portal/desk-portals.conf` drop-in does override the `/usr/share` desk file. Prefer that drop-in over patching `UseIn` or the desk package. The practical order is: install `pam_oo7`, remove gnome-keyring, add the classic activation file, ship the `/etc` drop-in with `Secret=oo7-portal`, and keep the drop-in if a future image keeps a stock config.
+
+The second run also reports that `oo7 --replace` does not displace gnome-keyring (it exits with `Zbus(NameTaken)`), which the first run did not test. Treat `--replace` as unavailable and use the install-then-remove sequence.
+
 ## Artifacts in build/logs
 
 `oo7-install-test.log`, `oo7-filelist.log`, `oo7-configs.log`, `oo7-race-user.log`, `oo7-portal-desk.log`, `oo7-portal-matrix.log`, `oo7-portal-call.log`, `oo7-portal-client.log`, `oo7-portal-unlocked.log`, `oo7-portal-verbose.log`, `oo7-pam-test.log`, `oo7-remove-check.log`, `oo7-remove2.log`, `oo7-transaction.log`, `oo7-runtime-replace.log`, `oo7-fix-seam.log`, `oo7-etc-precedence.log`, `oo7-migration-probe.log`, and the scripts `oo7-secret-client.py` and `pam-client.py`.

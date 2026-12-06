@@ -167,7 +167,7 @@ Matrix refresh: commit `d64a9a2`. The three greetd packages are not Utah contrac
 
 - [x] Build `greetd`, `agreety`, and `gtkgreet` as Meja RPMs and prove they install and run.
 - [x] Add the three to the manifest at 225, ship `/etc/pam.d/greetd`, update the OCI and the Containerfile label, and keep GDM enabled.
-- [ ] U8c: enable `greetd.service`, remove `gdm`, and test the login flow on a GL/DRM host. Treat a pixman test as a configuration check only. Not started: this environment has no seat and no GL/DRM session, so a switch here could leave the image unable to reach a desktop without any way to catch it.
+- [ ] U8c: enable `greetd.service`, remove `gdm`, and test the login flow on a GL/DRM host. Treat a pixman test as a configuration check only. Not started, and two blockers were found. First, the shipped `/etc/greetd/config.toml` runs `agreety --cmd /bin/sh` as user `greeter`, which is a text shell, not DEsk, so the switch needs a config change that runs gtkgreet and the desk session. Second, `display-manager.service` currently aliases to `gdm.service`, and the greetd unit has only `Alias=display-manager.service` with no `WantedBy`, so the switch must disable GDM first and then enable greetd to re-point the alias. The runbook is `docs/runbooks/greetd-switch.md`. It lists the steps, the recovery path, and the fact that the root account is locked, so console recovery needs a rescue medium or a sudo-capable user. Not started: this environment has no seat and no GL/DRM session, so a switch here could leave the image unable to reach a desktop without any way to catch it.
 
 ### U9: Flatpak VMM pilot
 

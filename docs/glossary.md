@@ -26,6 +26,30 @@ This file defines terms used in the repo and its docs. Read it with `AGENTS.md` 
 - **seat**: The session that connects a user to input and output devices. DEsk uses libseat.
 - **seatd**: The reference seat daemon. Meja builds it from seatd 0.9.3.
 
+## Login and greeter
+
+- **greetd**: The login daemon. It runs the greeter on a virtual terminal and starts the user session after a successful login. Meja uses it instead of GDM.
+- **greeter**: The login screen program that greetd runs. It asks for the user name and password.
+- **gtkgreet**: The GTK greeter. Meja runs it inside cage.
+- **cage**: A small kiosk Wayland compositor. It runs one program full screen, and Meja uses it to run gtkgreet.
+- **display-manager.service**: The systemd alias for the active login manager. `/etc/systemd/system/display-manager.service` points at the unit that provides it. The alias alone does not start the unit; something must want it.
+- **greeter account**: The unprivileged account that runs the greeter. On Meja it is `greeter`, uid 973, with `/usr/sbin/nologin` as its shell.
+
+## Secrets and login
+
+- **keyring**: An encrypted file that holds secrets for one user. A keyring is unlocked with a password, usually the login password. gnome-keyring and oo7 both use keyring files.
+- **login keyring**: The default keyring for a user. It unlocks at login with the login password. The file is usually `~/.local/share/keyrings/login.keyring`.
+- **PAM**: Pluggable Authentication Modules. The Linux framework for login authentication and session setup. Programs such as `login` and `greetd` call a PAM stack, and PAM modules do the work.
+- **PAM stack**: The ordered module list in a PAM service file such as `/etc/pam.d/login`. A stack entry is one of auth, account, password, or session.
+- **pam_oo7**: The PAM module that passes the login password to the oo7 daemon so the login keyring unlocks. It has no service guard, so Meja adds it to `login` and `greetd` only and never to `system-auth`, which `sudo` includes.
+- **Secret Service**: The D-Bus interface that applications use to store and read secrets. It owns the bus name `org.freedesktop.secrets`. Meja replaced gnome-keyring with oo7 as the provider.
+- **gnome-keyring**: The GNOME Secret Service and keyring implementation. The oo7 switch removes it.
+- **oo7**: A Rust implementation of the Secret Service. It has a daemon, a command line client, a portal backend, and a PAM module. Meja uses version 0.7.0 beta.
+- **oo7-cli**: The oo7 command line client. Use it to store, look up, list, lock, unlock, repair, and migrate secrets.
+- **oo7-daemon**: The oo7 Secret Service daemon. It owns `org.freedesktop.secrets` and listens on `$XDG_RUNTIME_DIR/oo7-pam.sock` for the password from PAM.
+- **oo7-daemon-login**: A short-lived helper that `pam_oo7` starts when no daemon is listening. It reads the password from stdin and waits on `$XDG_RUNTIME_DIR/oo7-daemon-login.sock` for a daemon. It exits at once when stdin has no secret.
+- **oo7-portal**: The oo7 backend for the XDG Desktop Portal Secret interface. It owns `org.freedesktop.impl.portal.desktop.oo7`.
+
 ## Project and image
 
 - **Meja**: This project. It builds a Hummingbird-based image with DEsk.
@@ -78,6 +102,7 @@ This file defines terms used in the repo and its docs. Read it with `AGENTS.md` 
 - **D-Bus**: The message bus that desktop services use. The image uses `dbus-broker`.
 - **dbus-broker**: The D-Bus implementation in the runtime image. It is the default.
 - **dbus-daemon**: The reference D-Bus implementation. The test used it only to start a session bus.
+- **D-Bus activation**: A bus feature that starts a service on first use. The bus reads a service file in `/usr/share/dbus-1/services`, such as `org.freedesktop.secrets.service`, and runs the command in it.
 - **desk-screen-chooser**: DEsk's screen picker. It runs an ordinary window because DEsk has no layer-shell.
 - **ext-image-copy-capture**: A newer Wayland protocol for per-window capture. It needs wlroots 0.19 or newer.
 - **linux-dmabuf**: A protocol for sharing GPU buffers. wlroots 0.18 needs it for screencast. A pixman renderer does not provide it.
@@ -90,13 +115,28 @@ This file defines terms used in the repo and its docs. Read it with `AGENTS.md` 
 - **xdg-desktop-portal**: The portal service that apps use for screen capture, file choices, and other desktop functions.
 - **xdg-desktop-portal-wlr or xdpw**: The wlroots backend for xdg-desktop-portal. Meja builds 0.9.0 from upstream.
 
+## Virtualization and boot testing
+
+- **QEMU**: A machine emulator and virtualizer. The boot test used it to run the Meja image on a spare disk.
+- **TCG**: Tiny Code Generator. The QEMU mode that emulates the CPU in software. It needs no hardware virtualization, so it runs on a cloud virtual machine without `/dev/kvm`, but it is much slower than KVM.
+- **KVM**: Kernel-based Virtual Machine. The Linux hardware virtualization interface. It needs `/dev/kvm` and a CPU with virtualization support. The boot test host had neither, so the boot ran under TCG.
+- **bootc**: A tool that installs and updates bootable container images on a disk. It writes an ostree deployment and a bootloader. The Hummingbird base image is a bootc image.
+- **ostree**: A content-addressed filesystem and deployment system for immutable operating systems. bootc uses it. An ostree import needs roughly the image size again in free disk space.
+- **composefs**: A read-only filesystem image format. bootc uses it to mount deployments.
+- **initramfs**: A small filesystem that the kernel loads at boot to find and mount the real root filesystem. It carries storage drivers. If the needed drivers are built into the kernel, a boot test can skip it.
+- **virtio_blk**: The virtio block device driver. QEMU disks on the virtio bus use it. The Meja kernel has it built in.
+- **ext4**: The Linux filesystem used for the spare test disk. The Meja kernel has it built in.
+- **virtio**: The paravirtualized device family for QEMU and KVM guests. It covers block, network, and GPU devices.
+- **serial console**: The text console on a serial port, usually `ttyS0`. The boot test used it to log in and read the boot log.
+- **spare disk**: A disk or disk image used only for a boot test. It is not a product deployment.
+
 ## Testing and operations
 
 - **daily drive**: The point when the image is stable enough for normal use. Signing and final checks happen before daily drive.
 - **DESK_IDLE_TEST_S**: A test hook that sets the idle lock delay in seconds. Use it to test the lock screen quickly.
 - **headless**: Running without a physical display. DEsk can use a virtual headless output for tests.
 - **meja-build**: The persistent build container. It has the rpmbuild toolchain. It may not have network or every devel package.
-- **meja:test**: The local runtime image name. It should verify 227 contract packages and 0 unavailable.
+- **meja:test**: The local runtime image name. It should verify 231 contract packages and 0 unavailable.
 - **tmux**: A terminal multiplexer. Use it for long-running builds and tests.
 - **buildlog**: `docs/buildlog.md`. It records builds, failures, fixes, and evidence.
 - **decisions**: `docs/decisions.md`. It records hard-to-reverse choices.

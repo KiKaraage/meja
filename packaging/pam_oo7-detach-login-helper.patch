@@ -1,0 +1,17 @@
+--- a/pam/src/socket.rs
++++ b/pam/src/socket.rs
+@@ -223,6 +223,14 @@
+                 libc::close(pipe_read);
+             }
+ 
++            // Meja: detach the helper from the login's session and controlling
++            // terminal. On a text console login(1) hangs the terminal up when
++            // it hands over to the user's shell, and the SIGHUP would kill the
++            // helper before oo7-daemon collects the secret. Upstream fixed this
++            // in e55a1b1; this patch is that change without the refactor.
++            libc::setsid();
++            libc::signal(libc::SIGHUP, libc::SIG_IGN);
++
+             let path = std::ffi::CString::new(
+                 option_env!("OO7_DAEMON_LOGIN_PATH").unwrap_or("/usr/libexec/oo7-daemon-login"),
+             )

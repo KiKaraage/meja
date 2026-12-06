@@ -97,6 +97,15 @@ RUN systemctl disable gdm.service && \
     test "$(systemctl is-enabled greetd.service)" = "enabled" && \
     grep -qxF 'command = "cage -- gtkgreet --command desk-session"' /etc/greetd/config.toml
 
+# The oo7-daemon user unit has [Install] WantedBy=default.target, but the RPM
+# postinstall cannot enable a user unit without a user manager, so an image
+# build leaves it disabled and the daemon starts only on the first D-Bus
+# client request. Enable it globally for every user, so it starts at session
+# start and collects the PAM login secret from the helper inside the helper's
+# 120 s window. A late first client would otherwise find the keyring locked.
+RUN systemctl --global enable oo7-daemon.service && \
+    test -L /etc/systemd/user/default.target.wants/oo7-daemon.service
+
 # Remove build-time residue and leave a clean machine-id.
 RUN dnf clean all && rm -rf /var/cache/libdnf5 /var/cache/dnf /var/log/dnf* && \
     rm -f /etc/machine-id /var/lib/systemd/random-seed && \

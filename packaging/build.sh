@@ -21,6 +21,8 @@ REPO="$ROOT/repo"
 SPECS="$ROOT/packaging"
 SOURCES="$TOP/SOURCES"
 mkdir -p "$LOGS" "$TOP"/{BUILD,BUILDRPMS,BUILDSRCS,RPMS,SOURCES,SPECS} "$REPO"
+# Patches sit beside the specs in packaging/ and are sources for rpmbuild.
+cp -f "$SPECS"/*.patch "$SOURCES"/ 2>/dev/null || true
 
 LOG="$LOGS/build.log"
 STEP=0
@@ -242,6 +244,19 @@ if want fonts-klee || [ ${#ONLY[@]} -eq 0 ]; then
         "$SOURCES/OFL.txt" \
         e376b0df8e8a2345a9533db6f0a5333a1107975569ad9d1973a7ee557161ca38
     build_spec fonts-klee fonts-klee.spec
+fi
+
+if want pam_oo7 || [ ${#ONLY[@]} -eq 0 ]; then
+    # The pinned factory module starts the oo7 login helper inside login's
+    # session. A text-console login hangs the terminal up when it hands over to
+    # the shell, and the SIGHUP kills the helper before oo7-daemon collects the
+    # secret. Meja rebuilds only the PAM module from the same commit with the
+    # upstream e55a1b1 detach fix; the daemon, CLI, and portal stay factory.
+    fetch "https://codeload.github.com/linux-credentials/oo7/tar.gz/e91b98a7235a4971c6cbb7f0533034afc8a8f618" \
+        "$SOURCES/oo7-e91b98a.tar.gz" \
+        e74d00748676ae1ac31bc5154370717b4feafefcfca228305877cf841e7c8484
+    build_one pam_oo7 pam_oo7.spec "oo7-e91b98a.tar.gz" \
+        e74d00748676ae1ac31bc5154370717b4feafefcfca228305877cf841e7c8484
 fi
 
 if want xdg-desktop-portal-wlr || [ ${#ONLY[@]} -eq 0 ]; then

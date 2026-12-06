@@ -67,6 +67,18 @@ for f in /etc/pam.d/greetd /etc/pam.d/login; do
     done
 done
 
+# passwd(1) reads only /etc/pam.d/passwd, and that file does not include
+# /etc/pam.d/login or /etc/pam.d/greetd. Without a line here pam_oo7 never
+# sees the password change, so the keyrings stay encrypted with the old
+# login password and the next login cannot unlock them. Add only the
+# password stack: passwd runs no auth or session stack.
+if ! grep -q 'pam_oo7\.so' /etc/pam.d/passwd; then
+    printf '\n# Meja: oo7 keyring password change (replaces gnome-keyring)\n' \
+        >> /etc/pam.d/passwd
+fi
+grep -qxF 'password   optional   pam_oo7.so' /etc/pam.d/passwd || \
+    printf '%s\n' 'password   optional   pam_oo7.so' >> /etc/pam.d/passwd
+
 # Fail the build if any wiring is missing.
 grep -q 'Exec=/usr/libexec/oo7-daemon' \
     /usr/share/dbus-1/services/org.freedesktop.secrets.service
@@ -79,5 +91,6 @@ for f in /etc/pam.d/greetd /etc/pam.d/login; do
     grep -qxF 'session    optional   pam_oo7.so auto_start' "$f"
     grep -qxF 'password   optional   pam_oo7.so' "$f"
 done
+grep -qxF 'password   optional   pam_oo7.so' /etc/pam.d/passwd
 
 echo "meja-oo7-configure: oo7 is the Secret Service; gnome-keyring removed"

@@ -157,10 +157,13 @@ DONE: committed as `fa08196cdc03e8edb33929e2e2d484fd970a9ff7`. Verifier verdict:
 
 ### U8: Greetd and gtkgreet login stack (D26)
 
-- [ ] Package `greetd`, `agreety`, and `gtkgreet` as Meja RPMs in the packages OCI. Build from upstream or source from TunaOS. Do not enable the TunaOS repository at runtime.
-- [ ] Remove `gdm` from the manifest, enable `greetd.service`, and configure it to start `desk-session`.
-- [ ] Add a `desk.desktop` Wayland session entry.
-- [ ] Test the login flow on a GL/DRM host. Treat a pixman test as a configuration check only.
+U8a built the three RPMs and proved they install and run. U8b adds them to the image and fills the two gaps the build exposed: a PAM service for greetd, which the packages do not ship, and a Wayland session entry for DEsk. U8c is the switch itself: enable greetd, disable gdm. U8c needs a GL/DRM host. This environment has no seat, so the switch stays owed.
+
+U8a: committed as `b263aa2d0ae7a4f3d46a706df53e3cdd53b8a8d9`. Verifier verdict: PASS. `greetd-0.10.3-100.hum1`, `agreety-0.10.3-100.hum1`, and `gtkgreet-0.8-100.hum1` build from upstream and install cleanly with `--network=none`. `greetd --help` and `agreety --help` and `gtkgreet --help` exit 0; `gtkgreet` with no arguments fails on `Cannot open display`, which is expected without a seat. A greetd config check exits 0 but reports `PAM 'greetd' service missing`, which is the gap U8b fills. The image is unchanged at 222 contract packages, the same image ID, and the headless suite still passes. The Meja packages OCI was not rebuilt and the Containerfile label still lists the old set. The RPMs are ignored build output, not committed.
+
+- [x] Build `greetd`, `agreety`, and `gtkgreet` as Meja RPMs and prove they install and run.
+- [ ] U8b: add the three to the manifest, add a Meja-owned `/etc/pam.d/greetd` and a `desk.desktop` session entry, update the Containerfile label, and keep GDM enabled.
+- [ ] U8c: enable `greetd.service`, remove `gdm`, and test the login flow on a GL/DRM host. Treat a pixman test as a configuration check only.
 
 ### U9: Flatpak VMM pilot
 

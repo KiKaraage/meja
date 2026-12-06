@@ -65,6 +65,8 @@ For screen sharing, start a session bus, PipeWire, and `xdg-desktop-portal`, the
 - `docs/headless-testing.md` - headless test harness, checks, and limits.
 - `docs/oo7-switch.md` - the oo7 Secret Service switch, how it was tested, and its limits.
 - `.agents/skills/meja-spare-disk-boot/SKILL.md` - spare-disk QEMU boot and login test workflow.
+- `.agents/skills/meja-headless-testing/SKILL.md` - automated pixman/headless DEsk regression workflow.
+- `.agents/skills/meja-headless-limits/SKILL.md` - what headless passes prove, the limits, and when to escalate.
 - `handoff.md` - current Utah parity implementation handoff, work division, and next steps.
 - `docs/matrices/UTAH-PARITY.md` - Utah non-GNOME parity matrix and gap plan.
 - `docs/matrices/DEsk-WLROOTS-0.20.md` - wlroots 0.20 audit.

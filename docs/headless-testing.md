@@ -20,9 +20,9 @@ The test does not change the runtime image. It does not install packages into `m
 
 The host checks run before the container scenarios:
 
-- The package manifest contract. The check must report 227 contract packages and 0 unavailable entries.
-- The install manifest check. It must report the same 227 packages and 0 unavailable entries.
-- The installed image contract. The image verifier must report 227 verified contract packages and the DEsk session files.
+- The package manifest contract. The check must report 231 contract packages and 0 unavailable entries.
+- The install manifest check. It must report the same 231 packages and 0 unavailable entries.
+- The installed image contract. The image verifier must report 231 verified contract packages and the DEsk session files.
 - The desk version. `/usr/bin/desk --version` must print `DEsk v0.2.2 (BETA)`.
 - The X11 input probe build. The harness builds `tests/headless/bin/xwayland-input` from `tests/headless/xwayland-input.c`.
 
@@ -108,7 +108,7 @@ These limits are intentional. They keep the test repeatable on a machine without
 
 ## Verification report
 
-Date: 2026-12-05 (UTC). This is the earlier pre-U4 report. It records the 185-package contract before the Flatpak and container batch. The current-state contract is 227; see the host checks above. Image: `meja:test`, built from this checkout. Host: Ubuntu 24.04 work machine.
+Date: 2026-12-06 (UTC). This is the current-state report. It records the 231-package contract after the oo7 switch. Image: `meja:test`, built from this checkout. Host: Ubuntu 24.04 work machine.
 
 Command:
 
@@ -125,16 +125,16 @@ The run contains 23 scenario checks:
 - `boot`: 8 checks, 0 failed. The process exits 0. The log has the DEsk version, pixman renderer, first-frame, first-start, running, and screenshot-capture lines. The PNG is 1280x800 with about 2760 colors.
 - `interactive`: 8 checks, 0 failed. The log has Xwayland up, the `XWAYLAND-OK` window line, and the `the desk is up` line. The X11 probe received the XTest key and wrote `XINPUT-OK` and `RESULT_OK`. The regular and primary clipboard roundtrips passed. The `grim` PNG is 1280x800 with about 18500 colors.
 - `idle`: 3 checks, 0 failed. The log has `lock: locked` and the idle dark line with `the door locked first`. DEsk was still running.
-- `session`: 4 checks, 0 failed. `desk-session` started DEsk, the autostart probe ran, the log contains the autostart entry, and the screenshot is a valid 1280x800 PNG with about 650 colors.
+- `session`: 4 checks, 0 failed. `desk-session` started DEsk, the autostart probe ran, the log contains the autostart entry, and the screenshot is a valid 1280x800 PNG with about 670 colors.
 
 The host checks reported:
 
 - `build-xwayland-client`: built the test probe.
-- `manifest-contract`: validated 185 contract packages; 0 unavailable.
-- `install-contract`: validated 185 contract packages; 0 unavailable.
-- `image-verifier`: verified 185 contract packages and the DEsk session files.
+- `manifest-contract`: validated 231 contract packages; 0 unavailable.
+- `install-contract`: validated 231 contract packages; 0 unavailable.
+- `image-verifier`: verified 231 contract packages and the DEsk session files.
 - `image-version`: `DEsk v0.2.2 (BETA)`.
 
-The per-scenario logs and the full DEsk logs are under `build/logs/`. The last run was made after building the X11 probe from source.
+The per-scenario logs and the full DEsk logs are under `build/logs/`. The harness builds the X11 probe from source when it is missing or older than `tests/headless/xwayland-input.c`.
 
 Not tested in this report: ScreenCast, a locked-screen screenshot, real-seat input, Super+L, and unlock by physical input. Those are the known limits above.

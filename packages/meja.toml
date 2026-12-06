@@ -263,6 +263,10 @@ packages = [
     "crypto-policies-scripts",
     # PAM askpass: openssh-askpass.
     "openssh-askpass",
+    # sudo-rs is the Rust sudo. It ships only sudo-rs, visudo-rs, and su-rs,
+    # so it runs alongside GNU sudo, which stays installed. This matches Utah,
+    # which ships both packages.
+    "sudo-rs",
 
     # IBus, input, and accessibility (Utah parity P1).
     # IBus framework and GTK module: ibus-gtk4, ibus-typing-booster, and

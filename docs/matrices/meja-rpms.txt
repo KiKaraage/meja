@@ -1,6 +1,6 @@
-# Meja image: localhost/meja:test (image ID ba5972796c1a179ee77cd3e21eea719bd63a3c0c2ea5d6e61722b4c84d980794).
+# Meja image: localhost/meja:test (image ID c2378c9821159a9bdf7af213cf0dbc02e28c3fef02db443d934620b760fe7b54).
 # Captured 2026-12-06 with rpm -qa --qf '%{NAME}\n'.
-# 1188 packages.
+# 1189 packages.
 ModemManager
 ModemManager-glib
 NetworkManager
@@ -84,10 +84,10 @@ bzip2
 bzip2-libs
 c2esp
 ca-certificates
+cage
 cairo
 cairo-gobject
 capstone
-cage
 catatonit
 cdparanoia-libs
 checkpolicy
@@ -1050,6 +1050,7 @@ startup-notification
 stix-fonts
 stoken-libs
 sudo
+sudo-rs
 svt-av1-libs
 switcheroo-control
 sysstat

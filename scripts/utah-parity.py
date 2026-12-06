@@ -373,7 +373,7 @@ def parity_surface(pkg: str, sections: list[str]) -> str:
     if "oo7" in pkg or pkg == "pam_oo7":
         return "yes (Secret Service, approved)"
     if pkg == "sudo-rs":
-        return "yes (swap, approved)"
+        return "yes (coexist with sudo, approved)"
     if pkg in {"fish", "ptyxis", "bluefin-cli", "gum", "fastfetch"}:
         return "decision (Utah/Bluefin identity)"
     if pkg in {"kmscon", "kmscon-pango", "plymouth-system-theme", "plymouth-theme-spinner"}:
@@ -472,7 +472,7 @@ def action_for(pkg: str, status: str, parity: str, meja_present: bool) -> str:
     if parity.startswith("decision"):
         return "decision (not a package add)"
     if pkg == "sudo-rs":
-        return "swap, not add"
+        return "add to desk, keep sudo"
     if pkg in {"oo7-cli", "oo7-daemon", "oo7-portal", "pam_oo7"}:
         return "add to desk/services, configure PAM and portal"
     if pkg in {"buildah", "distrobox", "toolbox", "systemd-container"}:

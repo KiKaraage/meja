@@ -1375,3 +1375,132 @@ GDM stays installed, so rollback is two systemctl commands, a config restore if 
 - Cage 0.2.0 is older than the newest upstream release. It is the newest release that builds against the Meja wlroots 0.18 stack. The later releases would require wlroots 0.19 or 0.20.
 - The greetd RPM's `%post` creates the account only when the package is installed or upgraded. A host that already has a `greeter` account with a different home or shell keeps that account. The image build started without the account, so the image has the intended account.
 - No RPM, `repo/repodata`, or build log was committed. The RPMs and the OCI are build output.
+
+## 28. U10: sudo-rs alongside sudo
+
+Date: 2026-12-06. Scope: add the Rust sudo to the runtime image beside GNU sudo. This unit adds a package and refreshes the matrix. It does not add a `[swap]` entry, does not remove GNU sudo, and does not change the default sudo command.
+
+### Utah comparison
+
+Utah ships both `sudo` and `sudo-rs`. Utah's package set is the parity target for Meja, so Meja now ships both as well. This is the same composition Utah uses.
+
+### Why this is coexistence and not a replacement
+
+The utah-packages build is `sudo-rs-0.2.15-1.hum1.bfin.x86_64`. It `Requires: sudo`, and the dependency is the plain name `sudo`, without a version. Its binary payload is only `/usr/bin/sudo-rs`, `/usr/bin/visudo-rs`, and `/usr/bin/su-rs`. The package also ships documentation and licenses under `/usr/share/doc/sudo-rs` and `/usr/share/licenses/sudo-rs`. It does not ship `/usr/bin/sudo`.
+
+The package therefore cannot replace GNU sudo. A transaction that removes `sudo` cannot keep `sudo-rs`, because the package requires the very package it would replace. The base image also protects `sudo` in `/etc/dnf/protected.d/sudo.conf`. The U6 spike recorded the same result and its failed stock swap build in section 23 and in `docs/spikes/sudo-rs-swap.md`.
+
+U10 adds `sudo-rs` as a normal coexisting package in the `[desk]` section of `packages/meja.toml`, with a comment that records the coexistence. The `[swap]` section still has no entries. GNU `sudo` stays installed, `/usr/bin/sudo` stays GNU sudo, and the default command stays GNU sudo.
+
+### Package source and install
+
+- Source repository: the pinned `utah-packages` factory.
+- NEVRA: `sudo-rs-0.2.15-1.hum1.bfin.x86_64`.
+- Download: one package, 2.9 MiB.
+- New dependencies: none. `sudo`, `glibc`, `libgcc`, and `libpam` were already in the image.
+- No source build was needed and the Meja packages OCI was not rebuilt.
+
+The build log records the resolve and the install:
+
+```text
+ sudo-rs      x86_64 0:0.2.15-1.hum1.bfin   utah-packages   2.9 MiB
+Installing sudo-rs-0:0.2.15-1.hum1.bfin
+```
+
+The raw log is `build/logs/image-build-u10.log`.
+
+### Contract, build, and snapshot
+
+The manifest went from 226 to 227 packages. Both checks report 227 and 0 unavailable:
+
+```text
+python3 scripts/verify-rpm-contract.py --check packages/base.toml packages/meja.toml
+validated 227 contract packages
+documented as unavailable: 0
+
+python3 scripts/install-packages.py --check packages/base.toml packages/meja.toml
+validated 227 contract packages
+documented as unavailable: 0
+```
+
+`podman build -t meja:test .` completed with exit code 0 and image ID `c2378c9821159a9bdf7af213cf0dbc02e28c3fef02db443d934620b760fe7b54`. The install step printed:
+
+```text
+verified 227 contract packages and the DEsk session files
+```
+
+The image snapshot in `docs/matrices/meja-rpms.txt` grew from 1188 to 1189 names. The only new name is `sudo-rs`. The export also moved `cage` to its sorted position, because the previous snapshot had appended it out of order. The package set did not change for that line.
+
+### Matrix counts
+
+The matrix was recomputed from the TSV, not from the old document text.
+
+| Item | Before | After |
+| --- | ---: | ---: |
+| Contract rows | 444 | 444 |
+| Non-GNOME runtime rows | 382 | 382 |
+| Non-GNOME runtime present | 236 | 237 |
+| Non-GNOME runtime gaps | 146 | 145 |
+| P1 gaps | 6 | 5 |
+| P2 gaps | 122 | 122 |
+| P3 gaps | 18 | 18 |
+| Meja image contract rows | 250 | 251 |
+| Utah contract gaps | 189 | 188 |
+| Shared package names | 1142 | 1143 |
+| Utah-only package names | 402 | 401 |
+| Meja-only package names | 46 | 46 |
+| Meja snapshot names | 1188 | 1189 |
+
+The `sudo-rs` TSV row changed from `gap` with the action `swap, not add` to `present` with the action `already present`, and `in_meja_manifest` changed from `no` to `yes`. The row is in the Base, boot, and system component, so that component moved from 21 present and 9 gaps to 22 present and 8 gaps, and its P1 gap count went from 1 to 0.
+
+`python3 scripts/utah-parity.py --check` reports `OK: 444 contract rows match`, and `./scripts/test-utah-parity.sh` reports `PASS: Utah parity matrix (444 rows, 382 runtime, 145 gaps)`.
+
+### Runtime checks in the image
+
+The following commands ran in `meja:test` with `--network=none`:
+
+```text
+rpm -q sudo sudo-rs
+sudo-1.9.17-16.p2.3.hum1.x86_64
+sudo-rs-0.2.15-1.hum1.bfin.x86_64
+
+sudo --version | head -1
+Sudo version 1.9.17p2
+
+sudo-rs --version
+sudo-rs 0.2.15
+
+sudo-rs -u nobody id
+uid=65534(nobody) gid=65534(nobody) groups=65534(nobody)
+```
+
+- `rpm -qf /usr/bin/sudo` reports `sudo-1.9.17-16.p2.3.hum1.x86_64`. The file is still GNU sudo, with mode `---s--x--x`.
+- `rpm -qf /usr/bin/sudo-rs` reports `sudo-rs-0.2.15-1.hum1.bfin.x86_64`. The file has mode `---s--x--x`, the same setuid shape as GNU sudo.
+- `rpm -qf /usr/bin/su` reports `util-linux-2.42.4-2.1.hum1.x86_64`. `su-rs` is a separate file and does not replace `su`.
+- `rpm -ql sudo-rs` lists the three binaries plus documentation and licenses. Those three binaries are the only new executable paths in the image.
+- `/etc/sudoers` is still `root:root` mode `0440`, and `sudo -n -l` still reports the GNU sudo defaults and `(ALL) ALL` for root.
+- The `[swap]` section in `packages/meja.toml` still has no entries.
+
+The raw output is in `build/logs/u10-image-facts.log`.
+
+This unit does not change `/usr/bin/sudo`. GNU sudo remains the default command.
+
+### Headless suite
+
+`./scripts/test-headless.sh` passed with log `build/logs/headless-u10.log`:
+
+```text
+Host checks: 5 passed, 0 failed
+Scenarios:   4 passed, 0 failed
+OVERALL: PASS
+```
+
+The host checks include the 227-package manifest contract, the 227-package install contract, and the 227-package image verifier.
+
+### Deviations and notes
+
+- `scripts/utah-parity.py` recorded the `sudo-rs` parity surface as `yes (swap, approved)`. It now says `yes (coexist with sudo, approved)`, and the gap action fallback says `add to desk, keep sudo`. The row reports `already present` because the package is in the image.
+- The `sudo-rs` prose in `docs/matrices/UTAH-PARITY.md` and the D24 and D25 text in `docs/decisions.md` said the package was a swap. They now say coexistence. The counts in D24 and the matrix document were recomputed.
+- Historical build log sections keep their original counts. The current-state count is 227 in `AGENTS.md`, `docs/glossary.md`, `docs/headless-testing.md`, and the grep strings in `scripts/test-headless.sh`.
+- The functional `sudo-rs` tests are still owed: the PAM service mapping, the wheel group, the sudoers drop-ins, and one real boot and login on a GL/DRM host. This unit proves that the binary runs, that `sudo-rs -u nobody id` works, and that GNU sudo and `/usr/bin/sudo` are unchanged.
+- No `[swap]` entry was added. No RPM, `repo/repodata`, or build log was committed.

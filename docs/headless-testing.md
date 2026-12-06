@@ -20,9 +20,9 @@ The test does not change the runtime image. It does not install packages into `m
 
 The host checks run before the container scenarios:
 
-- The package manifest contract. The check must report 222 contract packages and 0 unavailable entries.
-- The install manifest check. It must report the same 222 packages and 0 unavailable entries.
-- The installed image contract. The image verifier must report 222 verified contract packages and the DEsk session files.
+- The package manifest contract. The check must report 227 contract packages and 0 unavailable entries.
+- The install manifest check. It must report the same 227 packages and 0 unavailable entries.
+- The installed image contract. The image verifier must report 227 verified contract packages and the DEsk session files.
 - The desk version. `/usr/bin/desk --version` must print `DEsk v0.2.2 (BETA)`.
 - The X11 input probe build. The harness builds `tests/headless/bin/xwayland-input` from `tests/headless/xwayland-input.c`.
 
@@ -108,7 +108,7 @@ These limits are intentional. They keep the test repeatable on a machine without
 
 ## Verification report
 
-Date: 2026-12-05 (UTC). This is the earlier pre-U4 report. It records the 185-package contract before the Flatpak and container batch. The current-state contract is 191; see the host checks above. Image: `meja:test`, built from this checkout. Host: Ubuntu 24.04 work machine.
+Date: 2026-12-05 (UTC). This is the earlier pre-U4 report. It records the 185-package contract before the Flatpak and container batch. The current-state contract is 227; see the host checks above. Image: `meja:test`, built from this checkout. Host: Ubuntu 24.04 work machine.
 
 Command:
 

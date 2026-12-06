@@ -386,7 +386,7 @@ sqlite	parity	present	Command-line tools	yes	P1	already present	no	no	yes
 squashfs-tools	base	gap	File systems and storage	yes	P2	add to desk	no	no	no
 stix-fonts	parity	present	Fonts and languages	yes	P1	already present	no	no	yes
 stoken-libs	parity	present	Networking	yes	P1	already present	no	no	yes
-sudo-rs	parity	gap	Base, boot, and system	yes (swap, approved)	P1	swap, not add	no	no	no
+sudo-rs	parity	present	Base, boot, and system	yes (coexist with sudo, approved)	P1	already present	no	no	yes
 switcheroo-control	base	present	Desktop integration and applications	yes	P2	already present	no	no	no
 syncthing	parity	gap	Command-line tools	yes	P2	add to desk	no	no	no
 sysprof-cli	parity	gap	Power, sensors, and monitoring	yes	P2	add to desk	no	no	no

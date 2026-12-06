@@ -96,7 +96,7 @@ This file defines terms used in the repo and its docs. Read it with `AGENTS.md` 
 - **DESK_IDLE_TEST_S**: A test hook that sets the idle lock delay in seconds. Use it to test the lock screen quickly.
 - **headless**: Running without a physical display. DEsk can use a virtual headless output for tests.
 - **meja-build**: The persistent build container. It has the rpmbuild toolchain. It may not have network or every devel package.
-- **meja:test**: The local runtime image name. It should verify 222 contract packages and 0 unavailable.
+- **meja:test**: The local runtime image name. It should verify 227 contract packages and 0 unavailable.
 - **tmux**: A terminal multiplexer. Use it for long-running builds and tests.
 - **buildlog**: `docs/buildlog.md`. It records builds, failures, fixes, and evidence.
 - **decisions**: `docs/decisions.md`. It records hard-to-reverse choices.

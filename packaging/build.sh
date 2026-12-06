@@ -179,6 +179,31 @@ if want desk || [ ${#ONLY[@]} -eq 0 ]; then
         cb13b3e8ea8941666e2c4d0cabd05c9aecdb998b9fef10e56d56f696e3c2e0ee || true
 fi
 
+if want greetd || want agreety || [ ${#ONLY[@]} -eq 0 ]; then
+    # greetd and agreety share one upstream source tree. agreety is a Rust
+    # workspace member of the greetd repository, so both packages build from
+    # the same tarball and SHA-256.
+    fetch "https://git.sr.ht/~kennylevinsen/greetd/archive/0.10.3.tar.gz" \
+        "$SOURCES/greetd-0.10.3.tar.gz" \
+        ee5cb70e0add4ca9c9fe57e47581ab0002d44c07743fb5492469f3b570db640b
+    if want greetd || [ ${#ONLY[@]} -eq 0 ]; then
+        build_one greetd greetd.spec "greetd-0.10.3.tar.gz" \
+            ee5cb70e0add4ca9c9fe57e47581ab0002d44c07743fb5492469f3b570db640b
+    fi
+    if want agreety || [ ${#ONLY[@]} -eq 0 ]; then
+        build_one agreety agreety.spec "greetd-0.10.3.tar.gz" \
+            ee5cb70e0add4ca9c9fe57e47581ab0002d44c07743fb5492469f3b570db640b
+    fi
+fi
+
+if want gtkgreet || [ ${#ONLY[@]} -eq 0 ]; then
+    fetch "https://git.sr.ht/~kennylevinsen/gtkgreet/archive/0.8.tar.gz" \
+        "$SOURCES/gtkgreet-0.8.tar.gz" \
+        e5c70219da191a60e2e009412603e05c36cee15bbbf7657dbbeaa1d21a692873
+    build_one gtkgreet gtkgreet.spec "gtkgreet-0.8.tar.gz" \
+        e5c70219da191a60e2e009412603e05c36cee15bbbf7657dbbeaa1d21a692873
+fi
+
 if want google-noto-sans-cjk-fonts || [ ${#ONLY[@]} -eq 0 ]; then
     fetch "https://github.com/googlefonts/noto-cjk/releases/download/Sans2.004/03_NotoSansCJK-OTC.zip" \
         "$SOURCES/03_NotoSansCJK-OTC.zip" \

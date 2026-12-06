@@ -857,3 +857,147 @@ Do not add sudo = "sudo-rs" to packages/meja.toml now. Stay on GNU sudo. The sto
 ### Deviations from the plan
 
 The stock swap build did not produce a tagged image because the utah RPM requires sudo. The tagged meja:sudo-rs-test image is a coexistence image built with the stock package and no swap entry, used only to run the sudo-rs binary. The functional tests used a test-only container symlink for /usr/bin/sudo. The stock [swap] resolve confirmed that the manifest-only swap would not install the replacement. The repo manifests, the Containerfile, and the meja:test image were not modified. The build logs are in build/logs/.
+
+## 24. U8a: greetd, agreety, and gtkgreet packages
+
+Date: 2026-12-06 (UTC). Scope: build three Meja RPMs from upstream source and prove they install and run. The unit does not change packages/meja.toml, does not enable greetd, and does not remove GDM. U8b owns the login switch. The manifest check still reports 222 contract packages and 0 unavailable.
+
+### Sources and build environment
+
+- greetd 0.10.3 comes from https://git.sr.ht/~kennylevinsen/greetd/archive/0.10.3.tar.gz. Its SHA-256 is ee5cb70e0add4ca9c9fe57e47581ab0002d44c07743fb5492469f3b570db640b.
+- agreety 0.10.3 uses the same greetd source tarball. agreety is a Rust workspace member of the greetd repository, not a separate upstream release. Its source SHA-256 is the greetd tarball SHA-256.
+- gtkgreet 0.8 comes from https://git.sr.ht/~kennylevinsen/gtkgreet/archive/0.8.tar.gz. Its SHA-256 is e5c70219da191a60e2e009412603e05c36cee15bbbf7657dbbeaa1d21a692873.
+- The build container is meja-build-net, the deps image with network access. The plain meja-build container is the Hummingbird os-minimal image and does not have the build-time devel packages. A harmless fetch from the build container returned HTTP/2 200 for https://github.com.
+- The build container lacked rust, cargo, and json-c-devel. They were installed with dnf: rust 1.100.1-1.hum1, cargo 1.100.1-1.hum1, and json-c-devel 0.18-9.1.hum1. gtk3-devel was already installed at 3.24.52-2.fc44. The install log is build/logs/u8a-deps-install.log.
+- The unit brief described greetd and agreety as C and GLib programs. Upstream greetd 0.10.3 is a Rust workspace. The specs follow the existing RPM conventions and build the Rust workspace with cargo and a vendored crate tree.
+
+### Build
+
+The build ran under tmux session u8a-build with:
+
+    podman exec meja-build-net bash -lc 'cd /work/meja && packaging/build.sh --only greetd --only agreety --only gtkgreet'
+
+The script log is build/logs/u8a-build.log. The rpmbuild log is build/logs/build.log. The build fetched and verified both tarballs, built the Rust workspace with vendored crates offline, and built gtkgreet with Meson. The specs set %global _build_id_links none so the build-id symlinks are not packaged.
+
+Result: all three RPMs built and the repo was refreshed with createrepo_c. The repo has 7 RPMs: the four font RPMs and the three new ones. The Name-Evolution-Version-Release-Architecture values are:
+
+- greetd-0.10.3-100.hum1.x86_64
+- agreety-0.10.3-100.hum1.x86_64
+- gtkgreet-0.8-100.hum1.x86_64
+
+The RPM sizes are 362249, 249037, and 33186 bytes respectively. Their SHA-256 values are fd66909b0635cc51417252a65ef106cf16e8818168a766295dbbc6059a069256, 944059796f150583b7ac21383b2cf8e91b758fb572b22ef58a2c78278b25bd69, and 96c767e03b2edbfc9b24a3c471916f7dca75fc6cef5590c8940f1ed8bb669f99.
+
+Two build fixes were needed. The first gtkgreet build failed because the package installed translation files that were not listed in %files. The spec now lists /usr/share/locale/*/LC_MESSAGES/gtkgreet.mo. The first full build also included /usr/lib/.build-id symlinks in all three packages. The specs now set %global _build_id_links none. The final build has no build-id files in any of the three packages. The full command output and the first failure are in build/logs/u8a-build.log and build/logs/build.log.
+
+### Install test
+
+The install test used a throwaway container from meja:test with /repo mounted read-only and --network=none. A temporary meja-local repo file pointed at /repo. The exact install summary was:
+
+    Package   Arch   Version           Repository      Size
+    Installing:
+     agreety  x86_64 0:0.10.3-100.hum1 meja-local 537.6 KiB
+     greetd   x86_64 0:0.10.3-100.hum1 meja-local 813.2 KiB
+     gtkgreet x86_64 0:0.8-100.hum1    meja-local  69.0 KiB
+
+    Transaction Summary:
+    Installing:         3 packages
+
+    Total size of inbound packages is 629 KiB. Need to download 629 KiB.
+    After this operation, 1 MiB extra will be used (install 1 MiB, remove 0 B).
+    ...
+    Complete!
+    INSTALL_RC=0
+
+The after-install NEVRAs are the same three listed above. The full log is build/logs/u8a-install.log. The packages do not require anything outside the Hummingbird base. gtkgreet requires GTK3 and json-c, both present in meja:test.
+
+### Command results
+
+The container outputs were:
+
+    $ greetd --help
+    Usage: greetd [options]
+
+    Options:
+        -h, --help          print this help menu
+        -s, --socket-path SOCKET_PATH
+                            socket path to use
+        -c, --config CONFIG_FILE
+                            config file to use
+            --vt VT         use the specified vt
+        -w, --session-worker FD
+                            start a session worker (internal)
+
+    For more details, see greetd(1).
+    GREETD_HELP_RC=0
+
+    $ greetd --version
+    could not parse arguments: Unrecognized option: 'version'
+    GREETD_VERSION_RC=1
+
+    $ agreety --help
+    Usage: agreety [options]
+
+    Options:
+        -h, --help          print this help menu
+        -c, --cmd COMMAND   command to run
+        -f, --max-failures FAILURES
+                            maximum number of accepted failures
+    AGREETTY_HELP_RC=0
+
+    $ gtkgreet --help
+    Usage:
+      gtkgreet [OPTION…] - GTK-based greeter for greetd
+
+    Help Options:
+      -h, --help               Show help options
+      --help-all               Show all help options
+      --help-gtk               Show GTK+ Options
+
+    Application Options:
+      -c, --command=sway       Command to run
+      -b, --background         Background image to use
+      -s, --style              CSS style to use
+      --display=DISPLAY        X display to use
+    GTKGREET_HELP_RC=0
+
+    $ gtkgreet
+    option parsing failed: Cannot open display:
+    GTKGREET_NORC=1
+
+The greetd config run used this tiny valid config:
+
+    [terminal]
+    vt = 99
+
+    [default_session]
+    command = "/bin/true"
+    user = "root"
+
+The command was `timeout 5 greetd --config /tmp/u8a-greetd.toml --socket-path /tmp/u8a-greetd.sock`. It exited immediately with rc=0 and:
+
+    error: PAM 'greetd' service missing
+
+The config was accepted, but the package does not install a PAM service file. That is a U8b item. No session was started and no process was left running. The timeout was a guard, not the exit path.
+
+gtkgreet needs a display and a seat. The no-argument run failed at the display check with `Cannot open display: ` and exit 1. It did not fail on a missing library. ldd resolves libgtk-3.so.0 and libjson-c.so.5 from the image. The build needed gtk3-devel and json-c-devel. The build disabled layer-shell and man pages because DEsk has no layer shell and the unit does not need man pages. gtkgreet does not need gnutls.
+
+The login manager state in the test container was:
+
+    $ systemctl is-enabled gdm
+    enabled
+    $ systemctl is-enabled greetd
+    disabled
+
+The login switch is NOT done. GDM is still enabled. greetd is not enabled. The manifest is unchanged. gdm is not removed. There is no desk.desktop session entry and no greetd configuration installed beyond the package default. U8b still owns the switch.
+
+### Image and headless results
+
+`podman build -t meja:test .` completed successfully. The image ID is 9bb79e15355c0baa7ee78cf62155578e53a3d13a4d8fabada3845b3abbd050fe, the same as before the unit. The install step printed `verified 222 contract packages and the DEsk session files`. The manifest check printed `validated 222 contract packages` and `documented as unavailable: 0`.
+
+`./scripts/test-headless.sh` passed with 5 host checks and 4 scenarios, 0 failures, and `OVERALL: PASS`. The checks cover the 222-package contract, image verification, boot, Xwayland input, clipboard, idle lock, and session autostart. The pixman limits from docs/headless-testing.md still apply. ScreenCast is not claimed.
+
+The Meja packages OCI was not rebuilt. The three RPMs are in repo/, which is the build output and the source for the OCI. Rebuilding the OCI would change the image input without a manifest or Containerfile update, and the task says not to change the image inputs. The Containerfile label still lists the old package set. U8b should update the manifest and the Containerfile label when it enables greetd.
+
+### Deviations from the plan
+
+The unit brief described greetd as a small C program and agreety as a small GLib/C program. Upstream greetd 0.10.3 is Rust, and agreety is a workspace member of the same repository. The specs build the current upstream source rather than an older C snapshot. The build container is meja-build-net, not the plain meja-build container, because it has the build-time devel packages and network. The packages OCI was not rebuilt. No manifest, matrix, Containerfile, or committed image input was changed. The only changed files are the three specs, packaging/build.sh, and docs/buildlog.md.

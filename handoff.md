@@ -1,6 +1,6 @@
 # Handoff: Utah parity implementation
 
-Status: batches 1 and 2a are merged and verified, the IBus wave is merged and verified, the sudo-rs work is a verified spike rather than a swap, and the greetd packages are in the image with the login switch still owed. U1 is the text-input spike (`5e089d5`). U2 is the 130-package batch (`f162d17`). U3 is the matrix refresh (`99042bb`). U4 is Flatpak and containers (`c9f670e`) with its doc fix (`6e7bcf1`). U5a is the 15 security tools (`ae30405`) with fixes (`34ac067`). U5b is the oo7 design spike (`a17d41b`) with a wording fix (`4bea955`). U7 is the IBus and input set (`fa08196`) with a prose fix (`b6c0da5`). U6 is the sudo-rs spike (`7b39bd7`): the stock RPM cannot replace sudo, so the image stays on GNU sudo. U8a is the greetd RPMs (`b263aa2`) and U8b puts them in the image (`616059d`). The image has 225 contract packages. The three greetd packages are not Utah contract rows, so the matrix counts are unchanged at 444 contract rows, 382 runtime rows, 236 present, 146 gaps, and 6 P1 gaps; the snapshot is refreshed to 1187 names in commit `d64a9a2` and the doc cites the new image ID. U8c's runbook is verified (`92e934a`, corrected in `f59b879` and `2f883b9`), but the switch itself is blocked on a GL/DRM seat. U9's spike is verified (`5ea52d2`, app-ID fix in `88688da`), but the VMM pilot is blocked on a KVM host. The remaining P1 gaps are the sudo-rs swap, the four oo7 packages, and power-profiles-daemon, and each needs a test this environment cannot provide. Date: 2026-12-05. Scope: Meja's non-GNOME Utah parity work.
+Status: the image has 227 contract packages (sudo and sudo-rs coexist, matching Utah), 237 present, 145 gaps, and 5 P1 gaps. U1 is the text-input spike (`5e089d5`). U2 is the 130-package batch (`f162d17`). U3 is the matrix refresh (`99042bb`). U4 is Flatpak and containers (`c9f670e`) with its doc fix (`6e7bcf1`). U5a is the 15 security tools (`ae30405`) with fixes (`34ac067`). U5b is the oo7 design spike (`a17d41b`). U7 is the IBus and input set (`fa08196`) with a prose fix (`b6c0da5`). U6 is the sudo-rs spike (`7b39bd7`); the stock RPM cannot replace sudo, so U10 added `sudo-rs` alongside it as `b428b5c` and the image still runs GNU sudo. U8a is the greetd RPMs (`b263aa2`), U8b puts them in the image (`616059d`), and U8c applies the switch (`3a5c1d7`) with fixes (`f95e1b9`): greetd is enabled, GDM is disabled but installed, cage 0.2.0 runs gtkgreet on the desk session, and the login render and a real login are still owed on a GL/DRM host. U9's VMM spike is verified (`5ea52d2`, app-ID fix `88688da`), but the pilot is blocked on a KVM host. The oo7 replace spike is running on Deepseek. Flathub as the default remote is queued. Date: 2026-12-05. Scope: Meja's non-GNOME Utah parity work.
 
 This document is the work queue. Each unit below is one atomic commit and one apply/verify cycle. Work the units in order unless a dependency says otherwise. A unit is done only when its acceptance list passes and the result is committed.
 
@@ -26,7 +26,7 @@ After U3 the matrix refresh runs after every package batch. It stays separate fr
 - No package in U2 needs a Fedora runtime repository.
 - DEsk 0.2.2 implements the `text_input_v3` server protocol and talks to IBus over the IBus D-Bus API from `src/ime.c`. DEsk is its own IBus client. It does not use `input-method-unstable-v2`.
 - The image manifest includes the 130 batch 1 packages and the six U4 packages. The matrix reflects the built image after batch 2a.
-- Matrix counts: 444 contract rows, 381 non-GNOME runtime rows, 205 present, 176 gaps, 36 P1, 122 P2, and 18 P3.
+- Matrix counts: 444 contract rows, 382 non-GNOME runtime rows, 237 present, 145 gaps, 5 P1, 122 P2, and 18 P3. The snapshot is 1189 names.
 - Meja bundles Podman and containerd. The matrix does not list `containerd` because it is not a Utah contract package. It is part of Meja's runtime bundle.
 
 ## Work queue
@@ -43,6 +43,13 @@ After U3 the matrix refresh runs after every package batch. It stays separate fr
 | U8 | Greetd and gtkgreet login stack (D26) | high | U6 |
 | U9 | Flatpak VMM pilot | medium | U4 |
 | U10 | Deferred: PipeWire, Fcitx, full VM stack, GNOME removal | decision | U9 |
+
+### Recent units after the original queue
+
+- U8c greetd switch: `3a5c1d7`, fixes `f95e1b9`. greetd is enabled, GDM is disabled but installed, cage 0.2.0 runs gtkgreet on the desk session, and the greeter account exists. The login render and a real login are owed on a GL/DRM host. The older U8c notes in this file describe the pre-switch state.
+- U10 sudo-rs alongside sudo: `b428b5c`. Adds `sudo-rs` from utah-packages next to GNU sudo to match Utah's package set. `[swap]` stays empty and `/usr/bin/sudo` is unchanged. Contract 227, matrix 237/145/5. Functional sudo-rs tests are owed.
+- The oo7 replace spike is running on Deepseek. The earlier Solar Mini run completed but its result is not retrievable through the tools.
+- Flathub as the default remote is queued.
 
 ### U1: DEsk text-input and IBus spike
 

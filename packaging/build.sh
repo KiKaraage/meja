@@ -165,6 +165,17 @@ if want wlroots || [ ${#ONLY[@]} -eq 0 ]; then
         164a7c8bf9f8ae2c1fb00e7bddb6f08cad7e81b3eb35577b48483b1ac265a087 || true
 fi
 
+if want cage || [ ${#ONLY[@]} -eq 0 ]; then
+    # Cage 0.2.0 is the newest release that builds against the Meja
+    # wlroots 0.18 stack. 0.2.1 needs wlroots-0.19 and the 0.3.x
+    # releases need wlroots-0.20, so they are not an option here.
+    fetch "https://github.com/cage-kiosk/cage/releases/download/v0.2.0/cage-0.2.0.tar.gz" \
+        "$SOURCES/cage-0.2.0.tar.gz" \
+        557c194d18af7202a9ec2e8be6dd7129f6c16d0f4528f4079ba26ccd57b6ef88
+    build_one cage cage.spec "cage-0.2.0.tar.gz" \
+        557c194d18af7202a9ec2e8be6dd7129f6c16d0f4528f4079ba26ccd57b6ef88
+fi
+
 if want desk || [ ${#ONLY[@]} -eq 0 ]; then
     if [ ! -f "$SOURCES/desk-0.2.2.tar.gz" ]; then
         if [ -d /work/DEsk/.git ]; then

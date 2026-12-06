@@ -2,7 +2,7 @@
 #
 # This follows Utah's composition: a digest-pinned Hummingbird base, the
 # digest-pinned utah-packages factory repository, and a Meja packages OCI
-# holding the packages Meja builds itself (libseat, wlroots0.18, desk,
+# holding the packages Meja builds itself (libseat, wlroots0.18, cage, desk,
 # libdisplay-info03, libdisplay-info03-devel, webrtc-audio-processing1,
 # xdg-desktop-portal-wlr, grim, slurp, and the two Google CJK font
 # packages).
@@ -55,10 +55,15 @@ RUN sed -i 's/^enabled=1$/enabled=0/' /etc/yum.repos.d/utah-packages.repo /etc/y
       grep -q '^enabled=0$' "/etc/yum.repos.d/$f" || exit 1; \
     done
 
-# GDM is the login manager; DEsk is the session it launches. Enable the
-# desktop services after the transaction. The image has no running systemd,
-# so this only writes the presets/symlinks.
-RUN systemctl enable gdm.service NetworkManager.service cups.service bluetooth.service || true
+# greetd is the login manager; DEsk is the session it starts. Disable GDM
+# first so its display-manager alias is removed, then enable greetd so the
+# alias points at the greetd unit. GDM stays installed for rollback. The
+# image has no running systemd, so this only writes the presets/symlinks.
+# The build fails if the display-manager alias does not resolve to greetd.
+RUN systemctl disable gdm.service && \
+    systemctl enable greetd.service && \
+    systemctl enable NetworkManager.service cups.service bluetooth.service && \
+    test "$(readlink -f /etc/systemd/system/display-manager.service)" = "/usr/lib/systemd/system/greetd.service"
 
 # Remove build-time residue and leave a clean machine-id.
 RUN dnf clean all && rm -rf /var/cache/libdnf5 /var/cache/dnf /var/log/dnf* && \

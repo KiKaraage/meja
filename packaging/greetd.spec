@@ -48,7 +48,18 @@ cargo build --release --locked --offline
 %install
 install -D -m755 target/release/greetd %{buildroot}%{_bindir}/greetd
 install -D -m644 greetd.service %{buildroot}%{_unitdir}/greetd.service
-install -D -m644 config.toml %{buildroot}%{_sysconfdir}/greetd/config.toml
+# The switch target: run the GTK greeter inside cage on the DEsk session.
+# gtkgreet's default session command is sway, which is not installed, so
+# the explicit --command desk-session is required.
+install -D -d %{buildroot}%{_sysconfdir}/greetd
+cat > %{buildroot}%{_sysconfdir}/greetd/config.toml <<'CONFIG_EOF'
+[terminal]
+vt = 1
+
+[default_session]
+command = "cage gtkgreet --command desk-session"
+user = "greeter"
+CONFIG_EOF
 # greetd 0.10.3 does not ship a PAM service file. This is the standard
 # stack used by the Debian greetd package: authenticate with the system
 # PAM stack, then set up the session with the system session stack.
@@ -64,6 +75,23 @@ session optional pam_keyinit.so revoke
 session required pam_limits.so
 session include system-auth
 PAM_EOF
+
+# Create the greeter account used by the config. The stock config names
+# greeter and that account does not exist on a fresh image. The groups are
+# optional so the package still installs on a host that has not created
+# them yet; a graphical greeter normally needs video and render.
+%post
+if ! getent passwd greeter >/dev/null 2>&1; then
+    useradd --system --create-home --home-dir /var/lib/greeter \
+        --shell /usr/sbin/nologin greeter || exit 1
+else
+    install -d -o greeter -g greeter /var/lib/greeter || exit 1
+fi
+for group in video render; do
+    if getent group "$group" >/dev/null 2>&1; then
+        usermod -aG "$group" greeter || exit 1
+    fi
+done
 
 %files
 %license LICENSE

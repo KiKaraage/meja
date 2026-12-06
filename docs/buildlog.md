@@ -1197,3 +1197,185 @@ The P2 stack remains the minimum: `qemu-kvm`, `qemu-guest-agent`, `libvirt-clien
 ### Deviations and blockers
 
 The Flathub app detail endpoint returned 404 for both app IDs, so the research used the Flathub search API and the manifests in the Flathub GitHub repositories. The app manifests were read from the `master` branches on 2026-12-06. The Flathub install counts are a snapshot and change over time. The build machine has no `/dev/kvm` and this container does not expose it, so the KVM and VM execution tests are blocked until a KVM host is available. No blocker prevents the app and permission research. The pilot itself is not started and no host stack was added.
+
+## 27. U8c: Greetd login switch
+
+Date: 2026-12-06. Scope: build a minimal Wayland compositor for gtkgreet, change the greetd config and greeter account, rebuild the Meja packages OCI and the image, switch the display-manager alias, and verify everything that is verifiable without a seat. The environment has no seat and no usable DRM. No greeter was rendered and no login was attempted. The real login test is still owed on a GL/DRM host.
+
+### Compositor dependency discovery
+
+gtkgreet is a GTK3 client. Its documentation says it is to be run under cage or a similar Wayland compositor. The image had no cage, sway, or weston. The Meja packages and the Hummingbird repo did not provide one. A greeter that starts a session but has no compositor cannot draw a login screen.
+
+Cage 0.2.0 is the newest release whose Meson build requires wlroots-0.18. Cage 0.2.1 requires wlroots-0.19. The 0.3.x releases require wlroots-0.20. The Meja image builds wlroots 0.18.3 for DEsk. A newer cage would require a different wlroots soname and would conflict with the desktop. The build uses cage 0.2.0. The exact source URL and SHA-256 are recorded in `packaging/build.sh` and `packaging/cage.spec`.
+
+### Cage build
+
+The build uses the existing `meja-build` container and the existing `packaging/build.sh` pattern. The source is the upstream GitHub release tarball:
+
+- URL: `https://github.com/cage-kiosk/cage/releases/download/v0.2.0/cage-0.2.0.tar.gz`
+- SHA-256: `557c194d18af7202a9ec2e8be6dd7129f6c16d0f4528f4079ba26ccd57b6ef88`
+- RPM: `cage-0.2.0-100.hum1.x86_64.rpm`
+- Build log: `build/logs/u8c-cage-build.log`
+
+The RPM builds against `wlroots0.18-devel` and the Meja libseat stack. The built binary links `libwlroots-0.18.so`, `libwayland-server.so.0`, and `libseat.so.1` through wlroots. A smoke test in the build container ran `cage -v` and exited 0 with `Cage version 0.2.0`. No greeter was run in the build container.
+
+### Greetd config and greeter account
+
+`packaging/greetd.spec` no longer installs the upstream stock config. It writes `/etc/greetd/config.toml` with:
+
+```toml
+[terminal]
+vt = 1
+
+[default_session]
+command = "cage gtkgreet --command desk-session"
+user = "greeter"
+```
+
+The explicit `--command desk-session` is required because gtkgreet's default session command is `sway`, which is not installed. The PAM service from U8b is unchanged. The `%post` scriptlet creates the account idempotently:
+
+- If `greeter` does not exist, `useradd --system --create-home --home-dir /var/lib/greeter --shell /usr/sbin/nologin greeter`.
+- If it exists, the script ensures `/var/lib/greeter` exists and is owned by `greeter`.
+- It adds `greeter` to `video` and `render` when those groups exist.
+
+The image build ran this scriptlet. The account state is:
+
+```text
+$ getent passwd greeter
+greeter:x:973:972::/var/lib/greeter:/usr/sbin/nologin
+$ id greeter
+uid=973(greeter) gid=972(greeter) groups=972(greeter),39(video),105(render)
+$ ls -ld /var/lib/greeter
+drwx------ 2 greeter greeter 4096 Dec  6 04:50 /var/lib/greeter
+```
+
+A throwaway container also installed the new greetd RPM directly and produced the same account and config, which isolates the RPM scriptlet from the image build.
+
+### Image and OCI
+
+The Meja packages OCI was rebuilt with the new cage RPM and the rebuilt greetd RPM. The OCI label now lists cage. The OCI ID is:
+
+`ac9f1de182b9eedf2b5d2b619aba2b6379dc077ed77a2867a1a23e8c0721e002`
+
+It contains 19 RPMs, including `cage-0.2.0-100.hum1.x86_64.rpm` and `greetd-0.10.3-100.hum1.x86_64.rpm`.
+
+The image was rebuilt from the updated Containerfile and OCI. The image ID is:
+
+`ba5972796c1a179ee77cd3e21eea719bd63a3c0c2ea5d6e61722b4c84d980794`
+
+The image reports 226 contract packages and 0 unavailable. The build log records `verified 226 contract packages and the DEsk session files`.
+
+### Switch
+
+The Containerfile now disables gdm before enabling greetd:
+
+```text
+systemctl disable gdm.service
+systemctl enable greetd.service
+systemctl enable NetworkManager.service cups.service bluetooth.service
+test "$(readlink -f /etc/systemd/system/display-manager.service)" = "/usr/lib/systemd/system/greetd.service"
+```
+
+The build's step 17 creates `/etc/systemd/system/display-manager.service` as a symlink to the greetd unit and passes the test. GDM stays installed. The switch is a build-time change, not a runtime change in a running desktop.
+
+### Verification
+
+The checks below were run on `meja:test` ID `ba5972796c1a179ee77cd3e21eea719bd63a3c0c2ea5d6e61722b4c84d980794` and on the host manifests. The raw log is `build/logs/u8c-verify-image.log`.
+
+1. Contract count and unavailable packages:
+
+```text
+$ python3 scripts/verify-rpm-contract.py --check packages/base.toml packages/meja.toml
+validated 226 contract packages
+documented as unavailable: 0
+$ python3 scripts/install-packages.py --check packages/base.toml packages/meja.toml
+validated 226 contract packages
+documented as unavailable: 0
+```
+
+2. Image verifier:
+
+```text
+$ podman run --rm --network=none localhost/meja:test \
+    /usr/local/libexec/meja-verify-rpm-contract /usr/share/meja/base.toml /usr/share/meja/meja.toml
+verified 226 contract packages and the DEsk session files
+```
+
+3. Greeter account and groups: see the account output above. The account is a system account with `/usr/sbin/nologin`, home `/var/lib/greeter`, and the `video` and `render` groups.
+
+4. Packages:
+
+```text
+$ rpm -q cage gtkgreet greetd agreety gdm
+cage-0.2.0-100.hum1.x86_64
+gtkgreet-0.8-100.hum1.x86_64
+greetd-0.10.3-100.hum1.x86_64
+agreety-0.10.3-100.hum1.x86_64
+gdm-51.0-2.hum1.bfin.x86_64
+```
+
+5. Login manager state:
+
+```text
+$ systemctl is-enabled gdm.service greetd.service display-manager.service
+disabled
+enabled
+alias
+$ readlink -f /etc/systemd/system/display-manager.service
+/usr/lib/systemd/system/greetd.service
+```
+
+`display-manager.service` reports `alias` because it is an alias. The `readlink -f` result is the authoritative check.
+
+6. greetd config check:
+
+```text
+$ timeout 5 greetd --config /etc/greetd/config.toml
+error: unable to start greeter: terminal: unable to open: ENOENT: No such file or directory
+error: unable to reset VT: terminal: unable to open: ENOENT: No such file or directory
+terminal: unable to open: ENOENT: No such file or directory
+```
+
+The old `configured default session user 'greeter' not found` error is gone. The remaining failure is the expected missing terminal in a container with no VT. No session started and no greeter rendered. The check ran under `timeout 5` and did not enable a service or start a session.
+
+7. Headless suite:
+
+```text
+Host checks: 5 passed, 0 failed
+Scenarios:   4 passed, 0 failed
+OVERALL: PASS
+```
+
+The suite covers the 226-package contract, the image verifier, boot, Xwayland input, clipboard, screenshot, idle lock, and session autostart. The boot scenario passed all 8 checks, including the first frame and the 1280x800 screenshot. The raw log is `build/logs/u8c-headless.log`. The pixman limits still apply. ScreenCast is not claimed. A real seat, keyboard, and mouse are not exercised.
+
+### What is not proven
+
+No seat, no DRM, and no GL renderer were available. The greeter did not render and no login was attempted. The headless suite runs DEsk under pixman, not under cage and gtkgreet. The config check proves that greetd parses the new config and finds the greeter account, not that the greeter draws or that a session starts. The login test is still owed on a GL/DRM host. The test should boot the image, confirm the greeter renders, log in, confirm the DEsk session starts, and test windows, clipboard, screenshot, idle lock, and the agreety fallback on a spare VT.
+
+### Rollback
+
+1. Restore the config backup. The image build did not create a config backup, so take one before a future runtime switch:
+
+```text
+cp -a /etc/greetd/config.toml /etc/greetd/config.toml.bak
+```
+
+2. Put GDM back as the display manager:
+
+```text
+systemctl disable greetd.service
+systemctl enable gdm.service
+```
+
+3. Reboot.
+
+GDM stays installed, so rollback is one command plus the config restore and reboot. If the greeter never appears and there is no working session, switch to a console VT, log in as a sudo-capable user or from a rescue medium, and repeat step 2. The root account is locked, so a rescue medium or a sudo-capable user is required for console recovery.
+
+### Deviations and notes
+
+- The task's file list named `packaging/meja-packages.Containerfile` for the label change and did not name the main `Containerfile`. The main Containerfile had to change to perform the image switch and to fail the build if the alias points at GDM. It is committed with the switch.
+- The headless suite had a hardcoded 225-package expectation. It was updated to 226 because the manifest changed. That is a test-harness update, not a runtime change.
+- The Meja snapshot refresh adds cage and grows from 1187 to 1188 names. The Utah TSV is unchanged because cage is not a Utah contract row. `python3 scripts/utah-parity.py --check` and `./scripts/test-utah-parity.sh` pass with 444 contract rows, 382 runtime rows, and 146 gaps. The UTAH-PARITY.md table cites the new image ID and 1188 packages.
+- Cage 0.2.0 is older than the newest upstream release. It is the newest release that builds against the Meja wlroots 0.18 stack. The later releases would require wlroots 0.19 or 0.20.
+- The greetd RPM's `%post` creates the account only when the package is installed or upgraded. A host that already has a `greeter` account with a different home or shell keeps that account. The image build started without the account, so the image has the intended account.
+- No RPM, `repo/repodata`, or build log was committed. The RPMs and the OCI are build output.

@@ -1,6 +1,6 @@
-# Meja image: localhost/meja:test (image ID f84ed7707bbd4ead70ff1b7960c0e98d274ce0992de16dcf569518f8c0db3b97).
-# Captured 2026-12-05 with rpm -qa --qf '%{NAME}\n'.
-# 1187 packages.
+# Meja image: localhost/meja:test (image ID ba5972796c1a179ee77cd3e21eea719bd63a3c0c2ea5d6e61722b4c84d980794).
+# Captured 2026-12-06 with rpm -qa --qf '%{NAME}\n'.
+# 1188 packages.
 ModemManager
 ModemManager-glib
 NetworkManager
@@ -87,6 +87,7 @@ ca-certificates
 cairo
 cairo-gobject
 capstone
+cage
 catatonit
 cdparanoia-libs
 checkpolicy

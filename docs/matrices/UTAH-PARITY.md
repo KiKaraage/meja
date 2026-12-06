@@ -46,7 +46,7 @@ The measurements are snapshots, not a live query. They are reproducible with the
 
 | Item | Source | Count |
 | --- | --- | ---: |
-| Meja runtime image | `localhost/meja:test`, image ID `f84ed7707bbd` | 1187 packages |
+| Meja runtime image | `localhost/meja:test`, image ID `ba5972796c1a` | 1188 packages |
 | Utah runtime image | `ghcr.io/projectbluefin/utah:testing@sha256:dca043cffd1fd97646cc609916369539cad0ea39309e4c9de7ca937fb621ba02` | 1,544 packages |
 | Shared package names | set intersection | 1142 |
 | Utah-only package names | set difference | 402 |
@@ -426,7 +426,7 @@ Open questions for the owner:
 The checked-in snapshots are:
 
 - `docs/matrices/utah-rpms.txt`: the Utah image package list, 1,544 names.
-- `docs/matrices/meja-rpms.txt`: the Meja image package list, 1187 names.
+- `docs/matrices/meja-rpms.txt`: the Meja image package list, 1188 names.
 - `docs/matrices/utah-parity.tsv`: the 444-row contract matrix.
 
 Regenerate the TSV with:

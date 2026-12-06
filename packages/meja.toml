@@ -1,10 +1,10 @@
 # Meja package overlay.
 #
 # The base manifest owns the bootable base. This file owns the DEsk desktop
-# and the runtime it needs. The built packages (libseat, wlroots0.18, desk,
-# xdg-desktop-portal-wlr) come from the local meja repository; the rest come
-# from Hummingbird and the pinned utah-packages factory, exactly as the Utah
-# image composes them.
+# and the runtime it needs. The built packages (libseat, wlroots0.18, cage,
+# desk, xdg-desktop-portal-wlr) come from the local meja repository; the
+# rest come from Hummingbird and the pinned utah-packages factory, exactly
+# as the Utah image composes them.
 #
 # Sections:
 #   [desk]        DEsk, wlroots 0.18, the desktop runtime and its apps
@@ -319,6 +319,8 @@ packages = [
     "agreety",
     # gtkgreet is the GTK greeter that draws the login screen.
     "gtkgreet",
+    # cage is the minimal Wayland compositor that runs the GTK greeter.
+    "cage",
 ]
 
 [swap]

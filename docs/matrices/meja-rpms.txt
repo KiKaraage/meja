@@ -1,6 +1,6 @@
-# Meja image: localhost/meja:test (image ID 9bb79e15355c0baa7ee78cf62155578e53a3d13a4d8fabada3845b3abbd050fe).
+# Meja image: localhost/meja:test (image ID f84ed7707bbd4ead70ff1b7960c0e98d274ce0992de16dcf569518f8c0db3b97).
 # Captured 2026-12-05 with rpm -qa --qf '%{NAME}\n'.
-# 1184 packages.
+# 1187 packages.
 ModemManager
 ModemManager-glib
 NetworkManager
@@ -26,6 +26,7 @@ adwaita-icon-theme
 adwaita-icon-theme-legacy
 adwaita-mono-fonts
 adwaita-sans-fonts
+agreety
 alsa-firmware
 alsa-lib
 alsa-sof-firmware
@@ -299,6 +300,7 @@ gpgmepp
 gpm-libs
 graphene
 graphite2
+greetd
 grep
 grim
 groff-base
@@ -324,6 +326,7 @@ gtk-update-icon-cache
 gtk2
 gtk3
 gtk4
+gtkgreet
 gupnp
 gupnp-av
 gupnp-dlna

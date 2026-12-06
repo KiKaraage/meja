@@ -1689,3 +1689,66 @@ The test disk, kernel, initramfs, and logs are under `build/` and are not commit
 ### Rebuild after the fix
 
 The image was rebuilt after the PAM password-stack fix. The new image is `8ce6ec9c096e`, the contract is still 231 packages with 0 unavailable, and the headless suite passes (5/5 host, 4/4 scenarios, log `build/logs/headless-oo7-bootfix.log`). The spare disk was rebuilt from that image and booted again. The booted `/etc/pam.d/login` and `/etc/pam.d/greetd` each carry the auth, session, and password lines. Wrong-password rejection and the console login still pass. `oo7-cli store` and `lookup` with an explicit secret still work, and `oo7-cli -s PASSWORD migrate FILE` migrates the one-item gnome-keyring fixture with `rc=0` while a wrong secret returns `Incorrect secret or corrupted keyring data`. The automatic unlock still fails in the plain login sequence, because the helper and daemon ordering did not change.
+
+## 32. greetd start, the oo7 login helper, and password change on a real boot
+
+Date: 2026-12-06 (UTC). Scope: fix the two blockers that section 31 left open, plus two defects the same boots exposed, and prove them on a QEMU TCG spare disk with a real kernel and systemd. The method is the same as section 31: a 14 GiB ext4 disk from the image rootfs, booted with `-kernel` and the serial console on `ttyS0`. The image is `505185388c8a`, built after every change. The pre-oo7 image tag `localhost/meja:pre-oo7` (`3d721ee08215`) is unchanged.
+
+### Blocker 1: greetd did not start
+
+The unit was not the problem. `/usr/lib/systemd/system/greetd.service` is correct and its only install entry is `Alias=display-manager.service`. The problem was the first-boot preset pass. An image is built without a running systemd, so the build's `systemctl enable greetd.service` only wrote `/etc/systemd/system/display-manager.service`. On the first boot PID 1 logged `Applying preset policy`, then `Removed '/etc/systemd/system/display-manager.service'`, then `Populated /etc with preset unit settings`. `99-default-disable.preset` disables every unit that no earlier preset enables, and preset files are read in name order with the first match winning. Nothing enabled greetd, so the alias was removed and greetd stayed disabled. cups and bluetooth lost their enablement in the same pass.
+
+The fix is `packages/meja.preset`, installed as `/usr/lib/systemd/system-preset/50-meja.preset`, with `enable greetd.service`, `enable cups.service`, and `enable bluetooth.service`. The number must sort before `90-default.preset` and `99-default-disable.preset`, because the first match wins. The Containerfile now uses `systemctl preset` instead of `systemctl enable` and fails the build unless the display-manager alias resolves to greetd, `greetd` is enabled, and the greeter command is the expected one. This is recorded as D28. The same change also covers cups and bluetooth, which the first boot had been turning off silently.
+
+In a container, removing the three symlinks and running `systemctl preset greetd.service` recreates `display-manager.service -> greetd.service`, `multi-user.target.wants/cups.service`, and `bluetooth.target.wants/bluetooth.service`. On the booted spare disk, `systemctl is-enabled greetd` is `enabled` and `systemctl status greetd` is `active (running)`.
+
+### The greeter command had a real argument defect
+
+The greeter never reached the compositor even after the start fix. The `greetd` unit started `cage gtkgreet --command desk-session`. cage 0.2.0 parses options until `--`, so it read the greeter's `--command` as its own and stopped with `cage: invalid option -- '-'` before any graphical code ran. `/etc/greetd/config.toml` in `packaging/greetd.spec` now writes `command = "cage -- gtkgreet --command desk-session"`. On the spare disk the configured form now gets past getopt and stops in the seat layer when run by hand outside greetd, and under greetd the greeter runs with a real seat.
+
+This boot did more than the contract asked. Under TCG with the bochs DRM device, `loginctl` shows session `c1`, user `greeter`, seat `seat0`, and `cage -- gtkgreet --command desk-session` (PID 437) with `gtkgreet --command desk-session` (PID 515). A grim capture through the greeter's Wayland socket produced a real 1280x800 screenshot of the gtkgreet login screen with the username field, the `desk-session` selector, and the Log in button. The capture is `build/logs/greeter-e2e.png`. So the graphical greeter renders on this host; what is still missing is a human at a display and a login through it, not a GL device.
+
+### Blocker 2: the PAM unlock race
+
+Section 31 saw the daemon start after the PAM session hook and fail to unlock. There were two causes, and the first one was found by reading the upstream history.
+
+The pinned `pam_oo7` from oo7 `0.7.0~beta^1.e91b98a` starts `oo7-daemon-login` inside login's session, with the console as its controlling terminal. When login hands the terminal to the user's shell, the hangup sends SIGHUP and the helper dies before `oo7-daemon` connects to collect the secret. Upstream fixed this in `e55a1b1` ("pam: Detach the login helper from the login's terminal"), which is after the pinned commit: the fork child calls `setsid()` and ignores SIGHUP before `execve`. The helper now logs `Starting oo7-daemon-login` and `Listening on /run/user/1000/oo7-daemon-login.sock` at the session hook, survives the terminal hangup, and the daemon logs `Secret delivered to daemon` about a second later.
+
+Meja now rebuilds only the PAM module from the same pinned commit with that fix, as `pam_oo7-0.7.0~beta^1.e91b98a-100.hum1`. `packaging/pam_oo7.spec` and `packaging/pam_oo7-detach-login-helper.patch` hold the rebuild; `packaging/build.sh` fetches the GitHub archive with its SHA-256 and vendors the workspace crates in `%prep`. Release 100 makes `meja-local` win over the factory copy. The daemon, CLI, and portal stay at the factory `-1.hum1.bfin` build; the socket protocol did not change. This is recorded as D29.
+
+The second cause was daemon timing. The `oo7-daemon` user unit has `[Install] WantedBy=default.target`, but the RPM postinstall cannot enable a user unit without a user manager, so an image build leaves it disabled and the daemon started only on the first D-Bus client request. The Containerfile now runs `systemctl --global enable oo7-daemon.service`, and the build checks the user wants link. The daemon then starts at session start and collects the helper's secret immediately.
+
+Measured on the final boot, plain console login as `mejat`: the helper starts at 19:07:33, the daemon logs `Connected to login helper` at 19:07:34.753, `Received login secret from helper` at 19:07:34.763, and `Unlocked keyring 'login'` at 19:07:37.2. With no password and only `DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus`, `oo7-cli lookup meja.migrate.test=1` returns the migrated legacy secret and `locked = false`. The old password no longer decrypts it. This is the plain login sequence, with no manual helper start.
+
+### Defect 3: password change did not reach pam_oo7
+
+`passwd(1)` reads only `/etc/pam.d/passwd`, and that file does not include `/etc/pam.d/login` or `/etc/pam.d/greetd`. The password stack was wired into the wrong two files, so a login password change never reached the module and the keyrings stayed encrypted with the old password. On the contaminated earlier boot the new password could not decrypt the keyring afterwards.
+
+`scripts/oo7-configure` now adds `password optional pam_oo7.so` to `/etc/pam.d/passwd` and checks it, and the build asserts the line. The module still stays out of `system-auth`, so sudo never receives the payload. The clean end-to-end run changed the password from `mejat3st` to `Zebra-Quilt-90`, the daemon logged `Successfully changed password for collection: /org/freedesktop/secrets/collection/login` and `changed password for 1 collection(s)`, then a reboot and a login with the new password auto-unlocked the migrated keyring and the old password returned nothing.
+
+One limit remains in the upstream daemon. When more than one keyring exists and a keyring is locked with a secret the module was not given, the daemon skips it with `Failed to unlock collection ... with old password`. The clean run had one keyring and changed it. A boot where a second keyring had been created earlier with a different secret left that second keyring on the old secret. Re-encrypting every keyring needs the daemon to try the old secret per keyring, which the pinned build only does when the keyring is locked and the old secret matches.
+
+### Verified in the final boot
+
+- systemd 261.2 is PID 1. The only failed unit is `bootloader-update.service`, expected on a disk that is not a bootc deployment.
+- greetd is enabled and active. The greeter renders and the screenshot exists (above).
+- Wrong password for `mejat` returns `Login incorrect` and the prompt returns.
+- The correct password logs in. Audit shows `PAM:authentication grantors=pam_unix,pam_oo7` and `PAM:session_open ... pam_oo7` for `terminal=/dev/ttyS0`.
+- Automatic unlock works with no password and no manual helper start.
+- `oo7-cli store`, `lookup`, and `list` with an explicit secret still work. The gnome-keyring `login.keyring` fixture migrates and the item reads back with the login secret.
+- Password change re-encrypts the login keyring, and the new password unlocks it at the next login.
+- The PAM files carry three `pam_oo7` lines each in `/etc/pam.d/login` and `/etc/pam.d/greetd`, one in `/etc/pam.d/passwd`, and none in `/etc/pam.d/system-auth`.
+
+### Checks
+
+`python3 scripts/verify-rpm-contract.py --check` and `python3 scripts/install-packages.py --check` both report 231 packages and 0 unavailable. `./scripts/test-utah-parity.sh` passes at 444 rows. `./scripts/test-headless.sh` passes (5/5 host, 4/4 scenarios, log `build/logs/headless-final.log`) against `505185388c8a`.
+
+### Still owed
+
+- A human login through the greeter at a real display, and first-user setup. The screen renders; the capture is not a login.
+- A portal Secret read with a real app id.
+- A bootc-deployed disk, the bootloader, and a real bootc update.
+- Rollback. The `meja:pre-oo7` tag is kept, but a live rollback was not run.
+- Re-encryption of a second keyring that holds a different secret, as noted above.
+
+The test disk, kernel, and initramfs are under `build/` and are not committed. The evidence logs are `build/logs/boot-console7.log` to `build/logs/boot-console15.log`, `build/logs/journal-e2e.log`, `build/logs/verify-unlock-clean.log`, and `build/logs/greeter-e2e.png`.

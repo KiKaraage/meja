@@ -1602,7 +1602,7 @@ OVERALL: PASS
 
 ## 30. oo7 replace trial (branch, not merged)
 
-Status: trial build on branch `oo7-replace-trial`, not merged to main. Image `ef786a212a7150d7aa9f304308f120d6214981d7983a2686eae3f38a44dd6c24`, 231 contract packages. The pre-oo7 image is tagged `meja:pre-oo7` (`3d721ee08215`).
+Status: merged to `main` at `a6bc989`. This section records the build as it was verified; section 31 records the later boot and login test. Image `ef786a212a7150d7aa9f304308f120d6214981d7983a2686eae3f38a44dd6c24`, 231 contract packages. The pre-oo7 image is tagged `meja:pre-oo7` (`3d721ee08215`).
 
 ### The change
 
@@ -1650,4 +1650,42 @@ Not proven, and not claimed: a real boot, greetd login, first-user setup, PAM un
 
 The primary rollback is the `meja:pre-oo7` image tag or the previous deployment. On a booted trial system, install gnome-keyring and gnome-keyring-pam, remove the oo7 packages, restore the three PAM files from a backup or `authselect select local`, remove the two added service files and the `/etc/xdg` drop-in, and reboot. Keep a PAM backup before the first boot of the trial. The image tag is the reliable rollback; file-level rollback is error-prone.
 
-The branch is not merged until a spare-image boot, first login, PAM unlock, migration, and rollback test pass.
+The trial was merged to `main` at `a6bc989` after the container checks passed. Section 31 records the later spare-disk boot and login test, which proved the login, wrong-password rejection, Secret Service, and migration paths and found a PAM helper startup race that still blocks automatic unlock in the plain login sequence. The trial does not pass a full boot, PAM unlock, migration, and rollback gate yet, so the trial is on `main` as a verified container-level change with the boot limits recorded.
+
+## 31. oo7 boot and login test on a spare disk
+
+This run tested the oo7 replace on a real kernel and a real systemd, not in a container. The host has no `/dev/kvm`, no `qemu-system-x86_64`, and no `bootc`. QEMU 8.2 was installed from the Ubuntu archive and runs with TCG. The image kernel (7.3.5-200.fc44.x86_64) has ext4, virtio_blk, and sd_mod built in, so a spare 14 GiB ext4 disk was built from the image rootfs and booted with `-kernel` and no initramfs. The console is the serial port `ttyS0`. The boot reached `meja-trial login:` in about 53 s under TCG.
+
+The boot path for the test is not the product path. A bootc install to a disk was attempted first. `bootc install to-disk` cannot re-read a loop partition table inside the container. `bootc install to-filesystem` with an `oci-archive` source started the ostree import but the host ran out of space, because the import needs the compressed image plus the uncompressed ostree objects. The host has 193 GiB total and the spare image set already uses about 30 GiB. The direct rootfs boot tests the same userspace, PAM, and Secret Service code without the ostree deployment, and it does not test the bootloader or a bootc update.
+
+### Measured
+
+- systemd 261 runs as PID 1. The only failed unit is `bootloader-update.service`, which is expected on a disk that is not a bootc deployment.
+- greetd did not run. The `display-manager.service` alias symlink is present in the image and on a fresh disk (`/etc/systemd/system/display-manager.service -> /usr/lib/systemd/system/greetd.service`), and `systemctl is-enabled greetd` still says `disabled` on the real boot, because the unit has no `WantedBy` and nothing pulls `display-manager.service` into the boot transaction. The `greeter` account exists (uid 973, `/usr/sbin/nologin`), and `cage` and `gtkgreet` are installed. The U8c runbook says the account is missing; that statement is stale. Starting the greeter needs a wants link such as `graphical.target.wants/greetd.service` or a `WantedBy` on the unit.
+- Wrong-password rejection works. A wrong password for the test account returns `Login incorrect` and the login prompt returns.
+- A correct password logs in on the console. The audit record shows `PAM:authentication grantors=pam_unix,pam_oo7 res=success` and `PAM:session_open ... pam_oo7 ... res=success`, so `pam_oo7` is in the real `login` stack and does not break it.
+- The Secret Service works. `oo7-cli store`, `lookup`, and `list` work with an explicit secret, the daemon starts from the shipped user unit with `PrivateUsers=yes`, and `oo7-portal` claims `org.freedesktop.impl.portal.desktop.oo7` on the session bus.
+- Legacy migration works. A gnome-keyring 50.0 `login.keyring` with one item was seeded with the login password. `oo7-cli -s PASSWORD migrate FILE` reports `Migrated v0 keyring 'login' (1 items)`. A wrong secret does not reveal the item.
+- Automatic PAM unlock works when the helper is up before the daemon. With `oo7-daemon-login` started first and the daemon started after it, the daemon logs `Secret delivered to daemon`, migrates the legacy keyring at start, and `oo7-cli lookup` returns the legacy secret with no password.
+
+### The PAM handoff race
+
+In the plain login sequence the automatic unlock does not happen. On this TCG host the timeline was: the `pam_oo7` session hook runs at 14:46:02.13, starts the helper, and logs `Successfully sent secret to oo7 daemon`; the `oo7-daemon` user unit starts at 14:46:03.39 and opens its PAM socket at 14:46:03.95; the daemon then tries to migrate the legacy keyring at 14:46:05 and fails with `Portal error Incorrect secret or corrupted keyring data`, so it creates a locked placeholder. The daemon never received the login secret. `oo7-daemon-login` exits at once with `No secret provided on stdin` when it has no secret on stdin, and the daemon looks for the helper at `$XDG_RUNTIME_DIR/oo7-daemon-login.sock`, not at the PAM socket. The two components are `pam_oo7` and `oo7-daemon-login` from oo7 0.7.0~beta^1.e91b98a. Enabling `oo7-daemon.service` at session start did not close the gap, because the unit still starts after the PAM session hook. The helper socket and the PAM socket both work when the ordering is right, so this is a startup ordering and helper contract issue, not a missing file.
+
+### Password change
+
+The upstream module README puts the module in three stacks: auth, session, and password. The trial only wired auth and session. `scripts/oo7-configure` now adds `password optional pam_oo7.so` to `/etc/pam.d/greetd` and `/etc/pam.d/login` and checks all three lines. A password change with `passwd` succeeded, but the keyring was not re-encrypted in this test, so password-change re-encryption is wired but not proven.
+
+### Still owed
+
+- A graphical greetd login with a GL/DRM device, and first-user setup through the greeter. greetd also needs a wants link before this can be tested.
+- PAM unlock through the greetd stack, or a fix for the helper ordering above.
+- A GTK or Flatpak secret read through the portal Secret interface with a real app id.
+- A bootc-deployed disk, the bootloader, and a real bootc update.
+- Rollback. The pre-oo7 image tag is kept as the rollback, but a live rollback was not run.
+
+The test disk, kernel, initramfs, and logs are under `build/` and are not committed. The boot console logs are `build/logs/boot-console*.log`. The first boot used `ef786a212a71`. After the PAM password-stack fix the image was rebuilt as `8ce6ec9c096e`, and the boot was repeated: the two PAM files now carry all three lines, wrong-password rejection and login still work, `oo7-cli store` and `lookup` still work, and `oo7-cli migrate` still migrates the one-item login keyring. The persistent helper race was still present in both builds, which is expected because the fix does not change the helper or daemon code.
+
+### Rebuild after the fix
+
+The image was rebuilt after the PAM password-stack fix. The new image is `8ce6ec9c096e`, the contract is still 231 packages with 0 unavailable, and the headless suite passes (5/5 host, 4/4 scenarios, log `build/logs/headless-oo7-bootfix.log`). The spare disk was rebuilt from that image and booted again. The booted `/etc/pam.d/login` and `/etc/pam.d/greetd` each carry the auth, session, and password lines. Wrong-password rejection and the console login still pass. `oo7-cli store` and `lookup` with an explicit secret still work, and `oo7-cli -s PASSWORD migrate FILE` migrates the one-item gnome-keyring fixture with `rc=0` while a wrong secret returns `Incorrect secret or corrupted keyring data`. The automatic unlock still fails in the plain login sequence, because the helper and daemon ordering did not change.

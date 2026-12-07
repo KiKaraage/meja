@@ -168,6 +168,8 @@ Three packages are P1 and are closed by batch 1. Batch 1 added `cryptsetup`, `ve
 
 Six names are P1. Five are present from batch 1: `thermald`, `lm_sensors`, `pciutils`, `sysstat`, and `powertop`. `power-profiles-daemon` remains a gap because the image ships `tuned-ppd`, which provides `ppd-service`, and the two packages conflict.
 
+Decision: keep `tuned-ppd`. It provides `ppd-service`, so the image already has a working power-profiles interface. `power-profiles-daemon` stays out because the two packages conflict. This gap is a deliberate trade-off, not a missing interface. The TSV row stays a gap, so the parity count remains honest at 1 P1. Do not add `power-profiles-daemon` to close it without first removing `tuned-ppd`.
+
 `lm_sensors`, `pciutils`, `power-profiles-daemon`, `powertop`, `sysstat`, `thermald`.
 
 ### Containers

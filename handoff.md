@@ -10,6 +10,7 @@ Status: 2026-12-07. Image `21ade72b6093`, 250 contract packages, 0 unavailable. 
 - Headless suite: 92 checks, 16 stubs, full pass. See `docs/headless-suite-map.md` and `docs/headless-testing.md`.
 - Walkthrough: `docs/walkthrough.md`, the TSV, 16 frames, the manifest, the tool, and the skills. Corrected to 16 kept and 4 not-captured as `2e69366`. Re-captured from `21ade72b6093` on 2026-12-07: `capture` produced 15 frames with `fail=0`, `build` copied the greeter for 16 docs frames, and `check` and `freshness` report 16/16 current. The TSV now records the producer output size (`size`) and the preview input size (`in_size`) separately. The contact-sheet outputs are calendar 20480x5400, agenda 10240x6400, memo 17280x3200, book 10240x6400, lock 10240x2700, and boot 10240x800; the inputs are 5120x1800, 5120x3200, 5760x1600, 5120x3200, 5120x1800, and 5120x800. The clock, drawer, on-screen keyboard, and ScreenCast remain not-captured.
 - Flathub is the only and default system remote (`2f78f96`).
+- Power profiles: the decision is to keep `tuned-ppd`. The image ships `tuned-ppd`, which provides `ppd-service`. `power-profiles-daemon` is not installed because the two packages conflict. The parity P1 gap for `power-profiles-daemon` is a deliberate trade-off, not a missing interface.
 
 ## Open items
 
@@ -21,14 +22,13 @@ Status: 2026-12-07. Image `21ade72b6093`, 250 contract packages, 0 unavailable. 
 - An IBus functional test and the first language list. This needs a GL/DRM host, a session, and a real keyboard.
 - Hardware QA for fingerprint, TPM, smartcard, FIDO2, printing, scanning, audio, and firmware.
 - The X11-to-Wayland clipboard bridge. A manual X11 read returned `NO_SELECTION`; it is unresolved.
-- The `power-profiles-daemon` versus tuned-ppd decision. tuned-ppd provides `ppd-service` and the two conflict.
 - Password-change re-encryption for a second keyring that holds a different secret.
 
 Open questions: the first IBus language list; the Flatpak VMM app and permissions; the Flatpak app set and remote policy; and the PipeWire migration trigger.
 
 ## Utah parity
 
-The full matrix and component table are in `docs/matrices/UTAH-PARITY.md` and `docs/matrices/utah-parity.tsv`. The runtime has 382 rows, 241 present, and 141 gaps (1 P1, 122 P2, 18 P3). The P1 gap is `power-profiles-daemon`, which conflicts with `tuned-ppd`. The main P2 areas are networking (22), power (22), configuration and service files (22), command-line tools (13), file systems (10), virtual machines (6), audio (6), base and boot (6), desktop integration (5), printing (5), security (2), device support (2), and input (1). GNOME has 46 rows, 3 present, and 43 gaps. Build tooling has 10 rows, 1 present, and 9 gaps. Five installer names are documented unavailable. Containers, firmware, and fonts are complete.
+The full matrix and component table are in `docs/matrices/UTAH-PARITY.md` and `docs/matrices/utah-parity.tsv`. The runtime has 382 rows, 241 present, and 141 gaps (1 P1, 122 P2, 18 P3). The P1 gap is `power-profiles-daemon`, which conflicts with `tuned-ppd`. That single P1 gap is a deliberate trade-off: the image keeps `tuned-ppd`, and the matrix count stays honest at 1 P1. The main P2 areas are networking (22), power (22), configuration and service files (22), command-line tools (13), file systems (10), virtual machines (6), audio (6), base and boot (6), desktop integration (5), printing (5), security (2), device support (2), and input (1). GNOME has 46 rows, 3 present, and 43 gaps. Build tooling has 10 rows, 1 present, and 9 gaps. Five installer names are documented unavailable. Containers, firmware, and fonts are complete.
 
 ## Key commands
 

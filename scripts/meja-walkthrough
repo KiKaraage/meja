@@ -6,7 +6,7 @@
 #   scripts/meja-walkthrough build [--staging DIR] [--dest DIR]
 #   scripts/meja-walkthrough page  [--dest DIR]
 #   scripts/meja-walkthrough check
-#   scripts/meja-walkthrough freshness [--expect-image ID] [--expect-tree T]
+#   scripts/meja-walkthrough freshness [--expect-image ID] [--expect-inputs H]
 #
 # docs/walkthrough.tsv lists each feature: an id, its section, title,
 # caption, and the capture that produces its frame. Frames are made with
@@ -16,7 +16,7 @@
 # and docs/walkthrough/manifest.json, then writes the page. `page` writes
 # markdown only. `check` checks the page, the frame hashes, and the sizes.
 # `freshness` is CURRENT only when the checked-in bytes match the manifest
-# hashes AND the manifest records the expected image ID and repo tree hash.
+# hashes AND the manifest records the expected image ID and capture input hash.
 # Without a manifest every frame is STALE.
 #
 # Simplifications versus the tuna reference, stated in docs/walkthrough.md:
@@ -65,13 +65,13 @@ compositor, or a short live `desk --headless` session captured with
 `grim`. No seat, keyboard, or GPU is needed. Rebuild the frames with
 `scripts/meja-walkthrough build`. The list of features lives in
 `docs/walkthrough.tsv`. Run `scripts/meja-walkthrough freshness` to check
-that the frames on disk match the pinned image and repo tree.
+that the frames on disk match the pinned image and capture inputs.
 
 ## Proven in the Meja image
 
 The frames below are captured from the pinned image. Each one is listed in
 `docs/walkthrough.tsv` with the producer that made it. The manifest records
-the frame hashes, the image ID, and the repo tree hash of the capture run.
+the frame hashes, the image ID, and the capture input hash of the capture run.
 
 HEAD
         rows | awk -F '\t' '
@@ -150,7 +150,7 @@ for r in man:
 rec = {
     "generated_by": "scripts/meja-walkthrough build",
     "image": image_id,
-    "repo_tree": tree,
+    "capture_inputs": tree,
     "width": 900,
     "frames": frames,
 }
@@ -161,13 +161,20 @@ print("meja-walkthrough: wrote %d frames to %s/manifest.json" % (len(frames), im
 MANIFEST
 }
 
+capture_input_hash() {
+    # Identity of the walkthrough definition, not of the whole repo. Changing
+    # docs or skills must not invalidate captured frames. Changing what a
+    # frame means must do so.
+    cat "$MANIFEST" "$CAPTURE" "$CAPTURE_MANIFEST"         | sha256sum | awk '{print $1}'
+}
+
 capture() {
     write_capture_manifest
     local image_id
     image_id="$(podman image inspect "$IMAGE" --format '{{.Id}}' 2>/dev/null)" \
         || { echo "meja-walkthrough: image $IMAGE not found" >&2; exit 1; }
     local tree
-    tree="$(git -C "$ROOT" rev-parse 'HEAD^{tree}')"
+    tree="$(capture_input_hash)"
 
     mkdir -p "$STAGING" "$LOGDIR" "$CACHE"
     local log="$LOGDIR/walkthrough-capture.log"
@@ -342,11 +349,11 @@ CHECK
 }
 
 freshness() {
-    local expect_image="" expect_tree=""
+    local expect_image="" expect_inputs=""
     while [ "$#" -gt 0 ]; do
         case "$1" in
             --expect-image) expect_image=$2; shift 2 ;;
-            --expect-tree) expect_tree=$2; shift 2 ;;
+            --expect-inputs) expect_inputs=$2; shift 2 ;;
             *) echo "meja-walkthrough: unknown freshness argument $1" >&2; exit 1 ;;
         esac
     done
@@ -355,17 +362,17 @@ freshness() {
             expect_image="$(podman image inspect "$IMAGE" --format '{{.Id}}')"
         fi
     fi
-    if [ -z "$expect_tree" ]; then
-        expect_tree="$(git -C "$ROOT" rev-parse 'HEAD^{tree}' 2>/dev/null || true)"
+    if [ -z "$expect_inputs" ]; then
+        expect_inputs="$(capture_input_hash)"
     fi
     DESTDIR="$DEST" MANIFEST_TSV="$MANIFEST" EXPECT_IMAGE="$expect_image" \
-        EXPECT_TREE="$expect_tree" python3 - <<'FRESH'
+        EXPECT_INPUTS="$expect_inputs" python3 - <<'FRESH'
 import hashlib, json, os, sys
 dest = os.environ["DESTDIR"]
 images = os.path.join(dest, "walkthrough")
 manifest_path = os.path.join(images, "manifest.json")
 expect_image = os.environ.get("EXPECT_IMAGE") or ""
-expect_tree = os.environ.get("EXPECT_TREE") or ""
+expect_inputs = os.environ.get("EXPECT_INPUTS") or ""
 def rows(path):
     out = []
     with open(path, encoding="utf-8") as fh:
@@ -382,19 +389,19 @@ if not os.path.isfile(manifest_path):
 rec = json.load(open(manifest_path))
 frames = rec.get("frames", {})
 image_ok = bool(rec.get("image")) and (not expect_image or rec["image"] == expect_image)
-tree_ok = bool(rec.get("repo_tree")) and (not expect_tree or rec["repo_tree"] == expect_tree)
-print("meja-walkthrough: manifest image %s tree %s" % (str(rec.get("image"))[:12], str(rec.get("repo_tree"))[:12]))
-print("meja-walkthrough: expected image %s tree %s" % (
-    (expect_image[:12] if expect_image else "(any)"), (expect_tree[:12] if expect_tree else "(any)")))
+inputs_ok = bool(rec.get("capture_inputs")) and (not expect_inputs or rec["capture_inputs"] == expect_inputs)
+print("meja-walkthrough: manifest image %s inputs %s" % (str(rec.get("image"))[:12], str(rec.get("capture_inputs"))[:12]))
+print("meja-walkthrough: expected image %s inputs %s" % (
+    (expect_image[:12] if expect_image else "(any)"), (expect_inputs[:12] if expect_inputs else "(any)")))
 identity_note = ""
 if not rec.get("image"):
     identity_note = "no recorded image identity"
 elif not image_ok:
     identity_note = "recorded image %s != expected %s" % (rec["image"][:12], expect_image[:12])
-elif not rec.get("repo_tree"):
-    identity_note = "no recorded repo tree identity"
-elif not tree_ok:
-    identity_note = "recorded tree %s != expected %s" % (rec["repo_tree"][:12], expect_tree[:12])
+elif not rec.get("capture_inputs"):
+    identity_note = "no recorded capture input identity"
+elif not inputs_ok:
+    identity_note = "recorded inputs %s != expected %s" % (rec["capture_inputs"][:12], expect_inputs[:12])
 current = bad = 0
 for ident in want:
     p = os.path.join(images, ident + ".png")
@@ -408,7 +415,7 @@ for ident in want:
     elif hashlib.sha256(open(p, "rb").read()).hexdigest() != entry.get("sha256"):
         print("STALE   %s (hash mismatch)" % ident)
         bad += 1
-    elif not (image_ok and tree_ok):
+    elif not (image_ok and inputs_ok):
         print("STALE   %s (%s)" % (ident, identity_note))
         bad += 1
     else:

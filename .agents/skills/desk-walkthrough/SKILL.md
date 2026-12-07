@@ -21,8 +21,8 @@ Terms such as DEsk, Xwayland, ScreenCast, and linux-dmabuf are defined in `docs/
 
 - The page is `docs/walkthrough.md`. The feature list is `docs/walkthrough.tsv`.
 - Frames are PNG files in `docs/walkthrough/`, resized to 900 px wide.
-- `docs/walkthrough/manifest.json` records the SHA-256, byte count, and producer of each frame, plus the image ID and the repo tree hash of the capture run.
-- The manifest is the freshness pin. A frame is `CURRENT` only when the checked-in bytes match the recorded hash AND the recorded image ID and repo tree match the expected identity. Without a manifest every frame is `STALE`.
+- `docs/walkthrough/manifest.json` records the SHA-256, byte count, and producer of each frame, plus the image ID and the capture input hash of the capture run.
+- The manifest is the freshness pin. A frame is `CURRENT` only when the checked-in bytes match the recorded hash AND the recorded image ID and capture inputs match the expected identity. Without a manifest every frame is `STALE`.
 - The two producers are `desk-preview` (renders the desk assets with no compositor) and a short live `desk --headless` session captured with `grim`.
 - The spare-disk greeter frame is copied from `build/logs/greeter-e2e.png`. It is not produced by the automatic capture. It is a real capture from a QEMU TCG boot, but no human login is claimed.
 - Three entries are deliberately not captured: the drawer, the on-screen keyboard, and ScreenCast. Do not fake a frame for these.
@@ -112,6 +112,6 @@ All long commands go in a named tmux session with a log under `build/logs/`. Nev
 - The drawer, the on-screen keyboard, and ScreenCast have no frames. ScreenCast needs linux-dmabuf from a GL/DRM host.
 - A human graphical login, first-user setup, a portal app-id read, a bootc-deployed disk, and live rollback are not shown. Do not add frames for these until they are actually run.
 - The greeter frame proves that gtkgreet renders on the spare-disk boot. It is not a login.
-- There is no CI run id, no multi-stage artifact bundle, and no signed media receipt. The freshness pin is the image ID and the repo tree hash. This is the safe subset of the tuna pattern, documented in `docs/walkthrough.md`.
+- There is no CI run id, no multi-stage artifact bundle, and no signed media receipt. The freshness pin is the image ID and the capture input hash. This is the safe subset of the tuna pattern, documented in `docs/walkthrough.md`.
 
 See `docs/walkthrough.md`, `docs/walkthrough.tsv`, `docs/headless-testing.md`, and `AGENTS.md` for the rules.

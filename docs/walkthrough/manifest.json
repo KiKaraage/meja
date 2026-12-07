@@ -1,7 +1,6 @@
 {
   "generated_by": "scripts/meja-walkthrough build",
   "image": "505185388c8a596cd4e186ed282bb3947310b6c2bdfc9b0fd34c9c8d9eca5402",
-  "repo_tree": "4aa1d4fee5e3757aa7a4746bcc07efaf954693b5",
   "width": 900,
   "frames": {
     "desk": {
@@ -123,5 +122,7 @@
       "producer": "capture",
       "capture": "ok"
     }
-  }
+  },
+  "identity": "sha256 of docs/walkthrough.tsv, tests/walkthrough/capture.sh and tests/walkthrough/capture.tsv",
+  "capture_inputs": "5e480be553458ee5f5c40e67a183d0db45c5d267b75a35bd1ea4b845f17e6c10"
 }

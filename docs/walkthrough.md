@@ -7,13 +7,13 @@ compositor, or a short live `desk --headless` session captured with
 `grim`. No seat, keyboard, or GPU is needed. Rebuild the frames with
 `scripts/meja-walkthrough build`. The list of features lives in
 `docs/walkthrough.tsv`. Run `scripts/meja-walkthrough freshness` to check
-that the frames on disk match the pinned image and repo tree.
+that the frames on disk match the pinned image and capture inputs.
 
 ## Proven in the Meja image
 
 The frames below are captured from the pinned image. Each one is listed in
 `docs/walkthrough.tsv` with the producer that made it. The manifest records
-the frame hashes, the image ID, and the repo tree hash of the capture run.
+the frame hashes, the image ID, and the capture input hash of the capture run.
 
 
 ## Desk

@@ -1,119 +1,112 @@
 {
-  "generated_by": "meja-walkthrough build (manual frames; see walkthrough.tsv)",
+  "generated_by": "scripts/meja-walkthrough build",
   "image": "505185388c8a596cd4e186ed282bb3947310b6c2bdfc9b0fd34c9c8d9eca5402",
-  "repo_tree": "ab72c888243193b3f5daa306452fbd6ca90241a1",
+  "repo_tree": "4aa1d4fee5e3757aa7a4746bcc07efaf954693b5",
   "width": 900,
   "frames": {
     "desk": {
       "file": "walkthrough/desk.png",
-      "sha256": "d2cab33ad9f61a3b29850e0062a63e65bc2578ee7fe771da6ad403689895c44c",
-      "bytes": 502859,
-      "producer": "manual",
+      "sha256": "c4c9dbb8b3b95c97cc1a41927d81e9fb5e79f0fcc27aab2c65c828cf7d706262",
+      "bytes": 541624,
+      "producer": "capture",
       "capture": "ok"
     },
     "clock": {
       "file": "walkthrough/clock.png",
-      "sha256": "d2cab33ad9f61a3b29850e0062a63e65bc2578ee7fe771da6ad403689895c44c",
-      "bytes": 502859,
-      "producer": "manual",
+      "sha256": "c4c9dbb8b3b95c97cc1a41927d81e9fb5e79f0fcc27aab2c65c828cf7d706262",
+      "bytes": 541624,
+      "producer": "capture",
       "capture": "ok"
     },
     "calendar": {
       "file": "walkthrough/calendar.png",
-      "sha256": "794f2d63df2b5c723f1924f5f2b4dc2da741f5fdee70c3fa955dffa101b43b96",
-      "bytes": 171659,
-      "producer": "manual",
+      "sha256": "b42bda96ef6177e78e5041d6d759979740ada3a06d874481ec28d20bebc669b3",
+      "bytes": 96823,
+      "producer": "capture",
       "capture": "ok"
     },
     "agenda": {
       "file": "walkthrough/agenda.png",
-      "sha256": "386e2410c1942334c52ec42d825c7cd66904a6011ca3b5cb5e1acee705f715f1",
-      "bytes": 280445,
-      "producer": "manual",
+      "sha256": "b31850723b3ad463a339e548376a93a8c67a4545150bbdc6883d1c6fa755ddb1",
+      "bytes": 258067,
+      "producer": "capture",
       "capture": "ok"
     },
     "memo": {
       "file": "walkthrough/memo.png",
-      "sha256": "3b5653cb7e62306dbfca90ddf4528d2dd8b67f08a69be123196d0c55ecf21100",
-      "bytes": 85376,
-      "producer": "manual",
+      "sha256": "b6312f338972671aab8994ba12809aa2b9533dcca2d3dbe3bdf4a0ad45353814",
+      "bytes": 37957,
+      "producer": "capture",
       "capture": "ok"
     },
     "post": {
       "file": "walkthrough/post.png",
       "sha256": "a411e80d8e1924bba23bf2b4a4d7536d6e845efb3b2048a74eaed2cc030a29cb",
       "bytes": 599622,
-      "producer": "manual",
+      "producer": "capture",
       "capture": "ok"
     },
     "shelf": {
       "file": "walkthrough/shelf.png",
-      "sha256": "728317b764873c0fe67a27696f99bedb6bc42ce230866a15200518ade245cfc1",
-      "bytes": 640648,
-      "producer": "manual",
+      "sha256": "777d7e643f70ed350fae042f1315c16790d768fa86123e99bc602cad5a40fd7a",
+      "bytes": 640799,
+      "producer": "capture",
       "capture": "ok"
     },
     "book": {
       "file": "walkthrough/book.png",
-      "sha256": "199d52b7148e840dd7c470a295a8ff6c56b172e3985d175cbcf4571e4bbe726e",
-      "bytes": 267831,
-      "producer": "manual",
+      "sha256": "361ba6505859ce763a368833e23c1395b00b8691a919c5cf0d1f08a7f143d1ec",
+      "bytes": 248743,
+      "producer": "capture",
       "capture": "ok"
     },
     "console": {
       "file": "walkthrough/console.png",
-      "sha256": "09518170faeebedfe2f81f564605f7b5f790c63a1364bdcb67d927c21a512a21",
-      "bytes": 668554,
-      "producer": "manual",
+      "sha256": "f6b366121c0def6782d5d827af6658b8db10cfed7f1375d771aa37b146d605d8",
+      "bytes": 668657,
+      "producer": "capture",
       "capture": "ok"
     },
     "settings": {
       "file": "walkthrough/settings.png",
-      "sha256": "8573f6b290a26fdd555bae7c261ff3150e2bb1f94390356ec94e8ac9a3116653",
-      "bytes": 531428,
-      "producer": "manual",
+      "sha256": "120aa67de1182f7fd1317f432d46ade330ec10f4dd998ac95dec52b8720704c6",
+      "bytes": 526848,
+      "producer": "capture",
       "capture": "ok"
     },
     "calculator": {
       "file": "walkthrough/calculator.png",
-      "sha256": "1bff4bf58cdcb78b537b04dd425cf25df4bfef30a59d0bba684805fcc20bc189",
-      "bytes": 494794,
-      "producer": "manual",
+      "sha256": "7c30d780daae1820a9fcae644d0803291006c2233b8a8eeceaf3f780b41f7b3d",
+      "bytes": 515200,
+      "producer": "capture",
       "capture": "ok"
     },
     "notepad": {
       "file": "walkthrough/notepad.png",
-      "sha256": "cbffd12f0d54424205b395c27d9a4f18c385d60fdda11969cdb1811acb512abf",
-      "bytes": 551368,
-      "producer": "manual",
+      "sha256": "e8fb391fd89fb083d52c0b3f0cf4ef33906c186528fe8a1c8b6fc517d101ef5f",
+      "bytes": 453899,
+      "producer": "capture",
       "capture": "ok"
     },
     "index": {
       "file": "walkthrough/index.png",
-      "sha256": "90f7f3b22eb0cc9757174b25063a089d9244d21aed00eb1bc191058295729b0e",
-      "bytes": 642301,
-      "producer": "manual",
+      "sha256": "ab533a65e70711f13e0fa2393cba126b93c0c4e2248c519511212c68ce1aeda3",
+      "bytes": 608079,
+      "producer": "capture",
       "capture": "ok"
     },
     "lock": {
       "file": "walkthrough/lock.png",
-      "sha256": "a0543135572e61f486d4c74b81791a5c4d2551dd4b7804f99bf5c48e9fadfacb",
-      "bytes": 437605,
-      "producer": "manual",
+      "sha256": "f4589add0e377b408aa22bffcee7757c7f9010e603ff0aa150df4f709b12ff11",
+      "bytes": 335120,
+      "producer": "capture",
       "capture": "ok"
     },
     "boot": {
       "file": "walkthrough/boot.png",
-      "sha256": "48c82afff022124a5ba65df12b65d6ce22fadda5de62ba9e7e13af9dc843459b",
-      "bytes": 194102,
-      "producer": "manual",
-      "capture": "ok"
-    },
-    "x11": {
-      "file": "walkthrough/x11.png",
-      "sha256": "7900ddb22d78f2f3144272305c0931cd702e6ede8e78a88c59e3486d7389cf53",
-      "bytes": 485539,
-      "producer": "manual",
+      "sha256": "e352ec65bd8bcaf05c3bbeb4e8428f4060d645eca34dd4f2c10862133ac8015b",
+      "bytes": 89161,
+      "producer": "capture",
       "capture": "ok"
     },
     "greeter": {
@@ -121,6 +114,13 @@
       "sha256": "87c91b62f7469ab9cecc80cbd1b74cf7505ff6e5606e18b6fbde01776a862892",
       "bytes": 15240,
       "producer": "spare-disk",
+      "capture": "ok"
+    },
+    "x11": {
+      "file": "walkthrough/x11.png",
+      "sha256": "ee6541d4b76805d06401093b8c03270cf965fc49919333c0d1258523c623a023",
+      "bytes": 655442,
+      "producer": "capture",
       "capture": "ok"
     }
   }

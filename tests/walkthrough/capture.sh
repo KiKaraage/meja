@@ -42,14 +42,11 @@ read_runbook() {
     local key=$1
     case "$key" in
         desk) echo "shot" ;;
-        calculator) echo "ctl:calculator" ;;
-        notepad) echo "launch:desk-notepad" ;;
-        settings)
-            echo "launch:desk-settings"
-            echo "launch:desk-settings"
-            ;;
-        index) echo "launch:desk-index" ;;
-        x11) echo "trigger" ;;
+        calculator) echo "ctl:calculator"; echo "shot" ;;
+        notepad) echo "launch:desk-notepad"; echo "shot" ;;
+        settings) echo "launch:desk-settings"; echo "shot" ;;
+        index) echo "launch:desk-index"; echo "shot" ;;
+        x11) echo "trigger"; echo "shot" ;;
         *) echo "" ;;
     esac
 }
@@ -101,7 +98,8 @@ stop_session() {
 live_shot() {
     local id=$1 settle=$2
     sleep "$settle"
-    if grim "$OUTDIR/$id.png" 2>>"$LOG"; then
+    if WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" \
+        grim "$OUTDIR/$id.png" 2>>"$LOG"; then
         say "live $id ok"
     else
         say "live $id grim FAILED"
@@ -145,10 +143,12 @@ capture_live() {
         say "live $id unknown runbook key: $key"
         return 1
     fi
-    if ! start_session "$size"; then
+    if [ -z "${DESK_PID:-}" ] && ! start_session "$size"; then
         say "live $id session start FAILED"
         return 1
     fi
+    export WAYLAND_DISPLAY=wayland-0
+    export DISPLAY=:0
     local settle=2
     while IFS= read -r step; do
         case "$step" in
@@ -175,7 +175,6 @@ capture_live() {
                 ;;
         esac
     done <<< "$steps"
-    stop_session
     [ -s "$OUTDIR/$id.png" ]
 }
 
@@ -192,6 +191,7 @@ while IFS=$'\t' read -r id kind size source; do
         *) say "$id unknown kind: $kind"; fail=1 ;;
     esac
 done < "$MANIFEST"
+stop_session
 rm -f "$OUTDIR"/.raw-*.png
 say "capture done (fail=$fail)"
 exit "$fail"

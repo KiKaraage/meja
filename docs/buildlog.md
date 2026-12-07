@@ -1752,3 +1752,21 @@ One limit remains in the upstream daemon. When more than one keyring exists and 
 - Re-encryption of a second keyring that holds a different secret, as noted above.
 
 The test disk, kernel, and initramfs are under `build/` and are not committed. The evidence logs are `build/logs/boot-console7.log` to `build/logs/boot-console15.log`, `build/logs/journal-e2e.log`, `build/logs/verify-unlock-clean.log`, and `build/logs/greeter-e2e.png`.
+
+## Walkthrough
+
+Date: 2026-12-07 UTC. Scope: add an auto-updated DEsk walkthrough to the Meja repo. The image is unchanged at `505185388c8a`. The pre-oo7 rollback tag `localhost/meja:pre-oo7` (`3d721ee08215`) is untouched. No RPM, repository metadata, or log file is committed.
+
+The tuna desktop reference at `~/desk/tuna-desktop` was read first. Its pattern is a feature TSV with ids and source frames, a frame proof, a page builder, a check, and a freshness or receipt step. Meja cannot reproduce the full CI media receipt here, so the safe subset is implemented. The producer is the local `meja:test` image, identified by its image ID and the repo tree hash. There is no CI run id, no multi-stage bundle, and no signed receipt. The gap is stated in `docs/walkthrough.md`.
+
+`docs/walkthrough.tsv` lists 20 features. Seventeen have frames that are kept. Three are marked not captured. The rendered frames come from `desk-preview`: the desk, the clock, the calendar, the agenda, the memo pad, the post box, the bookshelf, the All Apps book, the Control Panel, the lock screen, and the room at first light. The live frames come from one short `desk --headless` session captured with `grim`: Shell Settings, the calculator, Notebook, the Experience Index, and X11 apps. The gtkgreet frame is copied from `build/logs/greeter-e2e.png`, a real capture from the spare-disk boot. It proves that the greeter renders, not that a human logged in.
+
+The drawer, the on-screen keyboard, and ScreenCast have no frame. The drawer needs a pointer on the brass handle, the on-screen keyboard has no frame in this image, and ScreenCast needs linux-dmabuf from a GL or DRM host. The page says so. A human graphical login, first-user setup, a portal app-id read, a bootc-deployed disk, and live rollback are also not claimed.
+
+`scripts/meja-walkthrough` has `capture`, `build`, `page`, `check`, and `freshness` subcommands. `tests/walkthrough/capture.sh` runs inside one container with a warm room cache and writes to a staging tree. All long runs go in tmux sessions with logs under `build/logs/`. The `capture` step took three attempts to make repeatable. The first run failed because the host wrapper read `$STAGING` while the container wrote `$STAGING/frames`. The second run failed because the live runbooks had no `shot` step, so `grim` was never called. The third run failed because each live step started a new compositor session and the socket was still held. The final run reuses one session for all live frames and captures 16 frames with `fail=0`. The greeter frame makes 17.
+
+`build` resizes the staged frames to 900 px, copies the greeter frame, and writes `docs/walkthrough/manifest.json` with a SHA-256 and byte count per frame plus the image ID and repo tree hash. `check` compares the generated page, frame sizes, hashes, and freshness. `freshness` reports `CURRENT` only when the bytes match the manifest and the recorded image and tree match the expected identity. The final check reports 17/17 current.
+
+Two skills were added. `.agents/skills/desk-walkthrough/SKILL.md` covers the feature list, capture, page build, check, freshness, and regeneration. `.agents/skills/meja-oo7-replace/SKILL.md` covers the manifest order, the greetd preset fix, the `pam_oo7` detach rebuild, the unlock ordering, migration, password change, and rollback. `docs/glossary.md` and `handoff.md` were updated to the current state.
+
+Checks after the change: `python3 scripts/verify-rpm-contract.py --check packages/base.toml packages/meja.toml` and `python3 scripts/install-packages.py --check packages/base.toml packages/meja.toml` both report 231 packages and 0 unavailable. `./scripts/test-utah-parity.sh` passes. `./scripts/test-headless.sh` passes 5/5 host checks and 4/4 scenarios. The image was not rebuilt, so the headless result is the earlier pass against `505185388c8a`, recorded in `build/logs/headless-final.log`.

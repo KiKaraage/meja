@@ -140,3 +140,13 @@ This file defines terms used in the repo and its docs. Read it with `AGENTS.md` 
 - **tmux**: A terminal multiplexer. Use it for long-running builds and tests.
 - **buildlog**: `docs/buildlog.md`. It records builds, failures, fixes, and evidence.
 - **decisions**: `docs/decisions.md`. It records hard-to-reverse choices.
+
+
+## Walkthrough
+
+- **walkthrough**: The DEsk feature page in `docs/walkthrough.md`. It lists the features with a caption and a captured frame for each one.
+- **desk-preview**: A DEsk tool that renders desk assets to a PNG without starting the compositor. It is the source for the rendered walkthrough frames.
+- **grim**: The Wayland screenshot tool. The walkthrough uses it inside a short live `desk --headless` session for the window frames.
+- **frame**: A PNG screenshot in the walkthrough. Each frame has an id, a producer, and a recorded SHA-256 in `docs/walkthrough/manifest.json`.
+- **freshness**: The check that a walkthrough frame still matches the recorded hash and the recorded image ID and repo tree hash. A frame that fails this check is called `STALE`, not current.
+- **producer**: The tool that made a walkthrough frame. The values are `capture` for `desk-preview` or a live session, `spare-disk` for the greeter, and `manual` for a frame copied by hand.

@@ -118,9 +118,7 @@ write_capture_manifest() {
 write_manifest() {
     local dest=$1 image_id=$2 tree=$3
     local manifest="$dest/walkthrough/manifest.json"
-    local tmp
-    tmp="$(mktemp)"
-    python3 - "$dest" "$manifest" "$image_id" "$tree" "$MANIFEST" >"$tmp" <<'MANIFEST'
+    python3 - "$dest" "$manifest" "$image_id" "$tree" "$MANIFEST" <<'MANIFEST'
 import hashlib, json, os, sys
 dest, out, image_id, tree, manifest_path = sys.argv[1:6]
 images = os.path.join(dest, "walkthrough")
@@ -161,7 +159,6 @@ with open(out, "w", encoding="utf-8") as fh:
     fh.write("\n")
 print("meja-walkthrough: wrote %d frames to %s/manifest.json" % (len(frames), images))
 MANIFEST
-    mv "$tmp" "$manifest"
 }
 
 capture() {
@@ -211,11 +208,12 @@ capture() {
     echo "[$(date -u +%F_%T)] capture finished" | tee -a "$log"
 
     local got
+    local framesdir="$STAGING/frames"
     got="$(capture_rows | wc -l)"
     local have=0
     local id
     while IFS=$'\t' read -r id _k _s _src; do
-        [ -s "$STAGING/$id.png" ] && have=$((have + 1)) \
+        [ -s "$framesdir/$id.png" ] && have=$((have + 1)) \
             || echo "meja-walkthrough: no frame for $id" >&2
     done <<EOF
 $(capture_rows)
@@ -237,7 +235,7 @@ build() {
     mkdir -p "$DEST/walkthrough"
     local tmp
     tmp="$(mktemp -d)"
-    DESTDIR="$DEST" STAGING="$STAGING" WIDTH="$WIDTH" python3 - <<'RESIZE'
+    DESTDIR="$DEST" STAGING="$STAGING/frames" WIDTH="$WIDTH" python3 - <<'RESIZE'
 import os, sys
 from PIL import Image
 dest = os.environ["DESTDIR"]

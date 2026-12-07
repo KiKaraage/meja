@@ -73,17 +73,6 @@ while [ $# -gt 0 ]; do
     esac
 done
 
-LOGDIR="$ROOT/build/logs"
-OUTDIR="$ROOT/build/headless"
-SHOTS="$OUTDIR/shots"
-BIN="$ROOT/tests/headless/bin"
-FIXTURE="$ROOT/tests/headless/fixtures/legacy-keyring"
-HOSTLOG="$LOGDIR/headless-host.log"
-mkdir -p "$LOGDIR" "$SHOTS" "$BIN"
-: >"$HOSTLOG"
-# Stale image facts from an earlier run must not be counted twice.
-rm -f "$LOGDIR/headless-image-facts.log"
-
 HOST_PASS=0
 HOST_FAIL=0
 HOST_SKIP=0
@@ -109,6 +98,18 @@ if [ "$ACTION" = map ]; then
     python3 "$ROOT/scripts/headless-suite-map.py" --stubs
     exit $?
 fi
+
+# A real run writes and clears its logs. --list and --map above leave them alone.
+LOGDIR="$ROOT/build/logs"
+OUTDIR="$ROOT/build/headless"
+SHOTS="$OUTDIR/shots"
+BIN="$ROOT/tests/headless/bin"
+FIXTURE="$ROOT/tests/headless/fixtures/legacy-keyring"
+HOSTLOG="$LOGDIR/headless-host.log"
+mkdir -p "$LOGDIR" "$SHOTS" "$BIN"
+: >"$HOSTLOG"
+# Stale image facts from an earlier run must not be counted twice.
+rm -f "$LOGDIR/headless-image-facts.log"
 
 selected() {
     # No --only list means everything runs.

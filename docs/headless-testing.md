@@ -175,7 +175,7 @@ The stubs are the coverage the suite does not claim. They are:
 - A password change that re-encrypts the keyring: needs a real login. Covered on a real boot in `docs/buildlog.md` section 32.
 - A portal Secret read with a sandboxed application id, and a real Flatpak app: need a real session and a Flathub remote.
 - A bootc-deployed disk, a live rollback, and IBus input: need a real deployment or a real seat.
-- An X11-to-Wayland clipboard bridge: unresolved; a manual probe read `NO_SELECTION`, so the suite asserts nothing either way.
+- An X11-to-Wayland clipboard bridge: measured working under pixman in both directions (see Known limits); the suite has no permanent check, so it asserts nothing.
 - A pixel diff between frames: needs a stable scene and a GL renderer.
 
 ## Known limits
@@ -187,8 +187,9 @@ The headless pixman backend is a CPU renderer. It has these limits:
 - No real seat. The test runs without a real seat, keyboard, or mouse. The input test is an X11 XTest key probe through Xwayland. It does not test the compositor seat's keyboard path, the Super+L binding, or unlock by physical input.
 - No full login services. The test does not start greetd or logind. It starts the compositor directly or through `desk-session` with a temporary runtime directory. The image facts prove the greetd wiring; a graphical login needs a real boot.
 - The PAM scenario calls PAM directly. It proves the stacks accept and reject, not the session order, the login-time unlock, or the lock UI.
+- No permanent X11 clipboard check. A temporary X11 probe measured the bridge working under pixman in both directions: an X11 client read a `wl-copy` value as `UTF8_STRING` and `STRING`, and `wl-paste` read a value owned by an X11 client. The X11 `CLIPBOARD` owner was the Xwayland XWM window, and it cleared when the Wayland client dropped the selection. The probe must create a requestor window and must not export `WAYLAND_DISPLAY` or `DISPLAY` before DEsk starts, because DEsk then uses a `desk-N` socket and a `wl-copy` against `wayland-0` does nothing. The suite does not assert this behavior yet.
 
-These limits are intentional. They keep the test repeatable on a machine without a GPU or a physical seat. A GL/DRM host or a real boot is still needed for the stubs above.
+These limits are intentional. They keep the test repeatable on a machine without a GPU or a physical seat. A GL/DRM host or a real boot is still needed for the other stubs above.
 
 ## Verification report
 

@@ -12,6 +12,7 @@ The map is the contract between the tests and the docs. If a check is not in thi
 | `optional` | The harness runs the check when the environment can settle it. A skip prints the reason and is counted. A failure is still a real regression. |
 | `stub` | The check is not implemented. The reason names the blocker and the workflow that can prove it. A stub is never a pass. |
 | `gl-drm` | The check needs a GL/DRM host, a real seat, or a real boot. It is listed as a stub here and escalated from `meja-headless-limits`. |
+| `infra` | The check needs test infrastructure that the suite does not have yet, not a different host. It is listed as a stub here. |
 
 ## Host checks (`scripts/test-headless.sh`)
 
@@ -165,7 +166,7 @@ These are coverage gaps, not silent passes. Each names the blocker and the workf
 | `bootc-deployed-disk` | gl-drm | `bootc install` and an ostree deployment need a real disk and a bootloader. The spare-disk boot builds a rootfs with `podman export`, which is not a bootc deployment. |
 | `live-rollback` | gl-drm | A live rollback needs a deployed bootc system with two deployments. |
 | `ibus-input` | gl-drm | IBus input needs a real keyboard and a GL/DRM host. The suite does not test input methods. |
-| `x11-clipboard-bridge` | gl-drm | An X11 client reading the Wayland clipboard returned `NO_SELECTION` in a manual probe. Whether DEsk bridges X11 and Wayland selections is unresolved; a test needs a stable X11 client and a decision on the expected behavior. Do not assert it either way yet. |
+| `x11-clipboard-bridge` | infra | A temporary probe measured the bridge working under pixman in both directions: an X11 client read a `wl-copy` value as `UTF8_STRING` and `STRING`, and `wl-paste` read a value owned by an X11 client. The suite has no permanent check. Adding one needs an X11 probe that creates a requestor window, waits for `Xwayland is up`, and starts DEsk without `WAYLAND_DISPLAY` or `DISPLAY` in its environment. No GL/DRM host is needed. |
 | `screenshot-diff` | gl-drm | A pixel diff between two frames needs a stable scene and a GL renderer. The clock and the rendered room make a pixman diff flaky. The PNG checks assert size and color variety instead. |
 
 ## How to run

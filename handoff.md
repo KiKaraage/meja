@@ -8,9 +8,33 @@ Status: 2026-12-07. Image `21ade72b6093`, 250 contract packages, 0 unavailable. 
 - oo7 replace: 4 oo7 packages, no gnome-keyring, PAM and portal wiring, the activation seam, and a pam_oo7 rebuilt with the upstream detach fix. Password-change re-encryption works. TCG spare-disk boots prove the boot, greetd enabled and active, the greeter render, console login, wrong-password rejection, oo7 automatic unlock and migration, and password-change re-encryption.
 - GNOME removal: gdm leaves `[services]` and the 20 non-GNOME packages it pulled enter `[desk]`. The image is composed without gdm. Three GNOME rows remain as library dependencies: `gtk4`, `gsettings-desktop-schemas`, and `localsearch`.
 - Headless suite: 92 checks, 16 stubs, full pass. See `docs/headless-suite-map.md` and `docs/headless-testing.md`.
+- X11 clipboard bridge, result: measured working under pixman on `localhost/meja:test` (`21ade72b6093`) in both directions. With Xwayland up, an X11 client read a `wl-copy` value as `UTF8_STRING` and as `STRING`, and the X11 `CLIPBOARD` owner was the Xwayland XWM window (`0x200001`). In the other direction, `wl-paste` read a value owned by an X11 client, and DEsk logged `clipboard: kept words, 10 bytes`. The same holds when the Wayland copy happens before Xwayland starts.
+- X11 clipboard bridge, mechanism: the bridge is wlroots' XWM. DEsk calls `wlr_xwayland_set_seat` in `xwayland_ready` (`src/wm.c`), and `xwayland/selection/selection.c` links the seat's `set_selection` event to the X11 selection owner. DEsk's `src/clips.c` reads the same seat event to keep the words. No bridge package is needed, and the image has no `xclip` or `xsel`. The X11 owner follows the Wayland selection, so it is cleared when the Wayland client drops the selection.
+- X11 clipboard bridge, probe caveat: the old `NO_SELECTION` was not reproduced, and the original probe command is not recorded, so that result is not explained. One way to get it: a probe must create its own requestor window, wait for `Xwayland is up`, and not export `WAYLAND_DISPLAY` or `DISPLAY` before DEsk starts. DEsk then names its socket `desk-N` instead of `wayland-0`, and a `wl-copy` against `wayland-0` then does nothing. The suite has no permanent check yet; the stub records what a permanent check needs.
 - Walkthrough: `docs/walkthrough.md`, the TSV, 16 frames, the manifest, the tool, and the skills. Corrected to 16 kept and 4 not-captured as `2e69366`. Re-captured from `21ade72b6093` on 2026-12-07: `capture` produced 15 frames with `fail=0`, `build` copied the greeter for 16 docs frames, and `check` and `freshness` report 16/16 current. The TSV now records the producer output size (`size`) and the preview input size (`in_size`) separately. The contact-sheet outputs are calendar 20480x5400, agenda 10240x6400, memo 17280x3200, book 10240x6400, lock 10240x2700, and boot 10240x800; the inputs are 5120x1800, 5120x3200, 5760x1600, 5120x3200, 5120x1800, and 5120x800. The clock, drawer, on-screen keyboard, and ScreenCast remain not-captured.
 - Flathub is the only and default system remote (`2f78f96`).
 - Power profiles: the decision is to keep `tuned-ppd`. The image ships `tuned-ppd`, which provides `ppd-service`. `power-profiles-daemon` is not installed because the two packages conflict. The parity P1 gap for `power-profiles-daemon` is a deliberate trade-off, not a missing interface.
+
+## Measured probe
+
+The X11 clipboard result above came from a temporary probe outside the repository. The sequence inside `meja:test` under pixman:
+
+```sh
+export XDG_RUNTIME_DIR=/tmp/runtime
+desk --headless --size 1280x800 >/tmp/desk.log 2>&1 &
+# wait for "DEsk running on WAYLAND_DISPLAY=wayland-0", then set the names:
+export WAYLAND_DISPLAY=wayland-0 DISPLAY=:0
+/probe/x11clip hold &             # a window, so Xwayland starts and stays
+# wait for "X11 programs: Xwayland is up on DISPLAY=:0"
+wl-copy WL-TO-X11 & sleep 2
+/probe/x11clip owner              # CLIPBOARD owner=0x200001, the XWM window
+/probe/x11clip read UTF8_STRING   # type=UTF8_STRING fmt=8 n=9: bytes=WL-TO-X11
+/probe/x11clip read STRING        # type=STRING fmt=8 n=9: bytes=WL-TO-X11
+/probe/x11clip write X11-TO-WL /tmp/ready & sleep 2
+wl-paste                          # X11-TO-WL
+```
+
+The probe is not committed. It has `owner`, `read TARGET`, and `write TEXT FILE` modes, and it creates a requestor window for every read. The probe logs are `build/logs/x11-clipboard-probe.log`, `build/logs/x11-clipboard-probe4.log`, and `build/logs/x11-clipboard-probe5.log`. `build/logs/headless-interactive-current.log` records a current pass of the suite's three Wayland clipboard checks.
 
 ## Open items
 
@@ -21,7 +45,6 @@ Status: 2026-12-07. Image `21ade72b6093`, 250 contract packages, 0 unavailable. 
 - The VMM Flatpak pilot. This needs `/dev/kvm`, virt-manager, and the app and permission choice. The full VM and guest-agent stack is P3.
 - An IBus functional test and the first language list. This needs a GL/DRM host, a session, and a real keyboard.
 - Hardware QA for fingerprint, TPM, smartcard, FIDO2, printing, scanning, audio, and firmware.
-- The X11-to-Wayland clipboard bridge. A manual X11 read returned `NO_SELECTION`; it is unresolved.
 - Password-change re-encryption for a second keyring that holds a different secret.
 
 Open questions: the first IBus language list; the Flatpak VMM app and permissions; the Flatpak app set and remote policy; and the PipeWire migration trigger.

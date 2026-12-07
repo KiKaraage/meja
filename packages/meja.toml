@@ -195,6 +195,43 @@ packages = [
     "totem-pl-parser",
     "v4l-utils",
 
+    # Desktop OS surface that gdm used to pull into the image as its own
+    # transitive dependencies. None of these is the GNOME desktop; all of them
+    # are the non-GNOME part of the image that gdm was dragging in. gdm is
+    # gone, so the desktop names them itself. Without this list the same
+    # packages would leave the image with gdm, taking wifi, disk management,
+    # the X11 client tools, the GPG pinentry, and GTK/GIO file access with them.
+    # NetworkManager-wifi also pulls wpa_supplicant and wireless-regdb;
+    # udisks2 pulls libblockdev, mdadm, and the filesystem tools; tuned-ppd
+    # pulls tuned, ethtool, hdparm, and iw; gvfs pulls udisks2 and polkit.
+    #
+    # The last five are non-GNOME parity rows whose only consumer was the GNOME
+    # control center Sharing panel or GNOME Remote Desktop (uriparser via
+    # FreeRDP). They are inert here: no unit is enabled. They stay so this
+    # change removes the GNOME desktop and nothing else, and the parity present
+    # count does not move. Dropping them is a later cleanup, recorded in
+    # docs/matrices/UTAH-PARITY.md.
+    "NetworkManager-wifi",
+    "udisks2",
+    "flatpak-libs",
+    "gvfs",
+    "gvfs-client",
+    "xorg-x11-xinit",
+    "tuned-ppd",
+    "pinentry-gnome3",
+    "xdg-user-dirs",
+    "pulseaudio-module-bluetooth",
+    "bluez-obexd",
+    "pipewire-gstreamer",
+    "cups-pk-helper",
+    "bolt",
+    "switcheroo-control",
+    "rygel",
+    "gupnp-av",
+    "gupnp-dlna",
+    "gst-editing-services",
+    "uriparser",
+
     # Base, boot, and system (Utah parity P1).
     "dbus-daemon",
     "dbus-tools",
@@ -308,7 +345,11 @@ packages = [
 
 [services]
 packages = [
-    "gdm",
+    # gdm is not installed. greetd is the display manager and gtkgreet is the
+    # greeter. gdm used to pull the whole GNOME desktop into the image as a
+    # dependency (gnome-shell, mutter, gnome-session, gnome-settings-daemon,
+    # gnome-control-center, and about 60 more packages). The non-GNOME
+    # packages it pulled are named in [desk] above.
     "NetworkManager",
     "cups",
     # Fedora's package is bluez; "bluetooth" is a virtual/distro name elsewhere.

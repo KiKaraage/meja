@@ -52,7 +52,7 @@ Run the automated headless regression suite:
 
     ./scripts/test-headless.sh
 
-It checks the 250-package contract, boots `meja:test` under pixman, and tests Xwayland, X11 input, clipboard, idle lock, session autostart, and screenshots. It prints PASS/FAIL per check. The full check list and the known limits are in `docs/headless-testing.md`. The suite keeps tmux sessions and logs under `build/logs/`.
+It checks the 250-package contract and the Utah parity matrix, reads the image facts for the no-gdm login path, the oo7 PAM wiring, and the portal drop-in, and boots `meja:test` under pixman for Xwayland, X11 and image clipboard, idle lock, session autostart, screenshots, PAM authentication, the oo7 Secret Service and keyring migration, and portal backend selection. It prints PASS/FAIL/SKIP per check and a skip always names its reason. The full check list, the stubs, and the known limits are in `docs/headless-suite-map.md` and `docs/headless-testing.md`. The suite keeps tmux sessions and logs under `build/logs/`.
 
 For screen sharing, start a session bus, PipeWire, and `xdg-desktop-portal`, then call the ScreenCast portal. The pixman/headless result is a known limit. Do not claim ScreenCast works headless. See `docs/headless-testing.md` and `docs/decisions.md` D16.
 
@@ -63,6 +63,8 @@ For screen sharing, start a session bus, PipeWire, and `xdg-desktop-portal`, the
 - `docs/glossary.md` - project terms.
 - `docs/buildlog.md` - build history, failures, and fixes.
 - `docs/headless-testing.md` - headless test harness, checks, and limits.
+- `docs/headless-suite-map.md` - the per-check coverage map and the stubs with reasons.
+- `tests/headless/suite-map.toml` - the machine-readable suite map.
 - `docs/oo7-switch.md` - the oo7 Secret Service switch, how it was tested, and its limits.
 - `.agents/skills/meja-spare-disk-boot/SKILL.md` - spare-disk QEMU boot and login test workflow.
 - `.agents/skills/meja-headless-testing/SKILL.md` - automated pixman/headless DEsk regression workflow.

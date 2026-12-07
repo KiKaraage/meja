@@ -1830,6 +1830,33 @@ Measured on the second boot, after the password change:
 
 The test disk, kernel, and initramfs are under `build/` and are not committed. The evidence logs are `build/logs/gnome-remove-dryrun.log`, `build/logs/gnome-removal-build.log`, `build/logs/gnome-removal-headless.log`, `build/logs/gnome-removal-mkdisk.log`, `build/logs/boot-console-gnome-boot1.log`, `build/logs/boot-console-gnome-boot2.log`, `build/logs/greeter-gnome-removal-boot1.png`, and `build/logs/greeter-gnome-removal-boot2.png`.
 
+## 34. Headless suite map, image facts, PAM, Secret Service, and portal selection
+
+Date: 2026-12-07 UTC. Scope: restructure the headless suite so it states what each check proves and what it does not, and add the coverage that a pixman container can settle. Image: `localhost/meja:test` (`21ade72b6093`). No RPM, repository metadata, or log file is committed.
+
+The suite had 5 host checks and 4 scenarios. Each scenario check was meaningful, but nothing recorded what a check approximated, and the gaps lived only in a "known limits" paragraph. The `projectbluefin/testsuite` suite-map pattern was the model: an authoritative coverage map, explicit stubs with reasons, and a freshness check that stops the map from drifting.
+
+Added `docs/headless-suite-map.md` and `tests/headless/suite-map.toml` with 92 checks (69 active, 22 optional, 1 `gl-drm`) and 16 stubs. `scripts/headless-suite-map.py` reads them: `--list`, `--stubs`, `--check`, and `--check-run`. `--check` fails when the map, the doc, and the harness disagree, or a map check is not implemented. The harness runs it as the `suite-map` host check. A full run also calls `--check-run` over the run logs: a check that ran but is not in the map fails, and an active check that did not run fails. A skip is recorded and printed, so a silent skip cannot pass.
+
+Added four groups of coverage:
+
+- Image facts. `tests/headless/image-facts.sh` collects package, preset, PAM, portal, and session facts in one container run. `tests/headless/check-image-facts.py` judges 34 checks. This covers the no-gdm image and its greetd login path, the oo7 PAM wiring, and the `/etc/xdg` portal drop-in that must win over the desk package file.
+- PAM and Secret Service. `tests/headless/pam-secret.sh` with `tests/headless/pam-probe.py` authenticates a throwaway user through the `desk`, `login`, `greetd`, `system-auth`, and `su` stacks with ctypes and libpam, then runs oo7-daemon on a private session bus: bus name, store, search, read, legacy `login.keyring` migration, and a wrong keyring password that stays locked. The committed fixture `tests/headless/fixtures/legacy-keyring/login.keyring` is a v0 keyring with a test password and no real secret.
+- Portal backend selection. `tests/headless/portal.sh` starts DEsk headless and `xdg-desktop-portal` with `XDG_CURRENT_DESKTOP=DEsk`. It checks that the portal exports `org.freedesktop.portal.Secret`, that the oo7 backend owns its name, and that the GTK fallback starts. ScreenCast and Screenshot skip with the observed pixman reason.
+- More in the existing scenarios. The boot scenario adds DEsk's own cairo `--dump` as a second render path. The interactive scenario adds an `image/png` clipboard round trip. The session scenario checks that `desk-session` exports `XDG_CURRENT_DESKTOP=DEsk` and `XDG_SESSION_TYPE=wayland`, which the portal config keys on.
+
+The harness gained `--list`, `--map`, `--only NAME`, `--no-optional`, a SKIP count with a reason, and a clearer summary. `parity-matrix` moved into the suite. An optional scenario that skips prints `RESULT SKIP` with its reason and is counted, not passed.
+
+The PAM probe found one trap. Run as root, `su` accepts any password because `pam_rootok` succeeds first. The probe now runs as the throwaway user, so every stack asks for the password. `system-auth` stays clean, so sudo cannot receive the oo7 unlock payload.
+
+The wlr portal was probed with and without PipeWire. Without PipeWire it exits with `pipewire: couldn't connect to context` and `xdpw: failed to initialize screencast`. With PipeWire it sees `zwlr_screencopy_manager_v1` and exits with `Compositor supports neither ext_image_copy_capture or wlr_screencopy`, because its screencopy branch also requires `linux-dmabuf`. The portal scenario records the reason and skips. It does not claim ScreenCast.
+
+An X11 client reading the Wayland clipboard returned `NO_SELECTION` in a manual probe, even with the XTest probe holding Xwayland up. Whether DEsk bridges X11 and Wayland selections is unresolved, so the suite asserts nothing either way and `x11-clipboard-bridge` is a stub.
+
+Results: `./scripts/test-headless.sh` passes with 8 host checks, 34 image facts, and 6 scenarios (boot 10, interactive 9, idle 3, session 5, pam 17, portal 5 plus 1 recorded skip). `--check-run` matches 92 checks and records 1 skip. `OVERALL: PASS`, exit 0. The log is `build/logs/headless-suite-run.log`.
+
+The suite still does not prove ScreenCast, a locked-screen picture, lock-screen unlock, real-seat input, a graphical greetd login, first-user setup, the PAM session order, a login-time keyring unlock, a password-change re-encryption, a portal app-id secret read, a Flatpak app, a bootc deployment, or a live rollback. Those are the 16 stubs in `docs/headless-suite-map.md`, each with its blocker and the workflow that can settle it.
+
 ## Walkthrough
 
 Date: 2026-12-07 UTC. Scope: add an auto-updated DEsk walkthrough to the Meja repo. The image is unchanged at `505185388c8a`. The pre-oo7 rollback tag `localhost/meja:pre-oo7` (`3d721ee08215`) is untouched. No RPM, repository metadata, or log file is committed.

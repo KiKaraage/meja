@@ -61,7 +61,7 @@ All long commands go in a named tmux session with a log under `build/logs/`. Nev
    ./scripts/meja-walkthrough check
    ```
 
-   This compares the generated page with `docs/walkthrough.md`, checks every kept frame exists, checks its size against the manifest, checks its hash against the manifest, and then runs `freshness`. A good run ends with `freshness 17/17 current`.
+   This compares the generated page with `docs/walkthrough.md`, checks every kept frame exists, checks its size against the manifest, checks its hash against the manifest, and then runs `freshness`. A good run ends with `freshness 16/16 current`.
 
 4. Commit the feature list, page, frames, and manifest together. Record the reason in the commit body. The image is not changed by this workflow.
 

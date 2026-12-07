@@ -1,6 +1,6 @@
 # id	section	title	caption	source	capture	size	status
 desk	Desk	The desk	A walnut desk at first light. The Control Panel plate is at the back left, the clock is in the middle, and the red post box is at the back right. ALL APPS is at the top right. The first start note sits on the desk.	preview:--no-window	capture	1280x800	kept
-clock	Desk	The clock	An LED clock in a black bezel with the day, the media keys, and the PC key. It tells the time and the battery.	preview:--no-window	capture	1280x800	kept
+clock	Desk	The clock	The LED clock in the room scene. It is visible in the desk frame but is not captured as a separate frame.	preview:--no-window	capture	1280x800	not-captured
 calendar	Calendar	The calendar	Month, year, week, and day pages from a ring-bound desk calendar, with the day tabs at the right edge.	preview:--calendar	capture	20480x7200	kept
 agenda	Calendar	Plans	A day page with plans, sticky notes in six colours, and a to-do list. The settings drew the demo events.	preview:--agenda	capture	5120x3200	kept
 memo	Notebook	The memo pad	A ring-bound memo pad with handwriting and a Japanese candidate window from the built-in input method.	preview:--memo	capture	11520x3200	kept

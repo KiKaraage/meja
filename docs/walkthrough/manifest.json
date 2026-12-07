@@ -10,13 +10,6 @@
       "producer": "capture",
       "capture": "ok"
     },
-    "clock": {
-      "file": "walkthrough/clock.png",
-      "sha256": "c4c9dbb8b3b95c97cc1a41927d81e9fb5e79f0fcc27aab2c65c828cf7d706262",
-      "bytes": 541624,
-      "producer": "capture",
-      "capture": "ok"
-    },
     "calendar": {
       "file": "walkthrough/calendar.png",
       "sha256": "b42bda96ef6177e78e5041d6d759979740ada3a06d874481ec28d20bebc669b3",
@@ -124,5 +117,5 @@
     }
   },
   "identity": "sha256 of docs/walkthrough.tsv, tests/walkthrough/capture.sh and tests/walkthrough/capture.tsv",
-  "capture_inputs": "5e480be553458ee5f5c40e67a183d0db45c5d267b75a35bd1ea4b845f17e6c10"
+  "capture_inputs": "e1f88201f3a5c2c13402da69bd0f9a87f45189f811033165e6cac4fd12baf1d1"
 }

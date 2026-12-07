@@ -24,12 +24,6 @@ A walnut desk at first light. The Control Panel plate is at the back left, the c
 
 ![The desk](walkthrough/desk.png)
 
-### The clock
-
-An LED clock in a black bezel with the day, the media keys, and the PC key. It tells the time and the battery.
-
-![The clock](walkthrough/clock.png)
-
 ## Calendar
 
 ### The calendar
@@ -150,6 +144,10 @@ The entries below are part of the product but have no frame here. They
 need a human display, a real keyboard, or a GL or DRM host. The walkthrough
 does not fake these.
 
+
+### The clock
+
+The LED clock in the room scene. It is visible in the desk frame but is not captured as a separate frame.
 
 ### The drawer
 

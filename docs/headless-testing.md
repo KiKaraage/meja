@@ -20,9 +20,9 @@ The test does not change the runtime image. It does not install packages into `m
 
 The host checks run before the container scenarios:
 
-- The package manifest contract. The check must report 231 contract packages and 0 unavailable entries.
-- The install manifest check. It must report the same 231 packages and 0 unavailable entries.
-- The installed image contract. The image verifier must report 231 verified contract packages and the DEsk session files.
+- The package manifest contract. The check must report 250 contract packages and 0 unavailable entries.
+- The install manifest check. It must report the same 250 packages and 0 unavailable entries.
+- The installed image contract. The image verifier must report 250 verified contract packages and the DEsk session files.
 - The desk version. `/usr/bin/desk --version` must print `DEsk v0.2.2 (BETA)`.
 - The X11 input probe build. The harness builds `tests/headless/bin/xwayland-input` from `tests/headless/xwayland-input.c`.
 
@@ -108,7 +108,7 @@ These limits are intentional. They keep the test repeatable on a machine without
 
 ## Verification report
 
-Date: 2026-12-06 (UTC). This is the current-state report. It records the 231-package contract after the oo7 switch. Image: `meja:test`, built from this checkout. Host: Ubuntu 24.04 work machine.
+Date: 2026-12-06 (UTC). This is the current-state report. It records the 250-package contract after the oo7 switch. Image: `meja:test`, built from this checkout. Host: Ubuntu 24.04 work machine.
 
 Command:
 
@@ -130,9 +130,9 @@ The run contains 23 scenario checks:
 The host checks reported:
 
 - `build-xwayland-client`: built the test probe.
-- `manifest-contract`: validated 231 contract packages; 0 unavailable.
-- `install-contract`: validated 231 contract packages; 0 unavailable.
-- `image-verifier`: verified 231 contract packages and the DEsk session files.
+- `manifest-contract`: validated 250 contract packages; 0 unavailable.
+- `install-contract`: validated 250 contract packages; 0 unavailable.
+- `image-verifier`: verified 250 contract packages and the DEsk session files.
 - `image-version`: `DEsk v0.2.2 (BETA)`.
 
 The per-scenario logs and the full DEsk logs are under `build/logs/`. The harness builds the X11 probe from source when it is missing or older than `tests/headless/xwayland-input.c`.

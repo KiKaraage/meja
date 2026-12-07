@@ -1753,6 +1753,83 @@ One limit remains in the upstream daemon. When more than one keyring exists and 
 
 The test disk, kernel, and initramfs are under `build/` and are not committed. The evidence logs are `build/logs/boot-console7.log` to `build/logs/boot-console15.log`, `build/logs/journal-e2e.log`, `build/logs/verify-unlock-clean.log`, and `build/logs/greeter-e2e.png`.
 
+## 33. Remove gdm and the GNOME stack
+
+Date: 2026-12-07 (UTC). Scope: remove gdm and the GNOME desktop that gdm pulls, and keep greetd, gtkgreet, cage, DEsk, oo7, PAM, and the login path working. The image is `21ade72b6093`. The rollback tags `localhost/meja:test` (`505185388c8a`) and `localhost/meja:pre-oo7` (`3d721ee08215`) are untouched. No RPM, repository metadata, or log file is committed.
+
+### The inventory
+
+gdm is the only display manager in the manifest, and nothing else required it: `rpm -q --whatrequires gdm` returns "no package requires gdm". gdm itself requires `gnome-session >= 50~alpha`, `gnome-session-wayland-session`, `gnome-settings-daemon`, and `gnome-shell`. gnome-shell requires `gnome-control-center`, `gnome-tour`, `tecla`, `switcheroo-control`, `xdg-desktop-portal-gnome`, and `gnome-shell-common`. gnome-settings-daemon requires `mutter` and `iio-sensor-proxy`. mutter requires `gnome-settings-daemon`, `gnome-control-center-filesystem`, and `startup-notification`. That is the GNOME desktop.
+
+`dnf5 remove --assumeno gdm` on `505185388c8a` proposed removing 139 packages. That is the whole GNOME desktop plus 20 non-GNOME packages that only gdm pulled, and it would have taken useful surface out of the image:
+
+- Networking: `NetworkManager-wifi`, `wpa_supplicant`, `wireless-regdb`, `iw`.
+- Storage: `udisks2`, `libblockdev*` (11 packages), `mdadm`, `xfsprogs`, `btrfs-progs`, `ntfs-3g*`, `exfatprogs`, `f2fs-tools`, `udftools`, `nilfs-utils`, `libatasmart`, `libnvme`, `libbytesize`, `volume_key-libs`.
+- X11 client tools: `xorg-x11-xinit`, `xrdb`, `setxkbmap`, `xhost`, `xmodmap`, `xorg-x11-xauth`, `libXmu`, `libXt`, and `cpp` (an xrdb Recommends).
+- Desktop file access and Flatpak: `gvfs`, `gvfs-client`, `flatpak-libs`, `gcr`, `pinentry-gnome3`, `pinentry`.
+- Power and hardware: `tuned`, `tuned-ppd`, `ethtool`, `hdparm`, `bolt`, `switcheroo-control`, `virt-what`.
+- Bluetooth audio: `gnome-bluetooth`, `gnome-bluetooth-libs`, `bluez-obexd`, `pulseaudio-module-bluetooth`.
+- Build residue and distro branding: `cpp`, `gettext`, `boost-*`, `protobuf-cpp`, `libmpc`, `fedora-logos`, `bluefin-artwork-logos`, `wsdd`.
+
+The dry run is `build/logs/gnome-remove-dryrun.log`. The reverse-dependency data is in `build/logs/gnome-revdeps.log` to `build/logs/gnome-revdeps6.log`.
+
+### The cascade, and why the change is an add, not a remove
+
+Removing gdm with `--no-autoremove` still pulls 139 packages, because dnf treats the orphaned dependencies as unused. Removing gdm alone with `--no-autoremove` removes only 3 packages and leaves 136 orphans. Neither is what the image wants.
+
+The change is therefore a manifest change. `gdm` leaves `packages/meja.toml` `[services]`, and the 20 non-GNOME keepers enter `[desk]`. The install transaction then never has to remove anything: the base image never had gdm, so the image is composed without it. The install resolves 878 packages instead of 944, and the built image is 1128 packages instead of 1191.
+
+Five of the keepers are non-GNOME parity rows whose only consumer was the GNOME Sharing panel or GNOME Remote Desktop: `rygel`, `gupnp-av`, `gupnp-dlna`, `gst-editing-services`, and `uriparser`. They are inert here (no unit is enabled). They stay so this change removes the GNOME desktop and nothing else, and the parity present count does not move. Dropping them is a later cleanup.
+
+Three GNOME rows stay because they are library dependencies of packages Meja keeps for non-GNOME reasons: `gtk4` (required by `ibus-gtk4`, `libnma-gtk4`, and the `NetworkManager-*-gnome` plugins), `gsettings-desktop-schemas` (required by `xdg-desktop-portal-gtk` and `glib-networking`), and `localsearch` with `tinysparql` (a hard dependency of `gtk3` and `gtk4`). The GNOME rows go from 13 present to 3 present.
+
+### The build
+
+`podman build -t meja-gnome:test .` completed with exit code 0 and image ID `21ade72b609371a2afead365781e08221f2e61c2f4c4ac444f6b0472a00dc336`. The install step printed `verified 250 contract packages and the DEsk session files`. The log is `build/logs/gnome-removal-build.log`. The contract is 250 packages and 0 unavailable.
+
+The Containerfile no longer runs `systemctl disable gdm.service`, because gdm is not installed and that command would fail. It now asserts that gdm and six GNOME packages are absent, then applies the preset policy and checks that the display-manager alias resolves to greetd. That assertion is the regression guard for this decision.
+
+### The headless suite
+
+`./scripts/test-headless.sh --image meja-gnome:test --no-build` passes 5/5 host checks and 4/4 scenarios. The log is `build/logs/gnome-removal-headless.log`. The host checks are `manifest-contract` (250 packages, 0 unavailable), `install-contract` (250 packages, 0 unavailable), `image-verifier` (250 packages and the DEsk session files), `image-version` (DEsk v0.2.2), and the X11 probe build. The four scenarios are boot, interactive (Xwayland, X11 input, screenshot, clipboard), idle lock, and session autostart. The known limits are unchanged: no ScreenCast on pixman, no locked-screen capture, no real seat.
+
+### The boot
+
+The spare disk was rebuilt from `21ade72b6093` with the section 31 method: a 14 GiB ext4 disk from the image rootfs, booted with `-kernel` and the serial console on `ttyS0` under QEMU TCG. The log is `build/logs/gnome-removal-mkdisk.log`. Two boots were run: `build/logs/boot-console-gnome-boot1.log` and `build/logs/boot-console-gnome-boot2.log`.
+
+Measured on the first boot:
+
+- systemd 261.2 is PID 1 and reached the login prompt in about 87 s under TCG. The only failed unit is `bootloader-update.service`, expected on a disk that is not a bootc deployment.
+- greetd is `enabled` and `active`. `loginctl` shows session `c1`, user `greeter`, seat `seat0`, with `cage -- gtkgreet --command desk-session` (PID 502) and `gtkgreet --command desk-session` (PID 581). `/run/user/977/wayland-0` exists.
+- The greeter renders. A grim capture through the greeter's Wayland socket produced a 1280x800 screenshot of the gtkgreet login screen with the username field, the `desk-session` selector, and the Log in button. The capture is `build/logs/greeter-gnome-removal-boot1.png`. A second capture on the reboot is `build/logs/greeter-gnome-removal-boot2.png`.
+- A wrong password for `mejat` returns `Login incorrect` and the login prompt returns.
+- A correct password logs in on the console. `oo7-daemon-login` starts, listens on `/run/user/1000/oo7-daemon-login.sock`, and logs `Secret delivered to daemon` inside the login.
+- `rpm -q gdm gnome-shell mutter gnome-session libadwaita` reports all five as not installed on the booted disk, and `rpm -qa | wc -l` is 1128.
+- The PAM stacks carry the three `pam_oo7` lines each in `/etc/pam.d/login` and `/etc/pam.d/greetd`, and one in `/etc/pam.d/passwd`.
+- The automatic unlock works in the plain login sequence, with no manual helper start. `oo7-cli lookup meja.migrate.test=1` returns `migrated-legacy-value` with no password and `locked = false`. The legacy gnome-keyring fixture was migrated at login: `login.keyring.migrated` exists and a `v1/` directory was created.
+- A password change with `passwd` from `mejat3st` to `Zebra-Quilt-90` succeeds, and the daemon logs `Successfully changed password for collection: /org/freedesktop/secrets/collection/login` and `changed password for 1 collection(s)`.
+- The explicit-password paths still work: `oo7-cli -s PASSWORD store` and `lookup` return the secret, and a wrong secret returns nothing.
+
+Measured on the second boot, after the password change:
+
+- The console login with `Zebra-Quilt-90` succeeds and the oo7 helper delivers the secret again.
+- The automatic unlock returns the migrated secret with no password and `locked = false`.
+- The old password `mejat3st` returns nothing, so the re-encryption reached the keyring.
+- greetd is still `enabled` and `active`, and the greeter renders again (`build/logs/greeter-gnome-removal-boot2.png`).
+
+### What this does not prove
+
+- A human graphical login through the greeter at a real display. The greeter renders and the seat exists, but the capture is not a login and there is no keyboard.
+- First-user setup.
+- A GL/DRM ScreenCast test. This host is pixman/TCG.
+- A portal Secret read with a real app id.
+- A bootc-deployed disk, the bootloader, and a real bootc update.
+- Live rollback. The two tags are kept and unchanged, but no rollback was run.
+- The `sudo-rs` swap. It is a separate gate and this change does not touch it.
+- Regenerated walkthrough frames. The checked-in `docs/walkthrough/` frames stay pinned to `505185388c8a`, so `./scripts/meja-walkthrough check` now reports every frame STALE against the current image. A capture against `21ade72b6093` runs and produces 15 of 16 frames, but `desk-preview` exits 0 and writes no file for the `20480x7200` calendar and the `11520x3200` memo on this 7.7 GiB host; the same sizes failed on `505185388c8a` too, so this is a host limit, not a regression. Halving them changes the frame aspect, so the walkthrough needs its own pass with more memory. The pin is stated in `.agents/skills/desk-walkthrough/SKILL.md`.
+
+The test disk, kernel, and initramfs are under `build/` and are not committed. The evidence logs are `build/logs/gnome-remove-dryrun.log`, `build/logs/gnome-removal-build.log`, `build/logs/gnome-removal-headless.log`, `build/logs/gnome-removal-mkdisk.log`, `build/logs/boot-console-gnome-boot1.log`, `build/logs/boot-console-gnome-boot2.log`, `build/logs/greeter-gnome-removal-boot1.png`, and `build/logs/greeter-gnome-removal-boot2.png`.
+
 ## Walkthrough
 
 Date: 2026-12-07 UTC. Scope: add an auto-updated DEsk walkthrough to the Meja repo. The image is unchanged at `505185388c8a`. The pre-oo7 rollback tag `localhost/meja:pre-oo7` (`3d721ee08215`) is untouched. No RPM, repository metadata, or log file is committed.

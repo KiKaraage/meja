@@ -12,7 +12,8 @@ This skill boots the real Meja image userspace on a real kernel and systemd, the
 - The base is a bootc image from `quay.io/hummingbird-community/os-minimal`.
 - The kernel is `7.3.5-200.fc44.x86_64` and it has ext4, `virtio_blk`, and `sd_mod` built in. A plain ext4 disk boots with `-kernel` and no initramfs.
 - The shipped `/usr/lib/modules/*/initramfs.img` is host-only and lacks virtio and ext4 modules. Do not use it.
-- The default target is graphical, but greetd is not pulled in. The `display-manager.service` alias exists and the unit has no `WantedBy`, so no greeter starts.
+- The default target is graphical and greetd is the only display manager. The unit has no `WantedBy`; it is enabled by the preset in `packages/meja.preset` and by the `display-manager.service` alias. On a real boot `systemctl is-enabled greetd` is `enabled` and `systemctl is-active` is `active`, and session `c1` is `cage -- gtkgreet --command desk-session` on seat0.
+- gdm is not installed and the GNOME desktop is not installed. `rpm -q gdm gnome-shell mutter gnome-session libadwaita` must report all five as absent. If any is present, the image under test is not the current one.
 - `/home` is a symlink to `/var/home`. User files live under `/var/home/USER`.
 
 ## Space budget first
@@ -112,6 +113,7 @@ Keep the pre-oo7 image for rollback. Never commit the disk, the kernel, or the l
 - `pkill -f "qemu-system-x86_64 -machine q35"` kills your own shell, because the pattern matches the command line. Use `tmux send-keys C-a x` or `pkill -f build/vm/meja-trial.raw`.
 - `pgrep` fails for names longer than 15 characters. Use `pgrep -f oo7-daemon-login`.
 - `systemctl is-enabled` inside the container does not match a real boot. Only trust the booted guest for enablement.
+- The greeter capture needs the greeter's own runtime directory, not root's: `sudo -u greeter env XDG_RUNTIME_DIR=/run/user/977 WAYLAND_DISPLAY=wayland-0 grim /tmp/greeter.png`. The uid is the `greeter` account (977 on this image). Copy the PNG out through the disk mount or a base64 round trip; a bare `grim` as root finds no socket.
 - A stale `login.keyring.migrated` marker or a `v1/` directory makes the next daemon report `No keyrings discovered` or skip migration. Remove them before a migration test.
 - oo7 automatic unlock fails when the daemon starts after the `pam_oo7` session hook. This is the known 0.7.0 beta helper ordering defect, not your change. To prove the path works, start `oo7-daemon-login` with the password on stdin first, then start the daemon, then read with `oo7-cli` and no password.
 

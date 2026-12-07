@@ -24,15 +24,16 @@ Terms such as DEsk, Xwayland, ScreenCast, and linux-dmabuf are defined in `docs/
 - `docs/walkthrough/manifest.json` records the SHA-256, byte count, and producer of each frame, plus the image ID and the capture input hash of the capture run.
 - The manifest is the freshness pin. A frame is `CURRENT` only when the checked-in bytes match the recorded hash AND the recorded image ID and capture inputs match the expected identity. Without a manifest every frame is `STALE`.
 - The two producers are `desk-preview` (renders the desk assets with no compositor) and a short live `desk --headless` session captured with `grim`.
-- The spare-disk greeter frame is copied from `build/logs/greeter-e2e.png`. It is not produced by the automatic capture. It is a real capture from a QEMU TCG boot, but no human login is claimed.
+- The spare-disk greeter frame is copied from `build/logs/greeter-e2e.png`. It is not produced by the automatic capture. It is a real capture from a QEMU TCG boot, but no human login is claimed. After the GNOME removal (D31) it comes from the `21ade72b6093` boot, and `build/logs/greeter-e2e-pre-gnome.png` keeps the `505185388c8a` capture for comparison.
 - Three entries are deliberately not captured: the drawer, the on-screen keyboard, and ScreenCast. Do not fake a frame for these.
 
 ## Prerequisites
 
-- A built `meja:test` image. Use `--image` with another name when needed.
+- A built `meja:test` image. Use `--image` with another name when needed. The checked-in frames are pinned to `505185388c8a`, which is now tagged `meja:pre-gnome`; the current image is `21ade72b6093`. Regenerating the frames from the current image is a separate pass, and it is blocked on this host by the calendar size below.
 - `podman`, `bash`, `python3`, `tmux`, and Pillow on the host.
 - `tests/headless/bin/xwayland-input` built for the X11 frame. `scripts/test-headless.sh` builds it.
-- `build/logs/greeter-e2e.png` for the greeter frame. Copy it from the spare-disk boot evidence if it is missing.
+- `build/logs/greeter-e2e.png` for the greeter frame. Copy it from the spare-disk boot evidence if it is missing. The image ID in the manifest must match the image the frames came from, so a rebuilt image makes every frame STALE until `capture` and `build` run again.
+- The calendar frame is `20480x7200` and the memo frame is `11520x3200`. On a 7.7 GiB host `desk-preview` exits 0 for both sizes and writes no file, so `capture` reports `produced no file`. Halving the size works (`5120x1800` and `5760x1600`), but the manifest size and the frame aspect would then be wrong. Give `capture` more memory before trusting a regenerated calendar or memo frame.
 
 ## Run the workflow
 

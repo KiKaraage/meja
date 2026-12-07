@@ -19,7 +19,7 @@ Terms such as PAM, Secret Service, oo7, pam_oo7, oo7-daemon-login, greetd, and b
 ## Current state
 
 - `main` has the oo7 replace and the greetd preset fix. The image is `localhost/meja:test` at `505185388c8a`.
-- The image has the four oo7 packages and no gnome-keyring or gnome-keyring-pam. The contract is 231 packages, 0 unavailable.
+- The image has the four oo7 packages and no gnome-keyring or gnome-keyring-pam. The contract is 250 packages, 0 unavailable.
 - `localhost/meja:pre-oo7` at `3d721ee08215` is the rollback image. Keep this tag.
 - The headless suite passes 5/5 host checks and 4/4 scenarios. Log: `build/logs/headless-final.log`.
 - A spare-disk boot proved console login, wrong-password rejection, automatic unlock, migration, and password-change re-encryption. It also proved that greetd starts and gtkgreet renders (`build/logs/greeter-e2e.png`).
@@ -90,7 +90,7 @@ python3 scripts/install-packages.py --check packages/base.toml packages/meja.tom
 ./scripts/test-headless.sh
 ```
 
-The contract must report 231 packages and 0 unavailable. The headless suite must pass 5/5 host checks and 4/4 scenarios. Use tmux for the headless suite and keep the log under `build/logs/`.
+The contract must report 250 packages and 0 unavailable. The headless suite must pass 5/5 host checks and 4/4 scenarios. Use tmux for the headless suite and keep the log under `build/logs/`.
 
 For PAM and login facts, use `meja-spare-disk-boot`. A container cannot prove a real login, a systemd user manager, or an automatic unlock in the plain login sequence.
 

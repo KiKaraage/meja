@@ -1,6 +1,6 @@
 # Utah parity matrix for Meja: non-GNOME components
 
-Status: batches 1, 2a, the U5a security tools, the U7 IBus and input set, and the U10 `sudo-rs` package are implemented and verified. The oo7 replace is merged to main at `a6bc989`: the image passes the headless suite, and a spare-disk boot test proved the console login, wrong-password rejection, the Secret Service, the portal name, and gnome-keyring migration. That boot found a PAM helper ordering defect that still blocks automatic unlock, so a graphical login and a rollback test are still owed. Date: 2026-12-06. Scope: Meja's runtime image and the non-GNOME part of Utah's package contract. This is a package matrix, not a functional test report.
+Status: batches 1, 2a, the U5a security tools, the U7 IBus and input set, the U10 `sudo-rs` package, and the GDM and GNOME removal are implemented and verified. The oo7 replace is merged to main at `a6bc989`: the image passes the headless suite, and a spare-disk boot test proved the console login, wrong-password rejection, the Secret Service, the portal name, and gnome-keyring migration. That boot found a PAM helper ordering defect that still blocks automatic unlock, so a graphical login and a rollback test are still owed. Date: 2026-12-07. Scope: Meja's runtime image and the non-GNOME part of Utah's package contract. This is a package matrix, not a functional test report.
 
 The machine-readable appendix is [`utah-parity.tsv`](utah-parity.tsv). It has one row for every Utah contract package. The inputs are [`utah-rpms.txt`](utah-rpms.txt) and [`meja-rpms.txt`](meja-rpms.txt). The generator is [`scripts/utah-parity.py`](../scripts/utah-parity.py).
 
@@ -46,7 +46,7 @@ The measurements are snapshots, not a live query. They are reproducible with the
 
 | Item | Source | Count |
 | --- | --- | ---: |
-| Meja runtime image | `localhost/meja:test`, image ID `ef786a212a71` | 1191 packages |
+| Meja runtime image | `localhost/meja-gnome:test`, image ID `21ade72b6093` | 1128 packages |
 | Utah runtime image | `ghcr.io/projectbluefin/utah:testing@sha256:dca043cffd1fd97646cc609916369539cad0ea39309e4c9de7ca937fb621ba02` | 1,544 packages |
 | Shared package names | set intersection | 1147 |
 | Utah-only package names | set difference | 397 |
@@ -223,39 +223,41 @@ The `oo7` packages are present in the trial image. They still need the boot, log
 
 ## 6. What Meja already has
 
-The Meja image has 241 of the 382 non-GNOME runtime packages. 178 are explicit in Meja's manifest: the six long-standing entries, the 130 batch 1 additions, the six Flatpak and container tools, the 15 U5a security tools, the 16 U7 IBus and input tools, the four oo7 packages, and `sudo-rs`. The other 63 arrived as dependencies of the desktop, the portal, or the base image. That is good for parity, but it means the manifest does not describe the full runtime surface. The matrix treats "present in the image" as the real test. In the table, bold names are explicit in the manifest and plain names are dependencies.
+The Meja image has 241 of the 382 non-GNOME runtime packages. 187 are explicit in Meja's manifest: the six long-standing entries, the 130 batch 1 additions, the six Flatpak and container tools, the 15 U5a security tools, the 16 U7 IBus and input tools, the four oo7 packages, and `sudo-rs`. The other 54 arrived as dependencies of the desktop, the portal, or the base image. That is good for parity, but it means the manifest does not describe the full runtime surface. The matrix treats "present in the image" as the real test. In the table, bold names are explicit in the manifest and plain names are dependencies.
 
 | Component | Present packages |
 | --- | --- |
 | Firmware and microcode | **alsa-firmware**, **alsa-sof-firmware**, **alsa-tools-firmware**, **intel-vsc-firmware**, **iwlegacy-firmware**, **iwlwifi-dvm-firmware**, **iwlwifi-mld-firmware**, **iwlwifi-mvm-firmware**, **libertas-firmware**, **linux-firmware**, **microcode_ctl** |
-| Networking | **ModemManager**, **NetworkManager-bluetooth**, **NetworkManager-config-connectivity-fedora**, **NetworkManager-openconnect**, **NetworkManager-openconnect-gnome**, **NetworkManager-openvpn**, **NetworkManager-openvpn-gnome**, **NetworkManager-tui**, NetworkManager-wifi, **NetworkManager-wwan**, avahi, **avahi-tools**, **bind-utils**, **firewall-config**, **iptables-nft**, iw, **libnma**, **libpcap**, libuser, nss-mdns, **openconnect**, **openvpn**, **ppp**, **stoken-libs**, **tailscale**, unbound-anchor, usermode, **vpnc**, **vpnc-script**, **wireguard-tools**, wireless-regdb, wpa_supplicant |
+| Networking | **ModemManager**, **NetworkManager-bluetooth**, **NetworkManager-config-connectivity-fedora**, **NetworkManager-openconnect**, **NetworkManager-openconnect-gnome**, **NetworkManager-openvpn**, **NetworkManager-openvpn-gnome**, **NetworkManager-tui**, **NetworkManager-wifi**, **NetworkManager-wwan**, avahi, **avahi-tools**, **bind-utils**, **firewall-config**, **iptables-nft**, iw, **libnma**, **libpcap**, libuser, nss-mdns, **openconnect**, **openvpn**, **ppp**, **stoken-libs**, **tailscale**, unbound-anchor, usermode, **vpnc**, **vpnc-script**, **wireguard-tools**, wireless-regdb, wpa_supplicant |
 | Audio and Bluetooth | **alsa-ucm**, **alsa-ucm-utils**, **alsa-utils**, argyllcms, **bluez-cups**, **gst-thumbnailers**, **gstreamer1-plugin-openh264**, gstreamer1-plugins-bad-free, gstreamer1-plugins-bad-free-libs, **intel-gmmlib**, intel-mediasdk, intel-vpl-gpu-rt, lcms, **libcamera-tools**, **libcamera-v4l2**, **libva-intel-media-driver**, **libva-utils**, libvpl, openal-soft, openh264, **pipewire-config-raop**, **pipewire-libs-extra**, **pipewire-utils**, **pulseaudio-utils**, soundtouch, **totem-pl-parser**, **v4l-utils** |
 | Printing and scanning | **c2esp**, **cups**, cups-browsed, cups-client, cups-filters, cups-ipptool, **foo2zjs**, **foomatic-db-filesystem**, ghostscript, **gutenprint**, **gutenprint-cups**, **gutenprint-libs**, **hplip**, **hplip-common**, **hplip-libs**, ipp-usb, **libieee1284**, libsane-airscan, libsane-hpaio, poppler-utils, sane-airscan, **sane-backends**, **sane-backends-drivers-cameras**, **sane-backends-drivers-scanners**, **sane-backends-libs**, **system-config-printer-libs**, **system-config-printer-udev** |
 | Input, remap, and accessibility | **anthy-unicode**, **brltty**, **emoji-picker**, **ibus-anthy**, **ibus-gtk4**, **ibus-hangul**, **ibus-libpinyin**, **ibus-mozc**, **ibus-typing-booster**, **kanata**, **libhangul**, **libpinyin**, **m17n-db**, **m17n-lib**, **mozc**, **ydotool** |
-| Security and smartcard | **cracklib-dicts**, **crypto-policies-scripts**, **fido2-tools**, **fprintd**, **fprintd-pam**, **gnupg2-utils**, **gnutls-utils**, **keyutils**, **opensc**, **openssh-askpass**, **pam-u2f**, **pamu2fcfg**, **pcsc-lite**, **pcsc-lite-ccid**, pinentry, pinentry-gnome3, pkcs11-helper, **tpm2-tools**, xmlsec1 |
+| Security and smartcard | **cracklib-dicts**, **crypto-policies-scripts**, **fido2-tools**, **fprintd**, **fprintd-pam**, **gnupg2-utils**, **gnutls-utils**, **keyutils**, **opensc**, **openssh-askpass**, **pam-u2f**, **pamu2fcfg**, **pcsc-lite**, **pcsc-lite-ccid**, pinentry, **pinentry-gnome3**, pkcs11-helper, **tpm2-tools**, xmlsec1 |
 | Media, codecs, and GPU | **ffmpeg-free**, libavcodec-free, libavdevice-free, libavfilter-free, libavformat-free, libavutil-free, libswresample-free, libswscale-free, **mesa-libGLU** |
 | Containers | **buildah**, **distrobox**, **systemd-container**, **toolbox** |
 | Virtual machines and guest agents | none |
 | File systems and storage | **cryptsetup**, exfatprogs, f2fs-tools, **integritysetup**, **veritysetup** |
 | Power, sensors, and monitoring | capstone, **lm_sensors**, **pciutils**, **powertop**, **sysstat**, **thermald** |
-| Base, boot, and system | **bootc**, **bootupd**, **dbus-daemon**, **dbus-tools**, desktop-file-utils, **dnf5daemon-server**, **flatpak**, **flatpak-spawn**, linux-atm-libs, newt, ostree, ostree-libs, **plymouth**, **sudo-rs**, **systemd-boot-unsigned**, **systemd-resolved**, uriparser, **util-linux-script**, **wl-clipboard**, **xdg-desktop-portal**, **xdg-terminal-exec**, xdg-utils |
+| Base, boot, and system | **bootc**, **bootupd**, **dbus-daemon**, **dbus-tools**, desktop-file-utils, **dnf5daemon-server**, **flatpak**, **flatpak-spawn**, linux-atm-libs, newt, ostree, ostree-libs, **plymouth**, **sudo-rs**, **systemd-boot-unsigned**, **systemd-resolved**, **uriparser**, **util-linux-script**, **wl-clipboard**, **xdg-desktop-portal**, **xdg-terminal-exec**, xdg-utils |
 | Command-line tools | acl, **attr**, **bash-completion**, **bc**, **bzip2**, file, **git-credential-libsecret**, **git-lfs**, **hostname**, **htop**, less, **lz4**, **lzip**, **man-db**, **man-pages**, **nano**, **nano-default-editor**, **pinfo**, **pv**, **python-unversioned-command**, **python3-charset-normalizer**, **python3-idna**, **python3-pip**, **rsync**, **sqlite**, **tmux**, **tree**, **vim-enhanced**, **wget2**, **wget2-wget**, which, **xxd**, **xxhash**, **xz-lzma-compat**, **zip** |
 | Fonts and languages | **abattis-cantarell-fonts**, **default-fonts-core-emoji**, **default-fonts-core-mono**, default-fonts-core-sans, **default-fonts-core-serif**, **google-noto-naskh-arabic-vf-fonts**, **google-noto-sans-arabic-vf-fonts**, **google-noto-sans-math-fonts**, **google-noto-sans-mono-vf-fonts**, **google-noto-sans-symbols-2-fonts**, **google-noto-serif-cjk-vf-fonts**, **google-noto-serif-vf-fonts**, **langpacks-en**, **langpacks-fonts-en**, **nerd-fonts-symbols**, **stix-fonts** |
 | Configuration and service files | none |
-| Desktop integration and applications | gst-editing-services, gupnp-av, gupnp-dlna, rygel, switcheroo-control |
-| Device and peripheral support | bolt, ethtool, hdparm |
+| Desktop integration and applications | **gst-editing-services**, **gupnp-av**, **gupnp-dlna**, **rygel**, **switcheroo-control** |
+| Device and peripheral support | **bolt**, ethtool, hdparm |
 
-The Meja manifest explicitly lists 178 runtime packages: `bootc`, `bootupd`, `cups`, `ffmpeg-free`, `wl-clipboard`, `xdg-desktop-portal`, the 130 batch 1 additions, the six Flatpak and container tools, the 15 U5a security tools, the 16 U7 IBus and input tools, the four `oo7` packages, and `sudo-rs`. The rest of the 241 are dependencies. If Meja wants a manifest that describes the image, the next step is to promote the important dependencies to explicit entries.
+The Meja manifest explicitly lists 187 runtime packages: `bootc`, `bootupd`, `cups`, `ffmpeg-free`, `wl-clipboard`, `xdg-desktop-portal`, the 130 batch 1 additions, the six Flatpak and container tools, the 15 U5a security tools, the 16 U7 IBus and input tools, the four `oo7` packages, `sudo-rs`, and the nine gdm-transitive packages the GNOME removal made explicit. The rest of the 241 are dependencies.
 
 ## 7. Out of scope
 
 These rows are in the 444-row TSV but are not part of the 382-package runtime surface. They are recorded so the matrix is complete and so nobody mistakes them for gaps.
 
-### GNOME stack (46 rows, 13 present, 33 gaps)
+### GNOME stack (46 rows, 3 present, 43 gaps)
 
-Meja already carries 13 GNOME packages because GDM pulls them: `gnome-shell`, `mutter`, `gnome-session`, `gnome-settings-daemon`, `gnome-control-center`, `gnome-color-manager`, `gnome-remote-desktop`, `gnome-tour`, `gsettings-desktop-schemas`, `libadwaita`, `gtk4`, `localsearch`, and `xdg-desktop-portal-gnome`. The 33 missing GNOME rows are apps and menus that a DEsk image does not need.
+Meja no longer carries the GNOME desktop. gdm is not installed, so the GNOME stack it used to pull in the same transaction is gone: no `gnome-shell`, `mutter`, `gnome-session`, `gnome-settings-daemon`, `gnome-control-center`, `gnome-color-manager`, `gnome-remote-desktop`, `gnome-tour`, `libadwaita`, or `xdg-desktop-portal-gnome`. That was 10 of the 13 GNOME rows Meja used to have.
 
-This is the most important identity decision in the matrix. Meja currently has a GNOME stack as a side effect of GDM. If the goal is a true DEsk image, the next step is to replace GDM with a direct session launcher. That is a larger change than adding non-GNOME packages. Do not add GNOME packages to close non-GNOME gaps.
+Three GNOME rows remain, and all three are library dependencies of packages Meja keeps for non-GNOME reasons. `gtk4` is a dependency of `ibus-gtk4`, `libnma-gtk4`, and the `NetworkManager-*-gnome` plugins. `gsettings-desktop-schemas` is a dependency of `xdg-desktop-portal-gtk` and `glib-networking`. `localsearch` and its `tinysparql` stack are a hard dependency of `gtk3` and `gtk4`. They are libraries, not a desktop. Do not add GNOME packages to close non-GNOME gaps.
+
+The removal is recorded in `docs/decisions.md` D30 and `docs/buildlog.md` section 33. The gdm package pulled 139 packages out of the image when it went. Meja now names the 20 non-GNOME packages it wants from that set in `packages/meja.toml`, so the non-GNOME runtime count did not move: 241 present and 141 gaps before and after.
 
 ### Build-time packages (10 rows, 1 present, 9 gaps)
 
@@ -281,7 +283,7 @@ Meja builds wlroots 0.18.3. Utah's GNOME stack uses a newer wlroots. The non-GNO
 
 ### GDM and the GNOME stack
 
-Meja's image has `gnome-shell`, `mutter`, `gnome-control-center`, `gtk4`, and `libadwaita` because GDM pulls them. That is 13 GNOME contract rows. The DEsk session itself is DEsk, but the image is not GNOME-free. Replacing GDM with a direct session launcher is a separate, larger decision. It may simplify the image and remove a lot of GNOME weight, but it changes login, greetd, and session setup. Treat it as its own project.
+This is done. `gdm` is not installed and the GNOME desktop it pulled is gone. The display manager is greetd and the greeter is gtkgreet on cage; the login chain and oo7 are unchanged. Three GNOME rows remain as library dependencies of non-GNOME packages: `gtk4`, `gsettings-desktop-schemas`, and `localsearch`. The non-GNOME runtime counts did not change (241 present, 141 gaps). The removal is recorded in `docs/decisions.md` D30 and `docs/buildlog.md` section 33.
 
 ### sudo and the Secret Service
 
@@ -368,7 +370,7 @@ After Tier 1, choose the remaining P2 areas by user need: storage and file shari
 
 ### Tier 3: deferred and decision work
 
-The minimum VM host stack is P2 for the VMM Flatpak pilot. The full VM and guest-agent stack is P3. PipeWire is P3. Fcitx is P3. The GNOME and GDM stack is a separate identity project. The containerd question is resolved: Meja bundles Podman and containerd. The VMM Flatpak app and permission set are the remaining VM question. The IBus language list is the remaining input question. These should not be buried in a package manifest.
+The minimum VM host stack is P2 for the VMM Flatpak pilot. The full VM and guest-agent stack is P3. PipeWire is P3. Fcitx is P3. The GNOME and GDM stack is removed. The containerd question is resolved: Meja bundles Podman and containerd. The VMM Flatpak app and permission set are the remaining VM question. The IBus language list is the remaining input question. These should not be buried in a package manifest.
 
 ## 10. Conflicts and resolution checks
 
@@ -418,7 +420,7 @@ Open questions for the owner:
 2. Which Flatpak VMM app and permission set should the pilot use? The minimum host stack is QEMU/KVM, libvirt, the default network, Virtiofsd, and the guest agent. The app and its Flatpak permissions are not chosen.
 3. What is the Flatpak app set and remote policy? Flatpak is in scope, but the apps and runtime versions are not chosen.
 4. What triggers the PipeWire migration? Start with PulseAudio. Revisit with a test that shows a real audio, Bluetooth, or latency need.
-5. Is the GDM and GNOME dependency stack in scope for removal?
+5. Is the GDM and GNOME dependency stack in scope for removal? Answered: yes, and it is done. See D30.
 6. What is the rollout plan for oo7? The image on main implements the replace, passes the headless suite, and passed a spare-disk boot and console login test. The next step is to fix the PAM helper ordering, then run a graphical greetd login, a portal app-id secret read, and a rollback test. If those fail, keep gnome-keyring. `sudo-rs` is present; the open question is which management tasks, if any, should use it instead of GNU `sudo`.
 
 ## 13. Regenerating the matrix
@@ -426,7 +428,7 @@ Open questions for the owner:
 The checked-in snapshots are:
 
 - `docs/matrices/utah-rpms.txt`: the Utah image package list, 1,544 names.
-- `docs/matrices/meja-rpms.txt`: the Meja image package list, 1191 names.
+- `docs/matrices/meja-rpms.txt`: the Meja image package list, 1128 names.
 - `docs/matrices/utah-parity.tsv`: the 444-row contract matrix.
 
 Regenerate the TSV with:
@@ -468,7 +470,7 @@ The script is a reporting and drift-check tool. It does not install packages. It
 
 ## 14. Evidence and provenance
 
-- Meja image: `localhost/meja:test`, image ID `ef786a212a71`, 1191 packages, captured 2026-12-06.
+- Meja image: `localhost/meja-gnome:test`, image ID `21ade72b6093`, 1128 packages, captured 2026-12-07.
 - Utah image: `ghcr.io/projectbluefin/utah:testing@sha256:dca043cffd1fd97646cc609916369539cad0ea39309e4c9de7ca937fb621ba02`, from `baselines/utah/rpms.tsv`.
 - Utah manifests: `packages/base.toml` and `packages/utah.toml` at commit `8dc0154ff4d45c0037bc0318cbff7c59188cc6be`.
 - Hummingbird repodata: `public-hummingbird-x86_64-rpms`, 38,940 names.

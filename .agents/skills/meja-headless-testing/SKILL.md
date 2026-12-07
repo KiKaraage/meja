@@ -22,7 +22,7 @@ Use `meja-spare-disk-boot` for a real boot, login, PAM, greetd, or Secret Servic
 ## Facts
 
 - The default image name is `meja:test`.
-- The harness checks the current manifest contract. It expects 231 packages and 0 unavailable entries at the time of writing.
+- The harness checks the current manifest contract. It expects 250 packages and 0 unavailable entries at the time of writing.
 - It runs four scenarios: boot, interactive, idle, and session.
 - It prints host check counts, scenario counts, and `OVERALL: PASS` or `OVERALL: FAIL`.
 - It exits 0 only when every check passes. A missing image or a missing required tool exits 2.

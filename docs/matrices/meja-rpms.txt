@@ -1,6 +1,6 @@
-# Meja image: localhost/meja:test (image ID ef786a212a7150d7aa9f304308f120d6214981d7983a2686eae3f38a44dd6c24).
-# Captured 2026-12-06 with rpm -qa --qf '%{NAME}\n'.
-# 1191 packages.
+# Meja image: localhost/meja-gnome:test (image ID 21ade72b609371a2afead365781e08221f2e61c2f4c4ac444f6b0472a00dc336).
+# Captured 2026-12-07 with rpm -qa --qf '%{NAME}\n'.
+# 1128 packages.
 ModemManager
 ModemManager-glib
 NetworkManager
@@ -61,17 +61,11 @@ bash-completion
 bc
 bind-libs
 bind-utils
-bluefin-artwork-logos
 bluez
 bluez-cups
 bluez-libs
 bluez-obexd
 bolt
-boost-atomic
-boost-chrono
-boost-container
-boost-date-time
-boost-thread
 bootc
 bootupd
 brcmfmac-firmware
@@ -100,7 +94,6 @@ cloud-utils-growpart
 codec2
 color-filesystem
 colord
-colord-gtk4
 colord-libs
 composefs
 composefs-libs
@@ -168,8 +161,6 @@ emacs-filesystem
 emoji-picker
 enchant2
 ethtool
-evolution-data-server
-evolution-data-server-langpacks
 exempi
 exfatprogs
 exiv2
@@ -178,7 +169,6 @@ expat
 f2fs-tools
 faad2-libs
 fdk-aac-free
-fedora-logos
 ffmpeg-free
 fftw-libs-double
 fftw-libs-single
@@ -206,7 +196,6 @@ foo2zjs
 foomatic-db-filesystem
 fprintd
 fprintd-pam
-freerdp-libs
 freetype
 fribidi
 fstrm
@@ -217,18 +206,13 @@ fuse3-libs
 fxload
 game-music-emu
 gawk
-gcr
 gcr-libs
 gcr3
 gcr3-base
 gd
 gdbm-libs
 gdk-pixbuf2
-gdm
 geoclue2
-geoclue2-libs
-geocode-glib
-gettext
 gettext-envsubst
 gettext-libs
 gettext-runtime
@@ -239,7 +223,6 @@ giflib
 git-core
 git-credential-libsecret
 git-lfs
-gjs
 glib-networking
 glib2
 glibc
@@ -251,23 +234,6 @@ glx-utils
 glycin-libs
 glycin-loaders
 gmp
-gnome-autoar
-gnome-bluetooth
-gnome-bluetooth-libs
-gnome-color-manager
-gnome-control-center
-gnome-control-center-filesystem
-gnome-desktop3
-gnome-desktop4
-gnome-online-accounts
-gnome-online-accounts-libs
-gnome-remote-desktop
-gnome-session
-gnome-session-wayland-session
-gnome-settings-daemon
-gnome-shell
-gnome-shell-common
-gnome-tour
 gnupg2
 gnupg2-dirmngr
 gnupg2-gpg-agent
@@ -294,6 +260,9 @@ google-noto-serif-cjk-vf-fonts
 google-noto-serif-fonts
 google-noto-serif-vf-fonts
 gpg-pubkey
+gpg-pubkey
+gpg-pubkey
+gpg-pubkey
 gpgme
 gpgmepp
 gpm-libs
@@ -311,7 +280,6 @@ grub2-tools
 grub2-tools-minimal
 gsettings-desktop-schemas
 gsm
-gsound
 gssdp
 gst-editing-services
 gst-thumbnailers
@@ -335,9 +303,6 @@ gutenprint-cups
 gutenprint-libs
 gvfs
 gvfs-client
-gvfs-goa
-gweather-locations
-gweather-locations-common
 gzip
 harfbuzz
 harfbuzz-icu
@@ -377,7 +342,6 @@ ibus-libs
 ibus-mozc
 ibus-setup
 ibus-typing-booster
-iio-sensor-proxy
 ilbc
 inih
 inih-cpp
@@ -402,7 +366,6 @@ iwlwifi-mld-firmware
 iwlwifi-mvm-firmware
 jansson
 javascriptcoregtk4.1
-javascriptcoregtk6.0
 jbigkit-libs
 json-c
 json-glib
@@ -457,7 +420,6 @@ libXtst
 libXv
 libXxf86vm
 libacl
-libadwaita
 libaio
 libaom
 libarchive
@@ -526,7 +488,6 @@ libebur128
 libeconf
 libedit
 libei
-libeis
 libepoxy
 liberation-mono-fonts
 liberation-sans-fonts
@@ -557,16 +518,13 @@ libgpg-error
 libgphoto2
 libgs
 libgsf
-libgtop2
 libgudev
 libgusb
-libgweather
 libgxps
 libhangul
 libheif
 libibverbs
 libical
-libical-glib
 libicu
 libidn2
 libieee1284
@@ -618,7 +576,6 @@ libopenmpt
 libosinfo
 libpcap
 libpciaccess
-libphonenumber
 libpinyin
 libpinyin-data
 libpipeline
@@ -696,7 +653,6 @@ libvdpau
 libverto
 libvisual
 libvmaf
-libvncserver
 libvorbis
 libvpl
 libvpx
@@ -708,7 +664,6 @@ libwayland-egl
 libwayland-server
 libwbclient
 libwebp
-libwinpr
 libx86emu
 libxcb
 libxcrypt
@@ -746,10 +701,7 @@ lzo
 m17n-db
 m17n-lib
 mailcap
-malcontent
-malcontent-control
 malcontent-libs
-malcontent-ui-libs
 man-db
 man-pages
 mdadm
@@ -764,15 +716,11 @@ microcode_ctl
 mobile-broadband-provider-info
 mokutil
 mozc
-mozjs140
 mpdecimal
 mpfr
 mpg123-libs
-msgraph
 mt7xxx-firmware
 mtdev
-mutter
-mutter-common
 nano
 nano-default-editor
 ncurses
@@ -936,13 +884,11 @@ powertop
 ppp
 procps-ng
 protobuf-c
-protobuf-cpp
 protobuf3
 psmisc
 publicsuffix-list-dafsa
 pulseaudio
 pulseaudio-libs
-pulseaudio-libs-glib2
 pulseaudio-module-bluetooth
 pulseaudio-utils
 pv
@@ -950,7 +896,6 @@ python-pip-wheel
 python-unversioned-command
 python3
 python3-anyio
-python3-argcomplete
 python3-audit
 python3-cairo
 python3-certifi
@@ -974,7 +919,6 @@ python3-libsemanage
 python3-linux-procfs
 python3-nftables
 python3-olefile
-python3-pam
 python3-pillow
 python3-pip
 python3-policycoreutils
@@ -1002,7 +946,6 @@ rav1e-libs
 rdma-core-common
 readline
 realtek-firmware
-rest
 rpm
 rpm-libs
 rpm-ostree
@@ -1047,8 +990,6 @@ spirv-tools-libs
 sqlite
 sqlite-libs
 srt-libs
-sso-mib-libs
-startup-notification
 stix-fonts
 stoken-libs
 sudo
@@ -1070,7 +1011,6 @@ systemd-udev
 taglib
 tailscale
 tar
-tecla
 thermald
 tinysparql
 tinyxml2
@@ -1131,7 +1071,6 @@ vpnc-script
 vulkan-loader
 wavpack
 webkit2gtk4.1
-webkitgtk6.0
 webrtc-audio-processing
 webrtc-audio-processing1
 wget2
@@ -1153,12 +1092,10 @@ xcb-util-renderutil
 xcb-util-wm
 xdg-dbus-proxy
 xdg-desktop-portal
-xdg-desktop-portal-gnome
 xdg-desktop-portal-gtk
 xdg-desktop-portal-wlr
 xdg-terminal-exec
 xdg-user-dirs
-xdg-user-dirs-gtk
 xdg-utils
 xevd-libs
 xeve-libs

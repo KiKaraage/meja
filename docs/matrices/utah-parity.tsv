@@ -7,7 +7,7 @@ NetworkManager-openconnect-gnome	parity	present	Networking	yes	P1	already presen
 NetworkManager-openvpn	parity	present	Networking	yes	P1	already present	no	no	yes
 NetworkManager-openvpn-gnome	parity	present	Networking	yes	P1	already present	no	no	yes
 NetworkManager-tui	parity	present	Networking	yes	P1	already present	no	no	yes
-NetworkManager-wifi	parity	present	Networking	yes	P2	already present	no	no	no
+NetworkManager-wifi	parity	present	Networking	yes	P2	already present	no	no	yes
 NetworkManager-wwan	parity	present	Networking	yes	P1	already present	no	no	yes
 abattis-cantarell-fonts	parity	present	Fonts and languages	yes	P1	already present	no	no	yes
 acl	parity	present	Command-line tools	yes	P2	already present	no	no	no
@@ -32,7 +32,7 @@ bind-utils	parity	present	Networking	yes	P1	already present	no	no	yes
 bindfs	parity	gap	File systems and storage	yes	P2	add to desk	no	no	no
 bluefin-cli	parity	gap	Desktop integration and applications	decision (Utah/Bluefin identity)	P3	decision (not a package add)	no	no	no
 bluez-cups	parity	present	Audio and Bluetooth	yes	P1	already present	no	no	yes
-bolt	parity	present	Device and peripheral support	yes	P2	already present	no	no	no
+bolt	parity	present	Device and peripheral support	yes	P2	already present	no	no	yes
 bootc	base	present	Base, boot, and system	yes	P2	already present	no	no	yes
 bootupd	base	present	Base, boot, and system	yes	P2	already present	no	no	yes
 borgbackup	parity	gap	Power, sensors, and monitoring	yes	P2	add to desk	no	no	no
@@ -124,8 +124,8 @@ glycin-thumbnailer	parity	gap	GNOME	no (GNOME)	-	out of scope (GNOME)	yes	no	no
 gnome-app-list	gnome	gap	GNOME	no (GNOME)	-	out of scope (GNOME)	yes	no	no
 gnome-backgrounds	gnome	gap	GNOME	no (GNOME)	-	out of scope (GNOME)	yes	no	no
 gnome-browser-connector	gnome	gap	GNOME	no (GNOME)	-	out of scope (GNOME)	yes	no	no
-gnome-color-manager	gnome	present	GNOME	no (GNOME)	-	already present	yes	no	no
-gnome-control-center	gnome	present	GNOME	no (GNOME)	-	already present	yes	no	no
+gnome-color-manager	gnome	gap	GNOME	no (GNOME)	-	out of scope (GNOME)	yes	no	no
+gnome-control-center	gnome	gap	GNOME	no (GNOME)	-	out of scope (GNOME)	yes	no	no
 gnome-disk-utility	parity	gap	GNOME	no (GNOME)	-	out of scope (GNOME)	yes	no	no
 gnome-epub-thumbnailer	parity	gap	GNOME	no (GNOME)	-	out of scope (GNOME)	yes	no	no
 gnome-initial-setup	gnome	gap	GNOME	no (GNOME)	-	out of scope (GNOME)	yes	no	no
@@ -139,12 +139,12 @@ gnome-os-config-systemd-presets	parity	gap	Configuration and service files	yes	P
 gnome-os-config-uinput	parity	gap	Configuration and service files	yes	P2	add to desk	no	no	no
 gnome-os-config-wpa-supplicant-config	parity	gap	Configuration and service files	yes	P2	add to desk	no	no	no
 gnome-ponytail-daemon	base	gap	GNOME	no (GNOME)	-	out of scope (GNOME)	yes	no	no
-gnome-remote-desktop	gnome	present	GNOME	no (GNOME)	-	already present	yes	no	no
+gnome-remote-desktop	gnome	gap	GNOME	no (GNOME)	-	out of scope (GNOME)	yes	no	no
 gnome-rounded-blur	gnome	gap	GNOME	no (GNOME)	-	out of scope (GNOME)	yes	no	no
-gnome-session	gnome	present	GNOME	no (GNOME)	-	already present	yes	no	no
-gnome-settings-daemon	gnome	present	GNOME	no (GNOME)	-	already present	yes	no	no
-gnome-shell	gnome	present	GNOME	no (GNOME)	-	already present	yes	no	no
-gnome-tour	gnome	present	GNOME	no (GNOME)	-	already present	yes	no	no
+gnome-session	gnome	gap	GNOME	no (GNOME)	-	out of scope (GNOME)	yes	no	no
+gnome-settings-daemon	gnome	gap	GNOME	no (GNOME)	-	out of scope (GNOME)	yes	no	no
+gnome-shell	gnome	gap	GNOME	no (GNOME)	-	out of scope (GNOME)	yes	no	no
+gnome-tour	gnome	gap	GNOME	no (GNOME)	-	out of scope (GNOME)	yes	no	no
 gnome-tweaks	base	gap	GNOME	no (GNOME)	-	out of scope (GNOME)	yes	no	no
 gnome-user-docs	gnome	gap	GNOME	no (GNOME)	-	out of scope (GNOME)	yes	no	no
 gnome-user-share	gnome	gap	GNOME	no (GNOME)	-	out of scope (GNOME)	yes	no	no
@@ -163,7 +163,7 @@ google-noto-serif-vf-fonts	parity	present	Fonts and languages	yes	P1	already pre
 grub2-efi-x64-cdboot	base,unavailable	unavailable	Unavailable / installer	unavailable (documented)	-	unavailable, document	no	no	no
 gsettings-desktop-schemas	gnome	present	GNOME	no (GNOME)	-	already present	yes	no	no
 gssproxy	parity	gap	Networking	yes	P2	add to desk	no	no	no
-gst-editing-services	parity	present	Desktop integration and applications	yes	P2	already present	no	no	no
+gst-editing-services	parity	present	Desktop integration and applications	yes	P2	already present	no	no	yes
 gst-thumbnailers	parity	present	Audio and Bluetooth	yes	P1	already present	no	no	yes
 gstreamer-plugins-rs	parity	gap	Audio and Bluetooth	yes	P2	add to desk	no	no	no
 gstreamer1-plugin-dav1d	parity	gap	Audio and Bluetooth	yes	P2	add to desk	no	no	no
@@ -175,8 +175,8 @@ gstreamer1-plugins-base-tools	parity	gap	Audio and Bluetooth	yes	P2	add to desk	
 gstreamer1-plugins-ugly-free	parity	gap	Audio and Bluetooth	yes	P2	add to desk	no	no	no
 gtk4	gnome	present	GNOME	no (GNOME)	-	already present	yes	no	no
 gum	base	gap	Desktop integration and applications	decision (Utah/Bluefin identity)	P3	decision (not a package add)	no	no	no
-gupnp-av	parity	present	Desktop integration and applications	yes	P2	already present	no	no	no
-gupnp-dlna	parity	present	Desktop integration and applications	yes	P2	already present	no	no	no
+gupnp-av	parity	present	Desktop integration and applications	yes	P2	already present	no	no	yes
+gupnp-dlna	parity	present	Desktop integration and applications	yes	P2	already present	no	no	yes
 gutenprint	parity	present	Printing and scanning	yes	P1	already present	no	no	yes
 gutenprint-cups	parity	present	Printing and scanning	yes	P1	already present	no	no	yes
 gutenprint-libs	parity	present	Printing and scanning	yes	P1	already present	no	no	yes
@@ -228,7 +228,7 @@ langpacks-en	parity	present	Fonts and languages	yes	P1	already present	no	no	yes
 langpacks-fonts-en	parity	present	Fonts and languages	yes	P1	already present	no	no	yes
 lcms	parity	present	Audio and Bluetooth	yes	P2	already present	no	no	no
 less	parity	present	Command-line tools	yes	P2	already present	no	no	no
-libadwaita	gnome	present	GNOME	no (GNOME)	-	already present	yes	no	no
+libadwaita	gnome	gap	GNOME	no (GNOME)	-	out of scope (GNOME)	yes	no	no
 libappindicator-gtk3	base	gap	Desktop integration and applications	yes	P2	add to desk	no	no	no
 libavcodec-free	parity	present	Media, codecs, and GPU	yes	P2	already present	no	no	no
 libavdevice-free	parity	present	Media, codecs, and GPU	yes	P2	already present	no	no	no
@@ -285,7 +285,7 @@ microcode_ctl	hardware	present	Firmware and microcode	yes	P1	already present	no	
 mozc	base	present	Input, remap, and accessibility	yes	P1	already present	no	no	yes
 mpage	parity	gap	Printing and scanning	yes	P2	add to desk	no	no	no
 mtr	parity	gap	Command-line tools	yes	P2	add to desk	no	no	no
-mutter	gnome	present	GNOME	no (GNOME)	-	already present	yes	no	no
+mutter	gnome	gap	GNOME	no (GNOME)	-	out of scope (GNOME)	yes	no	no
 nano	parity	present	Command-line tools	yes	P1	already present	no	no	yes
 nano-default-editor	parity	present	Command-line tools	yes	P1	already present	no	no	yes
 nautilus	gnome	gap	GNOME	no (GNOME)	-	out of scope (GNOME)	yes	no	no
@@ -329,7 +329,7 @@ pciutils	parity	present	Power, sensors, and monitoring	yes	P1	already present	no
 pcsc-lite	parity	present	Security and smartcard	yes	P1	already present	no	no	yes
 pcsc-lite-ccid	parity	present	Security and smartcard	yes	P1	already present	no	no	yes
 pinentry	parity	present	Security and smartcard	yes	P2	already present	no	no	no
-pinentry-gnome3	parity	present	Security and smartcard	yes	P2	already present	no	no	no
+pinentry-gnome3	parity	present	Security and smartcard	yes	P2	already present	no	no	yes
 pinfo	parity	present	Command-line tools	yes	P1	already present	no	no	yes
 pipewire-config-raop	parity	present	Audio and Bluetooth	yes	P1	already present	no	no	yes
 pipewire-libs-extra	base	present	Audio and Bluetooth	yes	P1	already present	no	no	yes
@@ -360,7 +360,7 @@ quota	parity	gap	File systems and storage	yes	P2	add to desk	no	no	no
 rc-tools	parity	gap	Power, sensors, and monitoring	yes	P2	add to desk	no	no	no
 rpcbind	parity	gap	Networking	yes	P2	add to desk	no	no	no
 rsync	parity	present	Command-line tools	yes	P1	already present	no	no	yes
-rygel	parity	present	Desktop integration and applications	yes	P2	already present	no	no	no
+rygel	parity	present	Desktop integration and applications	yes	P2	already present	no	no	yes
 samba	parity	gap	Networking	yes	P2	add to desk	no	no	no
 samba-client	parity	gap	Networking	yes	P2	add to desk	no	no	no
 samba-common-tools	parity	gap	Networking	yes	P2	add to desk	no	no	no
@@ -387,7 +387,7 @@ squashfs-tools	base	gap	File systems and storage	yes	P2	add to desk	no	no	no
 stix-fonts	parity	present	Fonts and languages	yes	P1	already present	no	no	yes
 stoken-libs	parity	present	Networking	yes	P1	already present	no	no	yes
 sudo-rs	parity	present	Base, boot, and system	yes (coexist with sudo, approved)	P1	already present	no	no	yes
-switcheroo-control	base	present	Desktop integration and applications	yes	P2	already present	no	no	no
+switcheroo-control	base	present	Desktop integration and applications	yes	P2	already present	no	no	yes
 syncthing	parity	gap	Command-line tools	yes	P2	add to desk	no	no	no
 sysprof-cli	parity	gap	Power, sensors, and monitoring	yes	P2	add to desk	no	no	no
 sysstat	parity	present	Power, sensors, and monitoring	yes	P1	already present	no	no	yes
@@ -411,7 +411,7 @@ tree	parity	present	Command-line tools	yes	P1	already present	no	no	yes
 unbound-anchor	parity	present	Networking	yes	P2	already present	no	no	no
 unzip	parity,build	present	Build tooling	no (build-time)	-	already present	no	yes	no
 uresourced	parity	gap	Power, sensors, and monitoring	yes	P2	add to desk	no	no	no
-uriparser	parity	present	Base, boot, and system	yes	P2	already present	no	no	no
+uriparser	parity	present	Base, boot, and system	yes	P2	already present	no	no	yes
 usermode	parity	present	Networking	yes	P2	already present	no	no	no
 util-linux-script	parity	present	Base, boot, and system	yes	P1	already present	no	no	yes
 v4l-utils	parity	present	Audio and Bluetooth	yes	P1	already present	no	no	yes
@@ -430,7 +430,7 @@ wl-clipboard	base	present	Base, boot, and system	yes	P2	already present	no	no	ye
 words	parity	gap	Command-line tools	yes	P2	add to desk	no	no	no
 wpa_supplicant	parity	present	Networking	yes	P2	already present	no	no	no
 xdg-desktop-portal	gnome	present	Base, boot, and system	yes	P2	already present	no	no	yes
-xdg-desktop-portal-gnome	gnome	present	GNOME	no (GNOME)	-	already present	yes	no	no
+xdg-desktop-portal-gnome	gnome	gap	GNOME	no (GNOME)	-	out of scope (GNOME)	yes	no	no
 xdg-terminal-exec	base	present	Base, boot, and system	yes	P1	already present	no	no	yes
 xdg-utils	parity	present	Base, boot, and system	yes	P2	already present	no	no	no
 xmlsec1	parity	present	Security and smartcard	yes	P1	already present	no	no	no

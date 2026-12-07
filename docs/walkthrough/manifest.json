@@ -1,0 +1,127 @@
+{
+  "generated_by": "meja-walkthrough build (manual frames; see walkthrough.tsv)",
+  "image": "505185388c8a596cd4e186ed282bb3947310b6c2bdfc9b0fd34c9c8d9eca5402",
+  "repo_tree": "ab72c888243193b3f5daa306452fbd6ca90241a1",
+  "width": 900,
+  "frames": {
+    "desk": {
+      "file": "walkthrough/desk.png",
+      "sha256": "d2cab33ad9f61a3b29850e0062a63e65bc2578ee7fe771da6ad403689895c44c",
+      "bytes": 502859,
+      "producer": "manual",
+      "capture": "ok"
+    },
+    "clock": {
+      "file": "walkthrough/clock.png",
+      "sha256": "d2cab33ad9f61a3b29850e0062a63e65bc2578ee7fe771da6ad403689895c44c",
+      "bytes": 502859,
+      "producer": "manual",
+      "capture": "ok"
+    },
+    "calendar": {
+      "file": "walkthrough/calendar.png",
+      "sha256": "794f2d63df2b5c723f1924f5f2b4dc2da741f5fdee70c3fa955dffa101b43b96",
+      "bytes": 171659,
+      "producer": "manual",
+      "capture": "ok"
+    },
+    "agenda": {
+      "file": "walkthrough/agenda.png",
+      "sha256": "386e2410c1942334c52ec42d825c7cd66904a6011ca3b5cb5e1acee705f715f1",
+      "bytes": 280445,
+      "producer": "manual",
+      "capture": "ok"
+    },
+    "memo": {
+      "file": "walkthrough/memo.png",
+      "sha256": "3b5653cb7e62306dbfca90ddf4528d2dd8b67f08a69be123196d0c55ecf21100",
+      "bytes": 85376,
+      "producer": "manual",
+      "capture": "ok"
+    },
+    "post": {
+      "file": "walkthrough/post.png",
+      "sha256": "a411e80d8e1924bba23bf2b4a4d7536d6e845efb3b2048a74eaed2cc030a29cb",
+      "bytes": 599622,
+      "producer": "manual",
+      "capture": "ok"
+    },
+    "shelf": {
+      "file": "walkthrough/shelf.png",
+      "sha256": "728317b764873c0fe67a27696f99bedb6bc42ce230866a15200518ade245cfc1",
+      "bytes": 640648,
+      "producer": "manual",
+      "capture": "ok"
+    },
+    "book": {
+      "file": "walkthrough/book.png",
+      "sha256": "199d52b7148e840dd7c470a295a8ff6c56b172e3985d175cbcf4571e4bbe726e",
+      "bytes": 267831,
+      "producer": "manual",
+      "capture": "ok"
+    },
+    "console": {
+      "file": "walkthrough/console.png",
+      "sha256": "09518170faeebedfe2f81f564605f7b5f790c63a1364bdcb67d927c21a512a21",
+      "bytes": 668554,
+      "producer": "manual",
+      "capture": "ok"
+    },
+    "settings": {
+      "file": "walkthrough/settings.png",
+      "sha256": "8573f6b290a26fdd555bae7c261ff3150e2bb1f94390356ec94e8ac9a3116653",
+      "bytes": 531428,
+      "producer": "manual",
+      "capture": "ok"
+    },
+    "calculator": {
+      "file": "walkthrough/calculator.png",
+      "sha256": "1bff4bf58cdcb78b537b04dd425cf25df4bfef30a59d0bba684805fcc20bc189",
+      "bytes": 494794,
+      "producer": "manual",
+      "capture": "ok"
+    },
+    "notepad": {
+      "file": "walkthrough/notepad.png",
+      "sha256": "cbffd12f0d54424205b395c27d9a4f18c385d60fdda11969cdb1811acb512abf",
+      "bytes": 551368,
+      "producer": "manual",
+      "capture": "ok"
+    },
+    "index": {
+      "file": "walkthrough/index.png",
+      "sha256": "90f7f3b22eb0cc9757174b25063a089d9244d21aed00eb1bc191058295729b0e",
+      "bytes": 642301,
+      "producer": "manual",
+      "capture": "ok"
+    },
+    "lock": {
+      "file": "walkthrough/lock.png",
+      "sha256": "a0543135572e61f486d4c74b81791a5c4d2551dd4b7804f99bf5c48e9fadfacb",
+      "bytes": 437605,
+      "producer": "manual",
+      "capture": "ok"
+    },
+    "boot": {
+      "file": "walkthrough/boot.png",
+      "sha256": "48c82afff022124a5ba65df12b65d6ce22fadda5de62ba9e7e13af9dc843459b",
+      "bytes": 194102,
+      "producer": "manual",
+      "capture": "ok"
+    },
+    "x11": {
+      "file": "walkthrough/x11.png",
+      "sha256": "7900ddb22d78f2f3144272305c0931cd702e6ede8e78a88c59e3486d7389cf53",
+      "bytes": 485539,
+      "producer": "manual",
+      "capture": "ok"
+    },
+    "greeter": {
+      "file": "walkthrough/greeter.png",
+      "sha256": "87c91b62f7469ab9cecc80cbd1b74cf7505ff6e5606e18b6fbde01776a862892",
+      "bytes": 15240,
+      "producer": "spare-disk",
+      "capture": "ok"
+    }
+  }
+}

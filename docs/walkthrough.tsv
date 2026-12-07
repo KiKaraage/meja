@@ -1,21 +1,21 @@
-# id	section	title	caption	source	capture	size	status
-desk	Desk	The desk	A walnut desk at first light. The Control Panel plate is at the back left, the clock is in the middle, and the red post box is at the back right. ALL APPS is at the top right. The first start note sits on the desk.	preview:--no-window	capture	1280x800	kept
-clock	Desk	The clock	The LED clock in the room scene. It is visible in the desk frame but is not captured as a separate frame.	preview:--no-window	capture	1280x800	not-captured
-calendar	Calendar	The calendar	Month, year, week, and day pages from a ring-bound desk calendar, with the day tabs at the right edge.	preview:--calendar	capture	20480x7200	kept
-agenda	Calendar	Plans	A day page with plans, sticky notes in six colours, and a to-do list. The settings drew the demo events.	preview:--agenda	capture	5120x3200	kept
-memo	Notebook	The memo pad	A ring-bound memo pad with handwriting and a Japanese candidate window from the built-in input method.	preview:--memo	capture	11520x3200	kept
-post	Post box	The post box	Notifications in a red post box. Each is a card with the app name and the text.	preview:--post	capture	1280x800	kept
-shelf	Bookshelf	The bookshelf	Apps filed in binders by category. The memo pad, the calendar, the clock, and the post box sit below.	preview:--shelf	capture	1280x800	kept
-book	All apps	The All Apps book	Every program on the machine, A to Z, with a search field, an A to Z thumb index, and the category under each name. The live book counts the installed programs.	preview:--book	capture	5120x3200	kept
-console	Control Panel	The Control Panel	CPU and memory meters, the battery gauge, the volume dial, the lamp and screen sliders, the wireless and Bluetooth switches, and the Lock, Sleep, Night, and Display buttons.	preview:--console	capture	1280x800	kept
-settings	Settings	Shell Settings	The paper settings book. The Windows page has the paper, the close toss, and the corner lift, with the subject tabs outside the page.	live:settings	capture	1280x800	kept
-calculator	Apps	The calculator	A fold-up calculator on the desk, with a notepad on the lid and the function keys below. It opens from the drawer.	live:calculator	capture	1280x800	kept
-notepad	Apps	Notebook	One notebook to type in, with the pen and the marker in the tray and the page number at the top.	live:notepad	capture	1280x800	kept
-index	Apps	The Experience Index	Five brass gauges rate the processor, memory, graphics, 3D graphics, and disk. The base score is the lowest of the five.	live:index	capture	1280x800	kept
-lock	Lock	The lock screen	The door from the corridor, with the password slot and the time. The desk stays behind the door.	preview:--lock	capture	5120x1800	kept
-boot	Room	The room at first light	The room draws from black to full light. The bookcase, the console, and the post box stand on the desk.	preview:--boot	capture	5120x800	kept
-greeter	Login	The gtkgreet login screen	Meja's login screen under cage. The username field, the desk-session selector, and the Log in button. The capture is from the spare-disk boot, build/logs/greeter-e2e.png. It is kept by hand.	spare-disk	spare-disk	1280x800	kept
-x11	Windows	X11 apps	A window from an X11 program on DEsk paper. DEsk starts Xwayland when the first X11 program opens.	live:x11	capture	1280x800	kept
-drawer	Drawer	The drawer	Not captured. DEsk reads the pointer on the brass handle. The walkthrough makes no drawer frame.	manual	manual	not-captured	not-captured
-a11y	Access	The on-screen keyboard	Not captured. There is no virtual keyboard frame in the Meja image yet.	manual	manual	not-captured	not-captured
-screencast	Portal	Screen sharing	Not captured. ScreenCast needs linux-dmabuf from a GL or DRM host. The pixman result is a known limit.	manual	manual	not-captured	not-captured
+# id	section	title	caption	source	capture	size	in_size	status
+desk	Desk	The desk	A walnut desk at first light. The Control Panel plate is at the back left, the clock is in the middle, and the red post box is at the back right. ALL APPS is at the top right. The first start note sits on the desk.	preview:--no-window	capture	1280x800	1280x800	kept
+clock	Desk	The clock	The LED clock in the room scene. It is visible in the desk frame but is not captured as a separate frame.	preview:--no-window	capture	1280x800	1280x800	not-captured
+calendar	Calendar	The calendar	Month, year, week, and day pages from a ring-bound desk calendar, with the day tabs at the right edge.	preview:--calendar	capture	20480x5400	5120x1800	kept
+agenda	Calendar	Plans	A day page with plans, sticky notes in six colours, and a to-do list. The settings drew the demo events.	preview:--agenda	capture	10240x6400	5120x3200	kept
+memo	Notebook	The memo pad	A ring-bound memo pad with handwriting and a Japanese candidate window from the built-in input method.	preview:--memo	capture	17280x3200	5760x1600	kept
+post	Post box	The post box	Notifications in a red post box. Each is a card with the app name and the text.	preview:--post	capture	1280x800	1280x800	kept
+shelf	Bookshelf	The bookshelf	Apps filed in binders by category. The memo pad, the calendar, the clock, and the post box sit below.	preview:--shelf	capture	1280x800	1280x800	kept
+book	All apps	The All Apps book	Every program on the machine, A to Z, with a search field, an A to Z thumb index, and the category under each name. The live book counts the installed programs.	preview:--book	capture	10240x6400	5120x3200	kept
+console	Control Panel	The Control Panel	CPU and memory meters, the battery gauge, the volume dial, the lamp and screen sliders, the wireless and Bluetooth switches, and the Lock, Sleep, Night, and Display buttons.	preview:--console	capture	1280x800	1280x800	kept
+settings	Settings	Shell Settings	The paper settings book. The Windows page has the paper, the close toss, and the corner lift, with the subject tabs outside the page.	live:settings	capture	1280x800	1280x800	kept
+calculator	Apps	The calculator	A fold-up calculator on the desk, with a notepad on the lid and the function keys below. It opens from the drawer.	live:calculator	capture	1280x800	1280x800	kept
+notepad	Apps	Notebook	One notebook to type in, with the pen and the marker in the tray and the page number at the top.	live:notepad	capture	1280x800	1280x800	kept
+index	Apps	The Experience Index	Five brass gauges rate the processor, memory, graphics, 3D graphics, and disk. The base score is the lowest of the five.	live:index	capture	1280x800	1280x800	kept
+lock	Lock	The lock screen	The door from the corridor, with the password slot and the time. The desk stays behind the door.	preview:--lock	capture	10240x2700	5120x1800	kept
+boot	Room	The room at first light	The room draws from black to full light. The bookcase, the console, and the post box stand on the desk.	preview:--boot	capture	10240x800	5120x800	kept
+greeter	Login	The gtkgreet login screen	Meja's login screen under cage. The username field, the desk-session selector, and the Log in button. The capture is from the spare-disk boot, build/logs/greeter-e2e.png. It is kept by hand.	spare-disk	spare-disk	1280x800	1280x800	kept
+x11	Windows	X11 apps	A window from an X11 program on DEsk paper. DEsk starts Xwayland when the first X11 program opens.	live:x11	capture	1280x800	1280x800	kept
+drawer	Drawer	The drawer	Not captured. DEsk reads the pointer on the brass handle. The walkthrough makes no drawer frame.	manual	manual	not-captured	not-captured	not-captured
+a11y	Access	The on-screen keyboard	Not captured. There is no virtual keyboard frame in the Meja image yet.	manual	manual	not-captured	not-captured	not-captured
+screencast	Portal	Screen sharing	Not captured. ScreenCast needs linux-dmabuf from a GL or DRM host. The pixman result is a known limit.	manual	manual	not-captured	not-captured	not-captured

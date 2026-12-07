@@ -21,6 +21,35 @@ Date: 2026-12-05 (UTC). Host: Ubuntu 24.04 work machine, 2 CPUs, 93 GB free. Bui
 
 Current state after sections 13-14: 14 RPMs in `repo/`; 55 contract packages and 0 documented unavailable; `meja:test` builds and verifies. The rows above record each step at the time it ran.
 
+## 35. Walkthrough re-capture on the current image
+
+Date: 2026-12-07 UTC. Scope: re-capture every kept walkthrough frame from `meja:test` (`21ade72b6093`) and the current tree, and split the walkthrough size column into the producer output size and the preview input size. No RPM, repository metadata, or log file is committed. The rollback tags `localhost/meja:pre-gnome` (`505185388c8a`) and `localhost/meja:pre-oo7` (`3d721ee08215`) are untouched.
+
+The checked-in frames were pinned to `505185388c8a`, so they were stale against the current image. The TSV also had one size column. That column held the `-s` value passed to `desk-preview` for a contact sheet, but `check` compared it with the aspect of the checked-in frame. For the calendar, agenda, memo, book, lock, and boot sheets the producer writes a larger sheet than the `-s` input, and the ratio depends on the sheet layout. One column could not describe both.
+
+Fix: `docs/walkthrough.tsv` now has 9 columns: `id`, `section`, `title`, `caption`, `source`, `capture`, `size`, `in_size`, `status`. `size` is the producer output size and sets the aspect that `check` verifies on the 900 px frame. `in_size` is the `-s` argument for `desk-preview` or the live session size, and `capture` passes it to the producer. `scripts/meja-walkthrough` now reads `kept` and `not-captured` from field 9 in `kept_ids`, `page`, `write_capture_manifest`, `write_manifest`, `check`, and `freshness`. `write_capture_manifest` writes `in_size` as the size column of the generated `tests/walkthrough/capture.tsv`. The `build` resize raises PIL's 89 Mpx decompression bomb guard, because the calendar sheet is 110 Mpx and the guard only warns.
+
+New contact-sheet sizes, output and input:
+
+| Frame | `size` (output) | `in_size` (input) | Checked-in size |
+|---|---|---|---|
+| calendar | 20480x5400 | 5120x1800 | 900x237 |
+| agenda | 10240x6400 | 5120x3200 | 900x562 |
+| memo | 17280x3200 | 5760x1600 | 900x167 |
+| book | 10240x6400 | 5120x3200 | 900x562 |
+| lock | 10240x2700 | 5120x1800 | 900x237 |
+| boot | 10240x800 | 5120x800 | 900x70 |
+
+Every other kept frame uses `1280x800` for both columns and is 900x562 after the resize. The `not-captured` rows use `not-captured` for both columns, except the clock, which reuses the desk preview size `1280x800` because it is the same preview.
+
+Capture: `./scripts/meja-walkthrough capture` in the tmux session `meja-walkthrough-recapture`, with the log at `build/logs/walkthrough-recapture.log` and the container log at `build/logs/walkthrough-capture.log`. The warm room cache made the run take 71 s. The result is `capture done (fail=0)` and `captured 15 frames`, and the staged frames match the new `size` values exactly. The greeter frame is not captured; `build` copies it from `build/logs/greeter-e2e.png`.
+
+Staging identity from `build/walkthrough/frames/.capture-identity`: image `21ade72b609371a2afead365781e08221f2e61c2f4c4ac444f6b0472a00dc336`, tree (capture input hash) `280af619cd6043c7a34b8062a7b9415c8c8ffabb769ea9042a067f5a8cac87ab`.
+
+Results: `build` resized 15 frames to 900 px, copied the greeter, and wrote 16 frames to `docs/walkthrough/manifest.json`. `check` reports `page, frames, sizes and hashes all match (16 frames)` and `freshness 16/16 current`, exit 0. `file docs/walkthrough/*.png` matches the expected dimensions: desk, agenda, post, shelf, book, console, settings, calculator, notepad, index, greeter, and x11 at 900x562, calendar and lock at 900x237, memo at 900x167, and boot at 900x70. `docs/walkthrough.md` did not change, because the captions and the kept set did not change.
+
+Honest limitation: the full calendar sheet is 81920x21600 and the full memo sheet is 34560x6400. Neither fits the 7.6 GiB host memory. The contact sheets therefore use the workable inputs in the table and record the real outputs. A pixman/headless capture proves the render path and the configuration. It does not prove a graphical login, ScreenCast, an app-id portal read, a bootc deployment, or a live rollback. The greeter frame is a spare-disk QEMU TCG render of gtkgreet, not a login. The drawer, the on-screen keyboard, and ScreenCast remain not captured.
+
 ## 1. Environment and tooling
 
 ```sh

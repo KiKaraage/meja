@@ -1,6 +1,6 @@
 # Handoff: Meja current state
 
-Status: 2026-12-07. Image `21ade72b6093`, 250 contract packages, 0 unavailable. Utah parity: 444 contract rows, 382 non-GNOME runtime rows, 241 present, 141 gaps (1 P1, 122 P2, 18 P3). gdm and the GNOME stack are removed. greetd is the only display manager; gtkgreet on cage is the greeter. The oo7 replace is merged and tested. The headless suite is 92 checks (69 active, 22 optional, 16 stubs) and passes. The walkthrough is 16 kept and 4 not-captured, but its frames are pinned to the old image.
+Status: 2026-12-07. Image `21ade72b6093`, 250 contract packages, 0 unavailable. Utah parity: 444 contract rows, 382 non-GNOME runtime rows, 241 present, 141 gaps (1 P1, 122 P2, 18 P3). gdm and the GNOME stack are removed. greetd is the only display manager; gtkgreet on cage is the greeter. The oo7 replace is merged and tested. The headless suite is 92 checks (69 active, 22 optional, 16 stubs) and passes. The walkthrough is 16 kept and 4 not-captured, re-captured from `21ade72b6093` with 16/16 current.
 
 ## What is done
 
@@ -8,7 +8,7 @@ Status: 2026-12-07. Image `21ade72b6093`, 250 contract packages, 0 unavailable. 
 - oo7 replace: 4 oo7 packages, no gnome-keyring, PAM and portal wiring, the activation seam, and a pam_oo7 rebuilt with the upstream detach fix. Password-change re-encryption works. TCG spare-disk boots prove the boot, greetd enabled and active, the greeter render, console login, wrong-password rejection, oo7 automatic unlock and migration, and password-change re-encryption.
 - GNOME removal: gdm leaves `[services]` and the 20 non-GNOME packages it pulled enter `[desk]`. The image is composed without gdm. Three GNOME rows remain as library dependencies: `gtk4`, `gsettings-desktop-schemas`, and `localsearch`.
 - Headless suite: 92 checks, 16 stubs, full pass. See `docs/headless-suite-map.md` and `docs/headless-testing.md`.
-- Walkthrough: `docs/walkthrough.md`, the TSV, 16 frames, the manifest, the tool, and the skills. Corrected to 16 kept and 4 not-captured as `2e69366`. The frames are pinned to the old image `505185388c8a` and are stale against the current image.
+- Walkthrough: `docs/walkthrough.md`, the TSV, 16 frames, the manifest, the tool, and the skills. Corrected to 16 kept and 4 not-captured as `2e69366`. Re-captured from `21ade72b6093` on 2026-12-07: `capture` produced 15 frames with `fail=0`, `build` copied the greeter for 16 docs frames, and `check` and `freshness` report 16/16 current. The TSV now records the producer output size (`size`) and the preview input size (`in_size`) separately. The contact-sheet outputs are calendar 20480x5400, agenda 10240x6400, memo 17280x3200, book 10240x6400, lock 10240x2700, and boot 10240x800; the inputs are 5120x1800, 5120x3200, 5760x1600, 5120x3200, 5120x1800, and 5120x800. The clock, drawer, on-screen keyboard, and ScreenCast remain not-captured.
 - Flathub is the only and default system remote (`2f78f96`).
 
 ## Open items
@@ -16,7 +16,6 @@ Status: 2026-12-07. Image `21ade72b6093`, 250 contract packages, 0 unavailable. 
 - A graphical greetd login and first-user setup. This needs a human display and keyboard. The greeter renders under TCG, but no human has logged in graphically.
 - A portal Secret app-id read through a sandboxed GTK or Flatpak app, and a real Screenshot or ScreenCast request. ScreenCast needs linux-dmabuf.
 - A bootc-deployed disk, the bootloader, a bootc update, and a live rollback. The spare-disk rootfs boot is not a bootc deployment.
-- A walkthrough re-capture and re-pin on a host that can produce the calendar and memo frames. The clock, drawer, on-screen keyboard, and ScreenCast remain not-captured.
 - A sudo-rs swap. This is a separate gate. It needs a Meja-built package that provides `/usr/bin/sudo` without requiring sudo, a protection override, and a GL/DRM boot and first-user test. The coexistence package is in place and `/usr/bin/sudo` is still GNU sudo.
 - The VMM Flatpak pilot. This needs `/dev/kvm`, virt-manager, and the app and permission choice. The full VM and guest-agent stack is P3.
 - An IBus functional test and the first language list. This needs a GL/DRM host, a session, and a real keyboard.

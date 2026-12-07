@@ -11,7 +11,10 @@
 # fixed waits, so the frames are repeatable.
 #
 # Manifest columns (tab separated):
-#   id    kind    size     source
+#   id    kind    in_size    source
+#
+# in_size is the -s argument for desk-preview, or the live session size.
+# It is a capture input, not the producer output size.
 #
 # kind is one of:
 #   preview   desk-preview with the source flag set (source may be empty).

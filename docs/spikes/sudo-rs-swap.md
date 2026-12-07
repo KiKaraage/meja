@@ -1,6 +1,6 @@
 # sudo-rs swap: design spike
 
-Status: spike. This note changes no package and no image. It does not modify packages/meja.toml, does not change the meja:test image, and does not install anything into the main image. The raw evidence is in build/logs/image-build-sudors.log, build/logs/u6-swap-only-resolve.log, build/logs/u6-sudors-package-facts.log, build/logs/u6-sudors-functional.log, build/logs/u6-sudors-pam-services.log, build/logs/u6-sudors-broken-sudoers.log, build/logs/u6-sudors-failclosed3.log, and the matching GNU sudo logs. The buildlog entry with the exact commands and results is section 23 of docs/buildlog.md.
+Status: spike, closed as a coexistence decision on 2026-12-07. The swap is not pursued. Meja follows Utah and ships GNU `sudo` plus the utah-packages `sudo-rs` coexistence package. The tests and the decision are in `docs/buildlog.md` section 36. This note changes no package and no image. It does not modify packages/meja.toml, does not change the meja:test image, and does not install anything into the main image. The raw evidence is in build/logs/image-build-sudors.log, build/logs/u6-swap-only-resolve.log, build/logs/u6-sudors-package-facts.log, build/logs/u6-sudors-functional.log, build/logs/u6-sudors-pam-services.log, build/logs/u6-sudors-broken-sudoers.log, build/logs/u6-sudors-failclosed3.log, and the matching GNU sudo logs. The buildlog entry with the exact commands and results is section 23 of docs/buildlog.md.
 
 ## Bottom line
 

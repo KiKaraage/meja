@@ -34,7 +34,7 @@ These are the owner's decisions for the next matrix pass.
 - Multilingual input is in scope, starting with IBus. The P1 stack is the IBus framework integration, `ibus-gtk4`, `ibus-typing-booster`, `emoji-picker`, and the Korean, Japanese, and Chinese engines. Confirm the first language list. Fcitx is P3.
 - `kanata`, `ydotool`, and `brltty` are P1.
 - The auth packages are P1: `fprintd`, `fprintd-pam`, `tpm2-tools`, `pcsc-lite`, `pcsc-lite-ccid`, `opensc`, `pkcs11-helper`, `pam-u2f`, `pamu2fcfg`, `fido2-tools`, and the GnuPG utilities.
-- `sudo-rs` is P1 and ships beside GNU `sudo`, as Utah ships both. The image keeps GNU `sudo` and `/usr/bin/sudo`. The package is present; functional sudo-rs tests are still owed.
+- `sudo-rs` is P1 and ships beside GNU `sudo`, as Utah ships both. The image keeps GNU `sudo` and `/usr/bin/sudo`. The package is present. Container tests and a TCG spare-disk boot prove the wheel policy, the PAM service mapping, the sudoers drop-in, and wrong-password rejection. A human graphical login is not separately tested.
 - `oo7-daemon`, `oo7-portal`, `oo7-cli`, and `pam_oo7` are P1. This is a Secret Service redesign, not a package add. It needs PAM and portal configuration. The image has them present and wired. The spare-disk boot test proved the login, the Secret Service, and migration, and found the helper ordering defect.
 - Meja bundles Podman and containerd, like Utah and Dakota. The matrix does not list `containerd` because it is not a Utah contract package; it is part of Meja's runtime bundle. The P1 container set is the container toolchain, not containerd.
 - VMM from Flatpak is a pilot. The minimum VM host stack is P2: QEMU/KVM, libvirt, the default network, Virtiofsd, and the guest agent. The full VM and guest-agent stack is P3. The VMM Flatpak app and its permission set are still open.
@@ -192,7 +192,7 @@ Present: `cracklib-dicts`, `crypto-policies-scripts`, `fido2-tools`, `fprintd`, 
 
 Gaps: `gnupg2-scdaemon` and `gnupg2-smime` (P2). The four `oo7` packages are present in the trial image and are wired to PAM and the portal.
 
-`sudo-rs` ships the Rust sudo beside GNU `sudo`. It is in the Base row, not this list. It is present since U10. Its boot, PAM, and wheel-group tests are still owed.
+`sudo-rs` ships the Rust sudo beside GNU `sudo`. It is in the Base row, not this list. It is present since U10. The wheel policy, PAM mapping, sudoers drop-in, and wrong-password handling pass in the image and on a TCG boot. See `docs/buildlog.md` section 36.
 
 ### Media, codecs, and GPU
 
@@ -221,7 +221,7 @@ The second wave is 122 P2 gaps. The deferred wave is 18 P3 gaps. These are real 
 
 The deferred or decision-gated items include `dvb-tools`, `kmscon`, `kmscon-pango`, `plymouth-system-theme`, `plymouth-theme-spinner`, `bluefin-cli`, `fastfetch`, `fish`, `gum`, `ptyxis`, `openrgb-udev-rules`, `libratbag-ratbagd`, `dakota-config-custom-command-menu-dconf`, `fcitx5-gtk`, and the four deferred VM packages: `waypipe`, `spice-vdagent`, `open-vm-tools`, and `hyperv-daemons`. The minimum VM host stack (`qemu-kvm`, `qemu-guest-agent`, `libvirt-client`, `libvirt-daemon-kvm`, `libvirt-daemon-config-network`, and `virtiofsd`) is P2 for the VMM Flatpak pilot.
 
-The `oo7` packages are present in the trial image. They still need the boot, login, PAM unlock, migration, and rollback test on a real image before the replace is signed off. `sudo-rs` is present beside GNU `sudo` since U10; its boot, PAM, and wheel-group tests are still owed.
+The `oo7` packages are present in the trial image. They still need the boot, login, PAM unlock, migration, and rollback test on a real image before the replace is signed off. `sudo-rs` is present beside GNU `sudo` since U10. Its wheel policy, PAM mapping, sudoers drop-in, and wrong-password handling are tested in `docs/buildlog.md` section 36.
 
 ## 6. What Meja already has
 
@@ -291,7 +291,7 @@ This is done. `gdm` is not installed and the GNOME desktop it pulled is gone. Th
 
 The decision is to ship the Rust `sudo-rs` beside GNU `sudo` and to use `oo7` for secrets. Meja uses GNU `sudo` as the default and does not use the GNOME keyring stack. The image on main implements the oo7 replace. A spare-disk boot test proved the login, the Secret Service, and migration, and found the PAM helper ordering defect. This is a P1 package and configuration project.
 
-`sudo-rs` is a coexistence package. Utah ships both `sudo` and `sudo-rs`, and the utah-packages build is 0.2.15, `Requires: sudo`, and ships only `/usr/bin/sudo-rs`, `/usr/bin/visudo-rs`, and `/usr/bin/su-rs`. It ships no `/usr/bin/sudo`, so it cannot replace GNU `sudo`. Meja adds it alongside, as Utah does, and `/usr/bin/sudo` stays GNU sudo. Tests for `sudo-rs -u`, PAM, and the wheel group are still owed. The defaults stay GNU `sudo`.
+`sudo-rs` is a coexistence package. Utah ships both `sudo` and `sudo-rs`, and the utah-packages build is 0.2.15, `Requires: sudo`, and ships only `/usr/bin/sudo-rs`, `/usr/bin/visudo-rs`, and `/usr/bin/su-rs`. It ships no `/usr/bin/sudo`, so it cannot replace GNU `sudo`. Meja adds it alongside, as Utah does, and `/usr/bin/sudo` stays GNU sudo. The wheel group, the PAM service mapping, the sudoers drop-in, and wrong-password handling pass in the container and on a TCG spare-disk boot. The defaults stay GNU `sudo`.
 
 `oo7-daemon`, `oo7-portal`, `oo7-cli`, and `pam_oo7` replace the GNOME Secret Service and keyring path. They need the PAM module in the passwd and greetd/login stacks, the portal preference in `desk-portals.conf`, and a session startup path. The trial image implements the PAM and portal wiring and the activation seam. It still needs a migration or rekey story for existing secrets and the real boot and login test. This is more than a package add.
 
@@ -386,7 +386,7 @@ Or use DNF directly in the build container. Check these specific risks:
 
 - `libdisplay-info`: both `.so.3` and `.so.4` may be present. Verify that no new package requires the wrong soname.
 - `wlroots`: keep 0.18.3. Verify that no new package requires 0.20 symbols.
-- `sudo`: `sudo-rs` is a coexistence package. Check the transaction keeps GNU `sudo` and `/usr/bin/sudo`, adds only the three `*-rs` binaries, keeps the PAM stacks, and does not break boot or first-user setup.
+- `sudo`: `sudo-rs` is a coexistence package. The current image keeps GNU `sudo` and `/usr/bin/sudo`, adds only the three `*-rs` binaries, and keeps the PAM stacks. The container and TCG boot tests pass. The image has no first-user onboarding flow; the usable flow is `useradd -G wheel`, and the TCG boot tested it.
 - `oo7`: the trial image has the PAM module, the portal preference, the session startup, and the activation seam in place. Check the real boot, PAM unlock, secrets migration, and rollback. Do not treat it as a plain package add.
 - `flatpak`: adding the daemon is safe, but the first app install needs a remote, runtimes, and a policy. Check SELinux and `/var/lib/flatpak` permissions.
 - `containers`: check rootless Podman, Buildah, and Distrobox together. Meja bundles Podman and containerd. Do not add a third runtime without a reason.
@@ -400,7 +400,7 @@ Or use DNF directly in the build container. Check these specific risks:
 - The matrix is generated from the manifests and the two RPM snapshots. `./scripts/test-utah-parity.sh` and `python3 scripts/utah-parity.py --check` pass.
 - Every Utah contract row is marked present, gap, out of scope, or unavailable. There are no unassigned packages.
 - The first wave resolves in a Meja transaction and passes the headless suite.
-- `sudo-rs` coexists with GNU `sudo`. The oo7 trial image passes the headless suite; the boot, PAM unlock, and fresh-user test on a spare image is still owed before the replace is signed off.
+- `sudo-rs` coexists with GNU `sudo`; the container and TCG boot tests pass. The oo7 trial image passes the headless suite; the boot, PAM unlock, and fresh-user test on a spare image is still owed before the replace is signed off.
 - Flatpak and container workflows pass a small pilot: one Flatpak app, one VMM Flatpak app with a tiny guest, one rootless container, and a mounted directory.
 - The IBus pilot passes one language, one framework, and a real keyboard on a GL/DRM host.
 - The image still boots and the DEsk session starts.

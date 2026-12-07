@@ -21,6 +21,104 @@ Date: 2026-12-05 (UTC). Host: Ubuntu 24.04 work machine, 2 CPUs, 93 GB free. Bui
 
 Current state after sections 13-14: 14 RPMs in `repo/`; 55 contract packages and 0 documented unavailable; `meja:test` builds and verifies. The rows above record each step at the time it ran.
 
+## 36. sudo-rs coexistence decision and tests
+
+Date: 2026-12-07 UTC. Scope: verify the `sudo-rs` coexistence package, test it in the current image and on a spare disk, and close the handoff's `sudo-rs` swap item as a coexistence decision. This unit changes no package, no manifest, and no image. It adds no RPM and no `[swap]` entry. The image under test is `localhost/meja:test` (`21ade72b6093`). The rollback tags `localhost/meja:pre-gnome` (`505185388c8a`) and `localhost/meja:pre-oo7` (`3d721ee08215`) are untouched.
+
+### Decision
+
+Meja follows Utah. Utah ships both `sudo` and `sudo-rs`. The utah-packages `sudo-rs-0.2.15-1.hum1.bfin` package is a coexistence package. It requires `sudo`. It ships `/usr/bin/sudo-rs`, `/usr/bin/visudo-rs`, and `/usr/bin/su-rs` only. It ships no `/usr/bin/sudo`, no `/usr/bin/sudoedit`, no `/usr/bin/visudo`, and no PAM file. It provides no command named `sudo`. Meja keeps GNU `sudo` at `/usr/bin/sudo` and keeps the base image sudoers and PAM files. The image adds only the three `*-rs` binaries. The swap is not pursued.
+
+A Meja-built package is not needed. The Utah package already follows Utah's layout, and a local rebuild would add no file and no fix. The only package that could change the result is one that provides `/usr/bin/sudo`. That is a swap, and it would conflict with the protected `sudo` package and with GNU `sudo`. No such package is built. No `[swap]` entry exists, and no protected package is removed or overridden.
+
+Package facts from the current image:
+
+| Fact | Value |
+| --- | --- |
+| NEVRA | `sudo-rs-0.2.15-1.hum1.bfin.x86_64` |
+| RPM size | 2998346 bytes |
+| Requires | `sudo`, `libpam`, `glibc`, `libgcc` |
+| Provides | `sudo-rs`, `sudo-rs(x86-64)` |
+| Payload | `/usr/bin/su-rs`, `/usr/bin/sudo-rs`, `/usr/bin/visudo-rs`, the doc and license files |
+| `/usr/bin/sudo` | `sudo-1.9.17-16.p2.3.hum1.x86_64`, mode `---s--x--x` |
+| `/usr/bin/sudoedit` | symlink to `sudo` |
+| `/usr/bin/sudo-rs` | mode `---s--x--x` |
+| `/usr/bin/visudo-rs` | mode `-rwxr-xr-x` |
+| `/usr/bin/su-rs` | mode `-rwsr-xr-x` |
+| `/usr/bin/su` | `util-linux`, not replaced by `su-rs` |
+| `sudo-rs` provides `/usr/bin/sudo` | no |
+| `/etc/sudoers`, `/etc/pam.d/sudo`, `/etc/pam.d/sudo-i` | owned by `sudo`, not by `sudo-rs` |
+
+The image `/etc/sudoers` keeps the active `#includedir /etc/sudoers.d` at line 120 and the `%wheel ALL=(ALL) ALL` rule at line 107. The package facts are in `build/logs/coexist-image-facts.log`.
+
+### Container tests
+
+Command: `podman run --rm --network=none -v /tmp/coexist-functional.sh:/coexist-functional.sh:ro,Z localhost/meja:test bash /coexist-functional.sh`. Log: `build/logs/coexist-functional.log`.
+
+Results:
+
+- `rpm -q sudo sudo-rs` returns `sudo-1.9.17-16.p2.3.hum1.x86_64` and `sudo-rs-0.2.15-1.hum1.bfin.x86_64`.
+- `sudo --version` returns GNU `Sudo version 1.9.17p2`. `sudo-rs --version` returns `sudo-rs 0.2.15`. `visudo-rs --version` returns `visudo-rs 0.2.15`. `su-rs --version` returns `su-rs 0.2.15`.
+- The wheel gate works. Before `usermod -aG wheel testuser`, `sudo-rs -u nobody id` prints `sudo: I'm sorry testuser. I'm afraid I can't do that` and exits 1. After the group add, it returns `uid=65534(nobody)` and exits 0. `sudo-rs -i id` returns `uid=0(root)` and exits 0. `sudo-rs -l` prints `(ALL) ALL` and exits 0. GNU `sudo -u nobody id` still works and exits 0.
+- Wrong-password handling works. `sudo-rs` prints two prompts, then `sudo: Authentication failed, try again.` and `sudo: Authentication required but not attempted`, and exits 1. The right password runs the command and exits 0.
+- The `#includedir` works. A `/etc/sudoers.d/90-coexist-test` drop-in with `dropinuser ALL=(root) NOPASSWD: /usr/bin/echo MEJA_COEXIST_D_OK` runs the command and exits 0. After the drop-in is removed, the same command is denied and exits 1.
+- The PAM service mapping matches GNU `sudo`. A `pam_exec` marker shows `sudo-rs -v` and `sudo-rs -u` use `/etc/pam.d/sudo`, and `sudo-rs -i` uses `/etc/pam.d/sudo-i`. The test restores both PAM files and compares them with the backups.
+- The image has no first-user onboarding flow. `systemd-firstboot.service` is a symlink to `/dev/null`, root is locked (`passwd -S root` reports `L`), and no file in `/usr/libexec`, `/usr/local`, `/etc/xdg/autostart`, or `/etc/greetd` invokes `sudo`. The usable flow is `useradd -G wheel`. A `firstuser` created that way ran `sudo-rs -u nobody id` and exited 0.
+
+The container proves the binary behavior, the wheel policy, the sudoers parsing, the PAM service mapping, and wrong-password handling. It does not prove a real login or a real seat.
+
+### TCG spare-disk boot
+
+Method: build a fresh 14 GiB ext4 disk from `podman export` of `21ade72b6093`, add user `meja` to `wheel`, add a serial getty, and boot the image `vmlinuz` with QEMU TCG (`q35`, 2 vCPU, 3 GiB, no network, serial console). Logs: `build/logs/coexist-tcg-disk.log` and `build/logs/coexist-boot-console.log`. The greeter screenshot is `build/logs/coexist-greeter-tcg.png`.
+
+Results:
+
+- The image boots to the console login prompt on kernel `7.3.5-200.fc44.x86_64`. `systemd` reports `degraded`. The only failed unit is `bootloader-update.service`. The spare-disk boot is a rootfs export, not a bootc deployment, so that unit has no deployment to update. The failure is unrelated to `sudo`.
+- `systemctl is-enabled greetd` returns `enabled` and `systemctl is-active greetd` returns `active`. Session `c1` is `greeter` on `seat0` and `tty1`. The `cage -- gtkgreet --command desk-session` and `gtkgreet --command desk-session` processes run.
+- The greeter renders under TCG. A `grim` capture as the `greeter` user produced a 1280x800 PNG with the `Greeter` title, the `Username:` field, the `desk-session` session, and the `Log in` button. This is a render, not a human login.
+- The console login rejects a wrong password with `Login incorrect` and returns the prompt. The right password logs in and starts the shell. The `oo7-daemon-login` helper starts and reports `Secret delivered to daemon`.
+- The package facts, the modes, the GNU and `sudo-rs` versions, and the absence of a `sudo-rs` provided `/usr/bin/sudo` match the container results.
+- `sudo-rs -u nobody id`, `sudo-rs -i id`, and `sudo-rs -l` all exit 0 with the login password. GNU `sudo -u nobody id` also exits 0. A wrong password exits 1 with the same two `sudo-rs` messages.
+- A `firstuser` created with `useradd -G wheel` ran `sudo-rs -u nobody id` and exited 0.
+- `/etc/sudoers` is mode 0440, so the booted user cannot read it. The container read it as root and confirmed the wheel rule and the includedir.
+
+The TCG boot proves the boot, greetd enablement and activity, the greeter render, console login, wrong-password rejection, the package facts, the `sudo-rs` commands, and the console-created first user. It does not prove a human graphical login, a real seat, a first-user onboarding flow (the image has none), or a bootc deployment.
+
+### Contract and headless suite
+
+The package set did not change. Both contract checks report 250 packages and 0 unavailable:
+
+```text
+python3 scripts/verify-rpm-contract.py --check packages/base.toml packages/meja.toml
+validated 250 contract packages
+documented as unavailable: 0
+
+python3 scripts/install-packages.py --check packages/base.toml packages/meja.toml
+validated 250 contract packages
+documented as unavailable: 0
+```
+
+`./scripts/test-headless.sh` passes. Log: `build/logs/headless-coexist.log`.
+
+```text
+Host checks: 8 passed, 0 failed, 0 skipped
+Image facts: 34 passed, 0 failed, 0 skipped
+Scenarios:   6 passed, 0 failed, 0 skipped
+suite map run: 93 checks matched the map, 1 skipped
+SKIP  portal-screencast-interface (recorded)
+OVERALL: PASS
+```
+
+Because the package set did not change, the 250 and 93-check counts in `AGENTS.md`, `docs/glossary.md`, `docs/headless-testing.md`, `docs/headless-suite-map.md`, and `scripts/test-headless.sh` stay as they are.
+
+### Deviations and notes
+
+- The diff is documentation and handoff only. No package, manifest, image, RPM, or repository metadata changed. No `[swap]` entry was added and the protected `sudo` package was not touched.
+- The spare-disk boot reports `bootloader-update.service` failed. This is a known limit of a rootfs export that is not a bootc deployment. It is not a `sudo-rs` result.
+- The test passwords are test-only and appear in the logs. The disk, kernel, and logs stay under `build/`, which is ignored, and are not committed.
+- A Meja-built coexistence package was considered and rejected. The Utah package already follows Utah's layout. A package that provides `/usr/bin/sudo` would be a swap and would conflict with GNU `sudo` and the protected package.
+- The walkthrough and the rollback tags are untouched.
+
 ## 35. Walkthrough re-capture on the current image
 
 Date: 2026-12-07 UTC. Scope: re-capture every kept walkthrough frame from `meja:test` (`21ade72b6093`) and the current tree, and split the walkthrough size column into the producer output size and the preview input size. No RPM, repository metadata, or log file is committed. The rollback tags `localhost/meja:pre-gnome` (`505185388c8a`) and `localhost/meja:pre-oo7` (`3d721ee08215`) are untouched.

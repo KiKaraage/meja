@@ -2,13 +2,21 @@
 # Headless regression tests for the Meja image.
 #
 # Usage:
-#   scripts/test-headless.sh [--image NAME] [--no-build]
+#   scripts/test-headless.sh [--image NAME] [--no-build] [--no-optional]
+#                            [--only NAME]... [--list] [--map]
 #
-# The script checks the 250-package manifest contract on the host, checks the
-# installed image contract and desk version, then runs four in-container
-# scenarios: boot, interactive (Xwayland, input, screenshot, clipboard), idle
-# lock, and the desk-session wrapper with autostart. It prints PASS/FAIL per
-# check and exits 0 only when every check passes.
+# The suite has three groups:
+#   host      manifest, parity, image contents, and the suite-map check
+#   image     the image facts: the no-gdm login path, the oo7 PAM wiring,
+#             and the portal drop-in
+#   scenario  boot, interactive, idle, and session (required), then pam and
+#             portal (optional)
+#
+# It prints PASS, FAIL, or SKIP per check. A SKIP always prints its reason.
+# It exits 0 only when every check passed and the suite map matched the run.
+#
+# The check list, what each check proves, and the stubs are in
+# docs/headless-suite-map.md and tests/headless/suite-map.toml.
 #
 # Long container runs go into tmux sessions named meja-headless-* with logs
 # under build/logs/. Screenshots go to build/headless/shots/.
@@ -22,6 +30,9 @@ set -u
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 IMAGE=meja:test
 NO_BUILD=0
+NO_OPTIONAL=0
+ONLY=()
+ACTION=run
 
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -34,8 +45,25 @@ while [ $# -gt 0 ]; do
             NO_BUILD=1
             shift
             ;;
+        --no-optional)
+            NO_OPTIONAL=1
+            shift
+            ;;
+        --only)
+            [ $# -ge 2 ] || { echo "--only needs a name" >&2; exit 2; }
+            ONLY+=("$2")
+            shift 2
+            ;;
+        --list)
+            ACTION=list
+            shift
+            ;;
+        --map)
+            ACTION=map
+            shift
+            ;;
         -h|--help)
-            sed -n '2,20p' "$0"
+            sed -n '2,29p' "$0"
             exit 0
             ;;
         *)
@@ -49,21 +77,66 @@ LOGDIR="$ROOT/build/logs"
 OUTDIR="$ROOT/build/headless"
 SHOTS="$OUTDIR/shots"
 BIN="$ROOT/tests/headless/bin"
+FIXTURE="$ROOT/tests/headless/fixtures/legacy-keyring"
+HOSTLOG="$LOGDIR/headless-host.log"
 mkdir -p "$LOGDIR" "$SHOTS" "$BIN"
+: >"$HOSTLOG"
+# Stale image facts from an earlier run must not be counted twice.
+rm -f "$LOGDIR/headless-image-facts.log"
 
 HOST_PASS=0
 HOST_FAIL=0
-SCENARIO_PASS=0
-SCENARIO_FAIL=0
+HOST_SKIP=0
+SCEN_PASS=0
+SCEN_FAIL=0
+SCEN_SKIP=0
+FAILED=()
+
+need() {
+    command -v "$1" >/dev/null 2>&1
+}
+
+# --list and --map do not need the image.
+if [ "$ACTION" = list ]; then
+    python3 "$ROOT/scripts/headless-suite-map.py" --list
+    exit $?
+fi
+if [ "$ACTION" = map ]; then
+    python3 "$ROOT/scripts/headless-suite-map.py" --check
+    printf '\n== Checks ==\n'
+    python3 "$ROOT/scripts/headless-suite-map.py" --list
+    printf '\n== Stubs (not implemented; each names the blocker) ==\n'
+    python3 "$ROOT/scripts/headless-suite-map.py" --stubs
+    exit $?
+fi
+
+selected() {
+    # No --only list means everything runs.
+    [ ${#ONLY[@]} -eq 0 ] && return 0
+    local want
+    for want in "${ONLY[@]}"; do
+        [ "$want" = "$1" ] && return 0
+    done
+    return 1
+}
 
 pass_host() {
     HOST_PASS=$((HOST_PASS + 1))
     printf '[PASS] %s\n' "$1"
+    printf '[PASS] %s\n' "$1" >>"$HOSTLOG"
 }
 
 fail_host() {
     HOST_FAIL=$((HOST_FAIL + 1))
+    FAILED+=("$1")
     printf '[FAIL] %s\n' "$1"
+    printf '[FAIL] %s\n' "$1" >>"$HOSTLOG"
+}
+
+skip_host() {
+    HOST_SKIP=$((HOST_SKIP + 1))
+    printf '[SKIP] %s\n' "$1"
+    printf '[SKIP] %s\n' "$1" >>"$HOSTLOG"
 }
 
 run_host() {
@@ -75,10 +148,6 @@ run_host() {
     else
         fail_host "$name: $(printf '%s' "$out" | tr '\n' ' ')"
     fi
-}
-
-need() {
-    command -v "$1" >/dev/null 2>&1
 }
 
 for tool in podman python3; do
@@ -149,6 +218,17 @@ check_install_manifest() {
     printf '%s\n' "$out" | tr '\n' ' '
 }
 
+check_parity() {
+    local out
+    out=$(bash "$ROOT/scripts/test-utah-parity.sh" 2>&1) || {
+        printf '%s\n' "$out"
+        return 1
+    }
+    printf '%s\n' "$out" | grep -q 'PASS: Utah parity matrix' \
+        || { printf '%s\n' "$out"; return 1; }
+    printf '%s\n' "$out" | tr '\n' ' '
+}
+
 check_image_verifier() {
     local out
     out=$(podman run --rm --network=none "$IMAGE" bash -lc \
@@ -167,18 +247,56 @@ check_image_version() {
     printf '%s\n' "$out"
 }
 
+# Collect the image facts and judge them. The facts file and its CHECK lines
+# are kept as logs, so --check-run can compare the run against the suite map.
+check_image_facts() {
+    local facts="$LOGDIR/headless-image-facts.log"
+    local out
+    out=$(podman run --rm --network=none -v "$ROOT/tests/headless:/tests:ro" \
+        "$IMAGE" bash /tests/image-facts.sh 2>&1) || {
+        printf '%s\n' "$out" | tail -5
+        return 1
+    }
+    printf '%s\n' "$out" >"$facts"
+    local judged
+    judged=$(python3 "$ROOT/tests/headless/check-image-facts.py" "$facts" 2>&1) || {
+        printf '%s\n' "$judged" >>"$facts"
+        printf '%s\n' "$judged" | tail -20
+        return 1
+    }
+    # Keep the judged CHECK lines next to the facts, so --check-run can match
+    # the run against the suite map.
+    printf '%s\n' "$judged" >>"$facts"
+    printf '%s\n' "$judged" | tr '\n' ' '
+}
+
+check_suite_map() {
+    local out
+    out=$(python3 "$ROOT/scripts/headless-suite-map.py" --check 2>&1) || {
+        printf '%s\n' "$out"
+        return 1
+    }
+    printf '%s\n' "$out"
+}
+
 run_scenario() {
     local mode=$1
+    local optional=${2:-0}
     local log="$LOGDIR/headless-$mode.log"
     local tmux="meja-headless-$$-${mode}"
-    local cmd=(podman run --rm --network=none
-        -v "$SHOTS:/shots"
-        -v "$BIN:/testbin:ro"
+    local mounts=(-v "$SHOTS:/shots" -v "$BIN:/testbin:ro"
         -v "$ROOT/tests/headless/config:/testconfig:ro"
-        -v "$ROOT/tests/headless:/tests:ro"
-        "$IMAGE" bash /tests/scenario.sh "$mode")
+        -v "$ROOT/tests/headless:/tests:ro")
+    [ -d "$FIXTURE" ] && mounts+=(-v "$FIXTURE:/fixture:ro")
+    local script=/tests/scenario.sh
+    case "$mode" in
+        pam) script=/tests/pam-secret.sh ;;
+        portal) script=/tests/portal.sh ;;
+    esac
+    local cmd=(podman run --rm --network=none "${mounts[@]}"
+        "$IMAGE" bash "$script" "$mode")
 
-    : > "$log"
+    : >"$log"
     local used_tmux=0
     if need tmux && [ "${MEJA_NO_TMUX:-0}" != 1 ]; then
         tmux kill-session -t "$tmux" 2>/dev/null || true
@@ -217,10 +335,16 @@ run_scenario() {
     sed 's/^/  /' "$log"
     if grep -q '^RESULT PASS' "$log" && ! grep -qE '^CHECK [^ ]+ FAIL( |$)' "$log"; then
         printf '[PASS] scenario %s\n' "$mode"
-        SCENARIO_PASS=$((SCENARIO_PASS + 1))
+        SCEN_PASS=$((SCEN_PASS + 1))
+    elif grep -q '^RESULT SKIP' "$log"; then
+        local reason
+        reason=$(grep -m1 '^SKIP ' "$log" | cut -c6-)
+        printf '[SKIP] scenario %s: %s\n' "$mode" "${reason:-no reason given}"
+        SCEN_SKIP=$((SCEN_SKIP + 1))
     else
         printf '[FAIL] scenario %s\n' "$mode"
-        SCENARIO_FAIL=$((SCENARIO_FAIL + 1))
+        SCEN_FAIL=$((SCEN_FAIL + 1))
+        FAILED+=("scenario-$mode")
     fi
 }
 
@@ -229,44 +353,80 @@ printf 'image: %s\n' "$IMAGE"
 printf 'logs:  %s\n' "$LOGDIR"
 printf '\n'
 
-if [ "$NO_BUILD" -eq 0 ]; then
-    run_host build-xwayland-client build_xwayland_client
-else
-    if [ -x "$BIN/xwayland-input" ]; then
-        pass_host "build-xwayland-client: using the existing test binary"
+if selected build-xwayland-client || selected host; then
+    if [ "$NO_BUILD" -eq 0 ]; then
+        run_host build-xwayland-client build_xwayland_client
     else
-        fail_host "build-xwayland-client: no test binary and --no-build was given"
+        if [ -x "$BIN/xwayland-input" ]; then
+            pass_host "build-xwayland-client: using the existing test binary"
+        else
+            fail_host "build-xwayland-client: no test binary and --no-build was given"
+        fi
     fi
 fi
 
-run_host manifest-contract check_manifest
-run_host install-contract check_install_manifest
-run_host image-verifier check_image_verifier
-run_host image-version check_image_version
+if selected manifest-contract || selected host; then
+    run_host manifest-contract check_manifest
+fi
+if selected install-contract || selected host; then
+    run_host install-contract check_install_manifest
+fi
+if selected parity-matrix || selected host; then
+    run_host parity-matrix check_parity
+fi
+if selected image-verifier || selected host; then
+    run_host image-verifier check_image_verifier
+fi
+if selected image-version || selected host; then
+    run_host image-version check_image_version
+fi
+if selected image-facts || selected host; then
+    run_host image-facts check_image_facts
+fi
+if selected suite-map || selected host; then
+    run_host suite-map check_suite_map
+fi
 
-run_scenario boot
-run_scenario interactive
-run_scenario idle
-run_scenario session
+for mode in boot interactive idle session; do
+    if selected "$mode" || [ ${#ONLY[@]} -eq 0 ]; then
+        run_scenario "$mode" 0
+    fi
+done
+for mode in pam portal; do
+    [ "$NO_OPTIONAL" -eq 1 ] && continue
+    if selected "$mode" || [ ${#ONLY[@]} -eq 0 ]; then
+        run_scenario "$mode" 1
+    fi
+done
 
-printf '\n== Known headless limits ==\n'
-cat <<'EOF'
-- ScreenCast is not tested and is not claimed to work. A pixman renderer
-  has no linux-dmabuf, and xdg-desktop-portal-wlr 0.9.0 needs linux-dmabuf
-  for its screencast path. A positive ScreenCast test needs a GL/DRM host.
-- Locked-screen visual capture is not tested. grim is denied on the locked
-  output. The idle-lock check asserts DEsk's lock and dark log lines.
-- A real seat, keyboard, and mouse are not exercised. The input check is an
-  X11 XTest key probe through Xwayland; it does not test the compositor
-  seat's keyboard path.
-- The lock screen itself is not visually captured. The lock transition is
-  asserted from DEsk's log lines.
-EOF
+printf '\n== Known headless limits (stubs) ==\n'
+python3 "$ROOT/scripts/headless-suite-map.py" --stubs \
+    | sed 's/^/  /'
 
 printf '\n== Summary ==\n'
-printf 'Host checks: %d passed, %d failed\n' "$HOST_PASS" "$HOST_FAIL"
-printf 'Scenarios:   %d passed, %d failed\n' "$SCENARIO_PASS" "$SCENARIO_FAIL"
-if [ "$HOST_FAIL" -eq 0 ] && [ "$SCENARIO_FAIL" -eq 0 ]; then
+printf 'Host checks: %d passed, %d failed, %d skipped\n' \
+    "$HOST_PASS" "$HOST_FAIL" "$HOST_SKIP"
+facts_line=$(grep -m1 '^FACTS ' "$LOGDIR/headless-image-facts.log" 2>/dev/null || true)
+if [ -n "$facts_line" ]; then
+    printf 'Image facts: %s\n' "${facts_line#FACTS }"
+fi
+printf 'Scenarios:   %d passed, %d failed, %d skipped\n' \
+    "$SCEN_PASS" "$SCEN_FAIL" "$SCEN_SKIP"
+
+# The full run must match the suite map. A partial run (--only) cannot, so it
+# reports the checks it ran without judging coverage.
+if [ ${#ONLY[@]} -eq 0 ]; then
+    map_logs=("$HOSTLOG")
+    for mode in boot interactive idle session pam portal; do
+        [ -f "$LOGDIR/headless-$mode.log" ] && map_logs+=("$LOGDIR/headless-$mode.log")
+    done
+    [ -f "$LOGDIR/headless-image-facts.log" ] && map_logs+=("$LOGDIR/headless-image-facts.log")
+    if ! python3 "$ROOT/scripts/headless-suite-map.py" --check-run "${map_logs[@]}"; then
+        FAILED+=("suite-map-run")
+    fi
+fi
+
+if [ "$HOST_FAIL" -eq 0 ] && [ "$SCEN_FAIL" -eq 0 ] && [ ${#FAILED[@]} -eq 0 ]; then
     printf 'OVERALL: PASS\n'
     exit 0
 fi

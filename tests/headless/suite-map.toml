@@ -1,0 +1,564 @@
+# Machine-readable headless suite map.
+#
+# This file is the authoritative list of checks and stubs. The prose version
+# with what each check proves is docs/headless-suite-map.md.
+#
+# scripts/headless-suite-map.py reads this file:
+#   --list       one line per check
+#   --stubs      the stub table
+#   --check      offline structure check (ids, status, doc mentions, script ids)
+#   --check-run  compare a run's logs against the map (no silent skips)
+#
+# status: active | optional | stub | gl-drm
+#   active    runs on every pass under pixman; a failure is a regression
+#   optional  runs when the environment can settle it; a skip prints a reason
+#   stub      not implemented; reason names the blocker
+#   gl-drm    needs a GL/DRM host, a real seat, or a real boot
+
+[[check]]
+id = "build-xwayland-client"
+group = "host"
+status = "active"
+
+[[check]]
+id = "manifest-contract"
+group = "host"
+status = "active"
+
+[[check]]
+id = "install-contract"
+group = "host"
+status = "active"
+
+[[check]]
+id = "parity-matrix"
+group = "host"
+status = "active"
+
+[[check]]
+id = "image-verifier"
+group = "host"
+status = "active"
+
+[[check]]
+id = "image-version"
+group = "host"
+status = "active"
+
+[[check]]
+id = "image-facts"
+group = "host"
+status = "active"
+
+[[check]]
+id = "suite-map"
+group = "host"
+status = "active"
+
+# --- image facts (tests/headless/check-image-facts.py) ---
+[[check]]
+id = "image-no-gdm"
+group = "image"
+status = "active"
+
+[[check]]
+id = "image-no-gnome-keyring"
+group = "image"
+status = "active"
+
+[[check]]
+id = "image-oo7-packages"
+group = "image"
+status = "active"
+
+[[check]]
+id = "greetd-enabled"
+group = "image"
+status = "active"
+
+[[check]]
+id = "display-manager-greetd"
+group = "image"
+status = "active"
+
+[[check]]
+id = "greeter-command"
+group = "image"
+status = "active"
+
+[[check]]
+id = "greeter-user"
+group = "image"
+status = "active"
+
+[[check]]
+id = "binary-cage"
+group = "image"
+status = "active"
+
+[[check]]
+id = "binary-gtkgreet"
+group = "image"
+status = "active"
+
+[[check]]
+id = "binary-greetd"
+group = "image"
+status = "active"
+
+[[check]]
+id = "session-file"
+group = "image"
+status = "active"
+
+[[check]]
+id = "pam-greetd-auth"
+group = "image"
+status = "active"
+
+[[check]]
+id = "pam-greetd-session"
+group = "image"
+status = "active"
+
+[[check]]
+id = "pam-greetd-password"
+group = "image"
+status = "active"
+
+[[check]]
+id = "pam-login-auth"
+group = "image"
+status = "active"
+
+[[check]]
+id = "pam-login-session"
+group = "image"
+status = "active"
+
+[[check]]
+id = "pam-login-password"
+group = "image"
+status = "active"
+
+[[check]]
+id = "pam-passwd-password"
+group = "image"
+status = "active"
+
+[[check]]
+id = "pam-system-auth-clean"
+group = "image"
+status = "active"
+
+[[check]]
+id = "pam-desk-service"
+group = "image"
+status = "active"
+
+[[check]]
+id = "portal-secret-backend"
+group = "image"
+status = "active"
+
+[[check]]
+id = "portal-screencast-backend"
+group = "image"
+status = "active"
+
+[[check]]
+id = "portal-dropin-wins"
+group = "image"
+status = "active"
+
+[[check]]
+id = "portal-file-gtk"
+group = "image"
+status = "active"
+
+[[check]]
+id = "portal-file-oo7-portal"
+group = "image"
+status = "active"
+
+[[check]]
+id = "portal-file-wlr"
+group = "image"
+status = "active"
+
+[[check]]
+id = "portal-secret-activation"
+group = "image"
+status = "active"
+
+[[check]]
+id = "portal-oo7-activation"
+group = "image"
+status = "active"
+
+[[check]]
+id = "portal-no-stale-secret-file"
+group = "image"
+status = "active"
+
+[[check]]
+id = "portal-wlr-binary"
+group = "image"
+status = "active"
+
+[[check]]
+id = "contract-count"
+group = "image"
+status = "active"
+
+[[check]]
+id = "desk-version"
+group = "image"
+status = "active"
+
+[[check]]
+id = "secret-service-ready"
+group = "image"
+status = "active"
+
+[[check]]
+id = "pam-probe-ready"
+group = "image"
+status = "active"
+
+# --- boot ---
+[[check]]
+id = "boot-exit"
+group = "boot"
+status = "active"
+
+[[check]]
+id = "boot-version"
+group = "boot"
+status = "active"
+
+[[check]]
+id = "boot-pixman"
+group = "boot"
+status = "active"
+
+[[check]]
+id = "boot-first-frame"
+group = "boot"
+status = "active"
+
+[[check]]
+id = "boot-start"
+group = "boot"
+status = "active"
+
+[[check]]
+id = "boot-running"
+group = "boot"
+status = "active"
+
+[[check]]
+id = "boot-capture"
+group = "boot"
+status = "active"
+
+[[check]]
+id = "boot-screenshot"
+group = "boot"
+status = "active"
+
+[[check]]
+id = "boot-dump-log"
+group = "boot"
+status = "active"
+
+[[check]]
+id = "boot-dump"
+group = "boot"
+status = "active"
+
+# --- interactive ---
+[[check]]
+id = "interactive-start"
+group = "interactive"
+status = "active"
+
+[[check]]
+id = "xwayland-up"
+group = "interactive"
+status = "active"
+
+[[check]]
+id = "input-probe"
+group = "interactive"
+status = "active"
+
+[[check]]
+id = "xwayland-window"
+group = "interactive"
+status = "active"
+
+[[check]]
+id = "desktop-up"
+group = "interactive"
+status = "active"
+
+[[check]]
+id = "clipboard-regular"
+group = "interactive"
+status = "active"
+
+[[check]]
+id = "clipboard-primary"
+group = "interactive"
+status = "active"
+
+[[check]]
+id = "clipboard-image"
+group = "interactive"
+status = "active"
+
+[[check]]
+id = "interactive-screenshot"
+group = "interactive"
+status = "active"
+
+# --- idle ---
+[[check]]
+id = "idle-lock"
+group = "idle"
+status = "active"
+
+[[check]]
+id = "idle-dark"
+group = "idle"
+status = "active"
+
+[[check]]
+id = "idle-alive"
+group = "idle"
+status = "active"
+
+# --- session ---
+[[check]]
+id = "session-start"
+group = "session"
+status = "active"
+
+[[check]]
+id = "session-autostart"
+group = "session"
+status = "active"
+
+[[check]]
+id = "session-autostart-log"
+group = "session"
+status = "active"
+
+[[check]]
+id = "session-desktop"
+group = "session"
+status = "active"
+
+[[check]]
+id = "session-screenshot"
+group = "session"
+status = "active"
+
+# --- pam (optional scenario) ---
+[[check]]
+id = "pam-desk-right"
+group = "pam"
+status = "optional"
+
+[[check]]
+id = "pam-desk-wrong"
+group = "pam"
+status = "optional"
+
+[[check]]
+id = "pam-login-right"
+group = "pam"
+status = "optional"
+
+[[check]]
+id = "pam-login-wrong"
+group = "pam"
+status = "optional"
+
+[[check]]
+id = "pam-greetd-right"
+group = "pam"
+status = "optional"
+
+[[check]]
+id = "pam-greetd-wrong"
+group = "pam"
+status = "optional"
+
+[[check]]
+id = "pam-system-auth-right"
+group = "pam"
+status = "optional"
+
+[[check]]
+id = "pam-system-auth-wrong"
+group = "pam"
+status = "optional"
+
+[[check]]
+id = "pam-su-right"
+group = "pam"
+status = "optional"
+
+[[check]]
+id = "pam-su-wrong"
+group = "pam"
+status = "optional"
+
+[[check]]
+id = "secret-bus"
+group = "pam"
+status = "optional"
+
+[[check]]
+id = "secret-roundtrip"
+group = "pam"
+status = "optional"
+
+[[check]]
+id = "secret-search"
+group = "pam"
+status = "optional"
+
+[[check]]
+id = "secret-migration"
+group = "pam"
+status = "optional"
+
+[[check]]
+id = "secret-migration-file"
+group = "pam"
+status = "optional"
+
+[[check]]
+id = "secret-wrong-password"
+group = "pam"
+status = "optional"
+
+[[check]]
+id = "secret-wrong-reason"
+group = "pam"
+status = "optional"
+
+# --- portal (optional scenario) ---
+[[check]]
+id = "portal-desk"
+group = "portal"
+status = "optional"
+
+[[check]]
+id = "portal-bus"
+group = "portal"
+status = "optional"
+
+[[check]]
+id = "portal-secret-interface"
+group = "portal"
+status = "optional"
+
+[[check]]
+id = "portal-oo7-backend"
+group = "portal"
+status = "optional"
+
+[[check]]
+id = "portal-gtk-backend"
+group = "portal"
+status = "optional"
+
+[[check]]
+id = "portal-screencast-interface"
+group = "portal"
+status = "gl-drm"
+
+# --- stubs: not implemented, with a reason ---
+[[stub]]
+id = "screencast-positive"
+needs = "gl-drm"
+reason = "pixman has no linux-dmabuf; xdg-desktop-portal-wlr 0.9.0 exits in wlr_screencast_init before it answers ScreenCast or Screenshot. Needs a GL/DRM host, a session bus, PipeWire, and xdg-desktop-portal."
+
+[[stub]]
+id = "locked-screen-capture"
+needs = "gl-drm"
+reason = "grim is denied the locked output by design, and DESK_LOCK_FILM_DUMP needs the medium graphics level, which pixman does not reach. The idle checks use DEsk log lines instead."
+
+[[stub]]
+id = "lock-screen-unlock"
+needs = "gl-drm"
+reason = "A password typed into the lock screen needs a seat and a keyboard, and DESK_LOCK_PAM_DIR only applies to a non-session desk. The pam scenario proves the desk PAM stack, not the lock UI."
+
+[[stub]]
+id = "real-seat-input"
+needs = "gl-drm"
+reason = "The input check is an X11 XTest key through Xwayland. It does not exercise the compositor seat keyboard, Super+L, a real keymap, or a physical pointer."
+
+[[stub]]
+id = "greeter-render"
+needs = "gl-drm"
+reason = "greetd starts cage and gtkgreet, which need GL and DRM. The image facts prove the configuration and the binaries. A TCG spare-disk boot rendered the greeter; a headless container cannot."
+
+[[stub]]
+id = "graphical-login"
+needs = "gl-drm"
+reason = "A graphical greetd login, a greetd-started DEsk session, and first-user setup need a real boot. meja-spare-disk-boot covers console login, PAM, and oo7; the graphical path is still owed."
+
+[[stub]]
+id = "pam-unlock-at-login"
+needs = "gl-drm"
+reason = "The pam session hook, the oo7 helper ordering, and the keyring unlock at login need a real login sequence. The pam scenario calls PAM directly, so it proves the stacks but not the session order."
+
+[[stub]]
+id = "password-change-reencrypt"
+needs = "gl-drm"
+reason = "passwd and the pam_oo7 password stack need a real login and a real keyring. The image facts prove the wiring; the pam scenario does not run chauthtok. Proven on a real boot in docs/buildlog.md section 32."
+
+[[stub]]
+id = "portal-secret-app-id"
+needs = "gl-drm"
+reason = "A Secret read through org.freedesktop.portal.Secret with a sandboxed application id needs a Flatpak app, a real portal call, and a login keyring. The portal scenario proves the interface and the backend name only."
+
+[[stub]]
+id = "portal-screenshot-request"
+needs = "gl-drm"
+reason = "A real org.freedesktop.portal.Screenshot request needs a working wlr backend and a session. The pixman container cannot initialize the backend."
+
+[[stub]]
+id = "flatpak-app"
+needs = "gl-drm"
+reason = "Running a real Flatpak app, its portal permissions, and its secret store needs a booted session and a Flathub remote. Not in this image's test scope yet."
+
+[[stub]]
+id = "bootc-deployed-disk"
+needs = "gl-drm"
+reason = "bootc install and an ostree deployment need a real disk and a bootloader. The spare-disk boot builds a rootfs with podman export, which is not a bootc deployment."
+
+[[stub]]
+id = "live-rollback"
+needs = "gl-drm"
+reason = "A live rollback needs a deployed bootc system with two deployments."
+
+[[stub]]
+id = "ibus-input"
+needs = "gl-drm"
+reason = "IBus input needs a real keyboard and a GL/DRM host. The suite does not test input methods."
+
+[[stub]]
+id = "x11-clipboard-bridge"
+needs = "gl-drm"
+reason = "An X11 client reading the Wayland clipboard returned NO_SELECTION in a manual probe. Whether DEsk bridges X11 and Wayland selections is unresolved. Do not assert it either way yet."
+
+[[stub]]
+id = "screenshot-diff"
+needs = "gl-drm"
+reason = "A pixel diff between two frames needs a stable scene and a GL renderer. The clock and the rendered room make a pixman diff flaky. The PNG checks assert size and color variety instead."

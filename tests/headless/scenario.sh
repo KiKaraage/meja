@@ -122,6 +122,7 @@ mode_boot() {
     : > "$DESK_LOG"
     local rc=0
     desk --headless --size 1280x800 \
+        --dump /shots/boot-dump.png \
         --screenshot /shots/boot.png --delay 3000 --exit-after-screenshot \
         >"$DESK_LOG" 2>&1 || rc=$?
     if [ "$rc" -eq 0 ]; then
@@ -136,6 +137,11 @@ mode_boot() {
     expect_log boot-running "DEsk running on WAYLAND_DISPLAY=wayland-0"
     expect_log boot-capture "capturing screenshot to /shots/boot.png"
     check_png boot-screenshot /shots/boot.png 1280 800
+    # The chrome dump is DEsk's own cairo render of the scene, made before
+    # grim copies the output. It proves the scene is drawn, not only that the
+    # output buffer is readable.
+    expect_log boot-dump-log "dumped chrome to /shots/boot-dump.png"
+    check_png boot-dump /shots/boot-dump.png 1280 800
 }
 
 mode_interactive() {
@@ -146,9 +152,9 @@ mode_interactive() {
     start_desk
 
     if wait_log "DEsk running on WAYLAND_DISPLAY=wayland-0" 30; then
-        pass session-start "DEsk is running on $WLDISPLAY"
+        pass interactive-start "DEsk is running on $WLDISPLAY"
     else
-        fail session-start "DEsk did not report a running display"
+        fail interactive-start "DEsk did not report a running display"
     fi
 
     # The input probe opens the display. That connection is also what starts
@@ -213,6 +219,34 @@ mode_interactive() {
     fi
     kill "$copy_pid" "$primary_pid" 2>/dev/null || true
     wait "$copy_pid" "$primary_pid" 2>/dev/null || true
+
+    # The image path: DEsk keeps a PNG on the clipboard and offers it back.
+    # This is a different code path from words, and a different buffer limit,
+    # so it can break on its own.
+    python3 -c '
+import struct, zlib
+w, h = 64, 48
+def row(y):
+    return b"".join(bytes((((x * 7) % 256), ((y * 11) % 256), 128)) for x in range(w))
+raw = b"".join(b"\x00" + row(y) for y in range(h))
+def chunk(tag, data):
+    return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xffffffff)
+png = (b"\x89PNG\r\n\x1a\n"
+       + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+       + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
+open("/tmp/meja-probe.png", "wb").write(png)
+'
+    wl-copy --type image/png < /tmp/meja-probe.png 2>/dev/null &
+    local image_copy_pid=$!
+    sleep 1
+    if timeout 5 wl-paste --type image/png > /tmp/meja-got.png 2>/dev/null \
+        && cmp -s /tmp/meja-probe.png /tmp/meja-got.png; then
+        pass clipboard-image "image/png roundtrip through the clipboard"
+    else
+        fail clipboard-image "image/png roundtrip failed"
+    fi
+    kill "$image_copy_pid" 2>/dev/null || true
+    wait "$image_copy_pid" 2>/dev/null || true
 
     if WAYLAND_DISPLAY=$WLDISPLAY XDG_RUNTIME_DIR=$RUNTIME \
         grim /shots/interactive.png 2>/tmp/grim.err; then
@@ -283,6 +317,17 @@ mode_session() {
         fail session-autostart "autostart probe did not run"
     fi
     expect_log session-autostart-log "autostart: Meja autostart probe"
+
+    # The portal picks its backend by desktop name. desk-session must export
+    # DEsk, or xdg-desktop-portal reads the default config and the oo7 Secret
+    # preference is never seen. The autostart probe records the environment
+    # it inherited from the session.
+    if grep -qx 'XDG_CURRENT_DESKTOP=DEsk' /tmp/autostart-probe.out 2>/dev/null \
+        && grep -qx 'XDG_SESSION_TYPE=wayland' /tmp/autostart-probe.out 2>/dev/null; then
+        pass session-desktop "desk-session exports XDG_CURRENT_DESKTOP=DEsk and wayland"
+    else
+        fail session-desktop "session env: $(tr '\n' ' ' </tmp/autostart-probe.out 2>/dev/null)"
+    fi
 
     if WAYLAND_DISPLAY=$WLDISPLAY XDG_RUNTIME_DIR=$RUNTIME \
         grim /shots/session.png 2>/tmp/grim.err; then

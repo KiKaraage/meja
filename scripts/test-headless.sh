@@ -164,31 +164,40 @@ if ! podman image exists "$IMAGE" >/dev/null 2>&1; then
     exit 2
 fi
 
-# Build the tiny X11 input probe. It is a test binary, not a package and not
-# part of the runtime image. The host build is preferred because it needs no
-# container; the meja-build container is the fallback.
-build_xwayland_client() {
-    local src="$ROOT/tests/headless/xwayland-input.c"
-    local out="$BIN/xwayland-input"
+# Build one tiny X11 test probe. Probes are test binaries, not packages and
+# not part of the runtime image. The host build is preferred because it needs
+# no container; the meja-build container is the fallback.
+build_probe() {
+    local name=$1 pkgs=$2 libs=$3
+    local src="$ROOT/tests/headless/$name.c"
+    local out="$BIN/$name"
     if [ -x "$out" ] && [ "$src" -ot "$out" ]; then
-        echo "using existing $out"
+        echo "$name: using existing binary"
         return 0
     fi
-    if need gcc && pkg-config --exists x11 xtst 2>/dev/null; then
-        gcc -O2 -o "$out" "$src" $(pkg-config --cflags --libs x11 xtst) \
+    if need gcc && pkg-config --exists $pkgs 2>/dev/null; then
+        gcc -O2 -o "$out" "$src" $(pkg-config --cflags --libs $pkgs) \
             && chmod +x "$out"
-        [ -x "$out" ] && echo "built $out" && return 0
+        [ -x "$out" ] && echo "$name: built from source" && return 0
         return 1
     fi
     if podman container exists meja-build >/dev/null 2>&1 \
         && podman exec meja-build test -x /usr/bin/gcc >/dev/null 2>&1; then
-        podman exec meja-build gcc -O2 -o /work/meja/tests/headless/bin/xwayland-input \
-            /work/meja/tests/headless/xwayland-input.c -lX11 -lXtst \
-            && echo "built $out with meja-build" && return 0
+        podman exec meja-build gcc -O2 -o "/work/meja/tests/headless/bin/$name" \
+            "/work/meja/tests/headless/$name.c" $libs \
+            && echo "$name: built with meja-build" && return 0
         return 1
     fi
-    echo "cannot build the X11 input probe: install gcc with X11/Xtst devel, or start the meja-build container" >&2
+    echo "cannot build $name: install gcc with the X11 devel files, or start the meja-build container" >&2
     return 1
+}
+
+# Build both X11 probes: the input client and the clipboard probe.
+build_x11_probes() {
+    local failed=0
+    build_probe xwayland-input "x11 xtst" "-lX11 -lXtst" || failed=1
+    build_probe x11clip "x11" "-lX11" || failed=1
+    [ "$failed" -eq 0 ] || return 1
 }
 
 check_manifest() {
@@ -354,16 +363,20 @@ printf 'image: %s\n' "$IMAGE"
 printf 'logs:  %s\n' "$LOGDIR"
 printf '\n'
 
-if selected build-xwayland-client || selected host; then
+if selected build-x11-probes || selected host; then
     if [ "$NO_BUILD" -eq 0 ]; then
-        run_host build-xwayland-client build_xwayland_client
+        run_host build-x11-probes build_x11_probes
     else
-        if [ -x "$BIN/xwayland-input" ]; then
-            pass_host "build-xwayland-client: using the existing test binary"
+        if [ -x "$BIN/xwayland-input" ] && [ -x "$BIN/x11clip" ]; then
+            pass_host "build-x11-probes: using the existing test binaries"
         else
-            fail_host "build-xwayland-client: no test binary and --no-build was given"
+            fail_host "build-x11-probes: a test binary is missing and --no-build was given"
         fi
     fi
+elif [ "$NO_BUILD" -eq 0 ]; then
+    # A scenario selection still needs the probes. Build them without a
+    # check line; only the host selection reports the build as a check.
+    build_x11_probes >/dev/null 2>&1 || true
 fi
 
 if selected manifest-contract || selected host; then

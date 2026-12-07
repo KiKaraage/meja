@@ -25,10 +25,10 @@ Use `meja-spare-disk-boot` for a real boot, console login, PAM session order, gr
 - The suite has three groups: 8 host checks, 34 image facts, and 6 scenarios.
 - It expects 250 contract packages, 0 unavailable, and a 444-row parity matrix.
 - A full pass prints `Host checks: 8 passed`, `Image facts: 34 passed`, `Scenarios: 6 passed`, and `OVERALL: PASS`.
-- A full run contains 49 scenario checks: boot 10, interactive 9, idle 3, session 5, pam 17, portal 5 (plus 1 recorded skip).
+- A full run contains 50 scenario checks: boot 10, interactive 10, idle 3, session 5, pam 17, portal 5 (plus 1 recorded skip).
 - It exits 0 only when every check passed and `--check-run` matched the suite map. A missing image or a missing required tool exits 2.
 - It uses tmux for long runs and keeps logs under `build/logs/`.
-- It does not modify the runtime image. It builds only the X11 input probe under `tests/headless/bin/`.
+- It does not modify the runtime image. It builds only the two X11 probes under `tests/headless/bin/`.
 
 ## The suite map
 
@@ -67,14 +67,14 @@ Status values: `active` runs every pass, `optional` runs when the environment ca
    ./scripts/test-headless.sh
    ```
 
-   Use `--image NAME` for another image. Use `--no-build` when the X11 probe is already built. Use `--no-optional` to skip the `pam` and `portal` scenarios. Use `--only NAME` to run one scenario while iterating.
+   Use `--image NAME` for another image. Use `--no-build` when the X11 probes are already built. Use `--no-optional` to skip the `pam` and `portal` scenarios. Use `--only NAME` to run one scenario while iterating.
 3. Read the summary. A pass looks like:
 
    ```text
    Host checks: 8 passed, 0 failed, 0 skipped
    Image facts: 34 passed, 0 failed, 0 skipped
    Scenarios:   6 passed, 0 failed, 0 skipped
-   suite map run: 92 checks matched the map, 1 skipped
+   suite map run: 93 checks matched the map, 1 skipped
    OVERALL: PASS
    ```
 
@@ -110,7 +110,7 @@ It does not log in and does not call the portal.
 ### Scenarios
 
 - `boot`: DEsk exits 0 after the built-in screenshot. The log has the version, pixman, first-frame, first-start, running, capture, and dump lines. The grim screenshot and the cairo dump are valid 1280x800 PNGs with many colors.
-- `interactive`: DEsk starts Xwayland, the X11 probe receives an XTest key, the `XWAYLAND-OK` window appears, the desk is up, the regular, primary, and image clipboards round-trip, and `grim` produces a valid PNG.
+- `interactive`: DEsk starts Xwayland, the X11 probe receives an XTest key, the `XWAYLAND-OK` window appears, the desk is up, the regular, primary, and image clipboards round-trip, the X11 clipboard bridge works in both directions (`x11-clipboard-bridge`), and `grim` produces a valid PNG.
 - `idle`: `DESK_IDLE_TEST_S=3` locks the desk. The log has `lock: locked` and the idle dark line with `the door locked first`, and DEsk keeps running.
 - `session`: `desk-session` starts DEsk, the autostart probe runs, the log has the autostart entry, the session exports `XDG_CURRENT_DESKTOP=DEsk` and `XDG_SESSION_TYPE=wayland`, and the screenshot is valid.
 - `pam` (optional): a throwaway user authenticates through the `desk`, `login`, `greetd`, `system-auth`, and `su` PAM stacks with the right password and is rejected with a wrong one. oo7 owns `org.freedesktop.secrets` on a private bus, stores and reads a secret, migrates the legacy `login.keyring`, and rejects a wrong keyring password.
@@ -136,7 +136,7 @@ The harness runs each scenario in a tmux session named `meja-headless-<pid>-<mod
 - `suite-map` failure: the map, the doc, or the harness drifted. Run `python3 scripts/headless-suite-map.py --check` and fix the named id.
 - Boot fails before `DEsk running`: check the pixman and backend lines in the DEsk log. A missing pixman line means the headless backend or renderer is not active.
 - `Xwayland did not become ready` or the input probe fails: check the interactive DEsk log for the X11 and Xwayland lines. The X11 probe opens the display and triggers Xwayland.
-- Clipboard fails: check the interactive log for the clipboard owner and the `wl-paste` result. A data-device regression, a missing `wl-clipboard` install, or an image clipboard size limit is likely.
+- Clipboard fails: check the interactive log for the clipboard owner and the `wl-paste` result. A data-device regression, a missing `wl-clipboard` install, or an image clipboard size limit is likely. If only `x11-clipboard-bridge` fails, check that the `hold` probe kept Xwayland up and that the write probe reached `FOCUS ok` before it took the selection.
 - `grim failed` or a missing PNG: check `WAYLAND_DISPLAY`, `XDG_RUNTIME_DIR`, and the screenshot path. The scenario sets both.
 - `desk-session did not report a running display`: check whether the autostart config was copied to a writable directory. The wrapper may write GTK settings there.
 - `session-desktop` fails: `desk-session` stopped exporting `XDG_CURRENT_DESKTOP=DEsk` or the session type. The portal drop-in is keyed on the desktop name, so a regression here also breaks Secret.

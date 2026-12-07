@@ -115,6 +115,7 @@ stop_desk() {
     fi
     DESK_PID=
     pkill -TERM -f '/testbin/xwayland-input' 2>/dev/null || true
+    pkill -TERM -f '/testbin/x11clip' 2>/dev/null || true
 }
 
 mode_boot() {
@@ -247,6 +248,86 @@ open("/tmp/meja-probe.png", "wb").write(png)
     fi
     kill "$image_copy_pid" 2>/dev/null || true
     wait "$image_copy_pid" 2>/dev/null || true
+
+    # The X11 bridge: Xwayland's XWM links the X11 CLIPBOARD selection to
+    # DEsk's Wayland seat selection. Test both directions. The probe creates
+    # its own requestor window. start_desk sets DISPLAY and WAYLAND_DISPLAY
+    # after DEsk starts, so the probe never sees them before DEsk names its
+    # socket.
+    local x11_known=MEJA-X11-BRIDGE
+    local x11_back=MEJA-X11-BACK
+    local x11_detail=""
+    local x11_ok=1
+    local x11_owner x11_utf8 x11_string
+
+    # Keep one X11 client connected. Xwayland exits when the last X11 client
+    # goes, and a fresh XWM would race the short owner and read probes.
+    rm -f /tmp/x11clip-hold.log
+    timeout 60 /testbin/x11clip hold >/tmp/x11clip-hold.log 2>&1 &
+    local x11_hold_pid=$!
+    local k
+    for k in $(seq 1 50); do
+        grep -Fq 'HOLDING' /tmp/x11clip-hold.log 2>/dev/null && break
+        sleep 0.2
+    done
+
+    wl-copy "$x11_known" 2>/dev/null &
+    local x11_copy_pid=$!
+    sleep 1
+    x11_owner=$(timeout 10 /testbin/x11clip owner 2>&1 || true)
+    x11_utf8=$(timeout 10 /testbin/x11clip read UTF8_STRING 2>&1 || true)
+    x11_string=$(timeout 10 /testbin/x11clip read STRING 2>&1 || true)
+    if printf '%s' "$x11_owner" | grep -Fq 'NO_SELECTION'; then
+        x11_ok=0
+        x11_detail+="X11 owner: $(printf '%s' "$x11_owner" | tr '\n' ' '); "
+    elif ! printf '%s' "$x11_owner" | grep -Fq 'TARGETS:'; then
+        x11_ok=0
+        x11_detail+="X11 owner has no TARGETS: $(printf '%s' "$x11_owner" | tr '\n' ' '); "
+    fi
+    if ! printf '%s' "$x11_utf8" | grep -Fq "bytes=$x11_known"; then
+        x11_ok=0
+        x11_detail+="UTF8_STRING: $(printf '%s' "$x11_utf8" | tr '\n' ' '); "
+    fi
+    if ! printf '%s' "$x11_string" | grep -Fq "bytes=$x11_known"; then
+        x11_ok=0
+        x11_detail+="STRING: $(printf '%s' "$x11_string" | tr '\n' ' '); "
+    fi
+    kill "$x11_copy_pid" 2>/dev/null || true
+    wait "$x11_copy_pid" 2>/dev/null || true
+
+    rm -f /tmp/x11-ready /tmp/x11clip-write.log
+    timeout 20 /testbin/x11clip write "$x11_back" /tmp/x11-ready \
+        >/tmp/x11clip-write.log 2>&1 &
+    local x11_write_pid=$!
+    for k in $(seq 1 50); do
+        [ -s /tmp/x11-ready ] && break
+        sleep 0.2
+    done
+    if [ ! -s /tmp/x11-ready ]; then
+        x11_ok=0
+        x11_detail+="X11 write did not take CLIPBOARD: $(tr '\n' ' ' </tmp/x11clip-write.log 2>/dev/null); "
+    else
+        local x11_back_got=""
+        for k in $(seq 1 20); do
+            x11_back_got=$(timeout 5 wl-paste 2>/dev/null || true)
+            [ "$x11_back_got" = "$x11_back" ] && break
+            sleep 0.25
+        done
+        if [ "$x11_back_got" != "$x11_back" ]; then
+            x11_ok=0
+            x11_detail+="wl-paste got '$x11_back_got', expected '$x11_back'; "
+        fi
+    fi
+    kill "$x11_write_pid" "$x11_hold_pid" 2>/dev/null || true
+    wait "$x11_write_pid" "$x11_hold_pid" 2>/dev/null || true
+    pkill -TERM -f '/testbin/x11clip' 2>/dev/null || true
+
+    if [ "$x11_ok" -eq 1 ]; then
+        pass x11-clipboard-bridge \
+            "$(printf '%s' "$x11_owner" | head -1); X11 read UTF8_STRING and STRING as '$x11_known'; wl-paste read '$x11_back'"
+    else
+        fail x11-clipboard-bridge "$x11_detail"
+    fi
 
     if WAYLAND_DISPLAY=$WLDISPLAY XDG_RUNTIME_DIR=$RUNTIME \
         grim /shots/interactive.png 2>/tmp/grim.err; then

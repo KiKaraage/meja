@@ -23,7 +23,7 @@ The authoritative list is `docs/headless-suite-map.md`. Its stubs are the parts 
 - PAM authentication and rejection: a throwaway user authenticates through the `desk`, `login`, `greetd`, `system-auth`, and `su` stacks with the right password, and each stack rejects a wrong one.
 - The Secret Service: oo7 owns `org.freedesktop.secrets`, stores, searches, and reads a secret, migrates a legacy gnome-keyring `login.keyring`, and rejects a wrong keyring password with `Incorrect secret`.
 - Portal backend selection: the `/etc/xdg` drop-in selects oo7-portal for Secret, and the running portal exports `org.freedesktop.portal.Secret` with the oo7 backend owning its name.
-- DEsk boots under pixman, reaches the running and up states, starts Xwayland, accepts X11 XTest input, keeps regular, primary, and image clipboards, locks on idle, and starts through `desk-session` with autostart and `XDG_CURRENT_DESKTOP=DEsk`.
+- DEsk boots under pixman, reaches the running and up states, starts Xwayland, accepts X11 XTest input, keeps regular, primary, and image clipboards, bridges the X11 `CLIPBOARD` selection in both directions, locks on idle, and starts through `desk-session` with autostart and `XDG_CURRENT_DESKTOP=DEsk`.
 - Screenshots are valid, non-blank PNGs through both `grim` and DEsk's own cairo dump.
 
 ## What it does not prove
@@ -36,7 +36,7 @@ The authoritative list is `docs/headless-suite-map.md`. Its stubs are the parts 
 - The PAM session order and a login-time keyring unlock. The pam scenario calls PAM directly, so it does not exercise the session hook, the oo7 helper ordering, or the daemon start order. A real boot is needed. `docs/buildlog.md` section 32 records the real-boot result and the helper ordering fix.
 - A password change that re-encrypts the keyring. `passwd` and the pam_oo7 password stack need a real login and a real keyring. `docs/buildlog.md` section 32 records the real-boot result.
 - A portal Secret read with a sandboxed application id, a real Flatpak app, its permissions, or its secret store.
-- A bootc-deployed disk, a live rollback, IBus input, an X11-to-Wayland clipboard bridge, or a pixel diff between frames.
+- A bootc-deployed disk, a live rollback, IBus input, or a pixel diff between frames.
 
 ## Escalation table
 

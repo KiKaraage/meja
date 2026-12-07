@@ -4,6 +4,8 @@ This file is the coverage map for the Meja headless suite. It records every chec
 
 The map is the contract between the tests and the docs. If a check is not in this file, it is not part of the suite. If an area is not a check, it is a stub with a reason, not a silent gap.
 
+The map has 93 checks (70 active, 22 optional), 15 stubs, and 0 warnings.
+
 ## Status values
 
 | Status | Meaning |
@@ -20,7 +22,7 @@ These run on the host, before any container scenario. They prove the manifest, t
 
 | Check | Status | Proves | Approximates | Notes |
 | --- | --- | --- | --- | --- |
-| `build-xwayland-client` | active | `tests/headless/bin/xwayland-input` builds from source with the host X11 and Xtst headers, or reuses a fresh binary | nothing; the probe is a test artifact | Falls back to the `meja-build` container, then fails with the install hint. |
+| `build-x11-probes` | active | `tests/headless/bin/xwayland-input` and `tests/headless/bin/x11clip` build from source with the host X11 headers, or fresh binaries are reused | nothing; the probes are test artifacts | Falls back to the `meja-build` container, then fails with the install hint. |
 | `manifest-contract` | active | `packages/base.toml` plus `packages/meja.toml` resolve to 250 contract packages, 0 documented unavailable | nothing; this is the manifest as written | Off-image check. |
 | `install-contract` | active | the install list resolves to the same 250 packages and 0 unavailable | nothing | Off-image check. |
 | `parity-matrix` | active | `docs/matrices/utah-parity.tsv` matches `scripts/utah-parity.py` (444 rows, 382 runtime, 241 present, 141 gaps, 1 P1) | the documented Utah non-GNOME contract, not a live Utah image | `scripts/test-utah-parity.sh`, fast and offline. |
@@ -93,6 +95,7 @@ Each scenario runs in its own container with `--network=none`, a temporary runti
 | `clipboard-regular` | active | `wl-copy` and `wl-paste` round-trip a value | the Wayland clipboard |
 | `clipboard-primary` | active | the primary selection round-trips | middle-click paste data |
 | `clipboard-image` | active | an `image/png` round-trips byte for byte | the image clipboard and its size limit |
+| `x11-clipboard-bridge` | active | an X11 client reads a `wl-copy` value as `UTF8_STRING` and `STRING`, and `wl-paste` reads a value owned by an X11 client | the Xwayland XWM bridge under pixman, not a real seat |
 | `interactive-screenshot` | active | `grim` produces a valid PNG | the visible scene |
 
 ### `idle`
@@ -166,7 +169,6 @@ These are coverage gaps, not silent passes. Each names the blocker and the workf
 | `bootc-deployed-disk` | gl-drm | `bootc install` and an ostree deployment need a real disk and a bootloader. The spare-disk boot builds a rootfs with `podman export`, which is not a bootc deployment. |
 | `live-rollback` | gl-drm | A live rollback needs a deployed bootc system with two deployments. |
 | `ibus-input` | gl-drm | IBus input needs a real keyboard and a GL/DRM host. The suite does not test input methods. |
-| `x11-clipboard-bridge` | infra | A temporary probe measured the bridge working under pixman in both directions: an X11 client read a `wl-copy` value as `UTF8_STRING` and `STRING`, and `wl-paste` read a value owned by an X11 client. The suite has no permanent check. Adding one needs an X11 probe that creates a requestor window, waits for `Xwayland is up`, and starts DEsk without `WAYLAND_DISPLAY` or `DISPLAY` in its environment. No GL/DRM host is needed. |
 | `screenshot-diff` | gl-drm | A pixel diff between two frames needs a stable scene and a GL renderer. The clock and the rendered room make a pixman diff flaky. The PNG checks assert size and color variety instead. |
 
 ## How to run

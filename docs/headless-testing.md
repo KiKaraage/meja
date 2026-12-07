@@ -20,11 +20,11 @@ Useful options:
 | `--map` | Print the suite-map consistency check, the check list, and the stub list. |
 | `--only NAME` | Run the host checks and the named scenario only. Repeat for more. |
 | `--no-optional` | Skip the optional `pam` and `portal` scenarios. |
-| `--no-build` | Do not rebuild the X11 input probe. |
+| `--no-build` | Do not rebuild the X11 probes. |
 
-The test builds a small X11 input probe on the host. It needs `podman`, `bash`, `python3`, and `gcc` with the X11 and Xtst development files. If the host lacks those headers, start the `meja-build` container and run the test there. The harness falls back to that container when the host headers are missing.
+The test builds two small X11 probes on the host: the input client and the clipboard probe. It needs `podman`, `bash`, `python3`, and `gcc` with the X11 development files (and Xtst for the input client). If the host lacks those headers, start the `meja-build` container and run the test there. The harness falls back to that container when the host headers are missing.
 
-The test does not change the runtime image. It does not install packages into `meja:test`. The only build artifact is the X11 probe under `tests/headless/bin/`.
+The test does not change the runtime image. It does not install packages into `meja:test`. The only build artifacts are the X11 probes under `tests/headless/bin/`.
 
 ## The three groups
 
@@ -34,7 +34,7 @@ The suite has three groups. Each check prints PASS, FAIL, or SKIP, and a SKIP al
 
 These run on the host before any container scenario:
 
-- `build-xwayland-client`: build or reuse `tests/headless/bin/xwayland-input`.
+- `build-x11-probes`: build or reuse `tests/headless/bin/xwayland-input` and `tests/headless/bin/x11clip`.
 - `manifest-contract`: the manifest resolves to 250 contract packages and 0 unavailable.
 - `install-contract`: the install list resolves to the same 250 packages and 0 unavailable.
 - `parity-matrix`: `docs/matrices/utah-parity.tsv` matches `scripts/utah-parity.py` (444 rows, 382 runtime, 241 present, 141 gaps, 1 P1).
@@ -92,6 +92,7 @@ It checks:
 - `wl-copy` and `wl-paste` round-trip a regular clipboard value.
 - `wl-copy --primary` and `wl-paste --primary` round-trip a primary selection value.
 - A 64x48 `image/png` round-trips byte for byte through the clipboard. This tests the image clipboard and its size limit, a different path from words.
+- The X11 clipboard bridge works in both directions under pixman. An X11 client reads a `wl-copy` value as `UTF8_STRING` and `STRING`, and `wl-paste` reads a value owned by an X11 client. The check is `x11-clipboard-bridge`. The probe is `tests/headless/x11clip.c`; it creates a requestor window, waits for DEsk to focus its write window, and never sees `DISPLAY` or `WAYLAND_DISPLAY` before DEsk starts.
 - `grim` produces a valid 1280x800 PNG with many colors.
 
 The input probe is a small C program. It focuses the X11 window, clicks it, and sends a key with XTest. The click is needed because DEsk manages X11 windows and may not focus a new window immediately.
@@ -175,7 +176,6 @@ The stubs are the coverage the suite does not claim. They are:
 - A password change that re-encrypts the keyring: needs a real login. Covered on a real boot in `docs/buildlog.md` section 32.
 - A portal Secret read with a sandboxed application id, and a real Flatpak app: need a real session and a Flathub remote.
 - A bootc-deployed disk, a live rollback, and IBus input: need a real deployment or a real seat.
-- An X11-to-Wayland clipboard bridge: measured working under pixman in both directions (see Known limits); the suite has no permanent check, so it asserts nothing.
 - A pixel diff between frames: needs a stable scene and a GL renderer.
 
 ## Known limits
@@ -187,7 +187,7 @@ The headless pixman backend is a CPU renderer. It has these limits:
 - No real seat. The test runs without a real seat, keyboard, or mouse. The input test is an X11 XTest key probe through Xwayland. It does not test the compositor seat's keyboard path, the Super+L binding, or unlock by physical input.
 - No full login services. The test does not start greetd or logind. It starts the compositor directly or through `desk-session` with a temporary runtime directory. The image facts prove the greetd wiring; a graphical login needs a real boot.
 - The PAM scenario calls PAM directly. It proves the stacks accept and reject, not the session order, the login-time unlock, or the lock UI.
-- No permanent X11 clipboard check. A temporary X11 probe measured the bridge working under pixman in both directions: an X11 client read a `wl-copy` value as `UTF8_STRING` and `STRING`, and `wl-paste` read a value owned by an X11 client. The X11 `CLIPBOARD` owner was the Xwayland XWM window, and it cleared when the Wayland client dropped the selection. The probe must create a requestor window and must not export `WAYLAND_DISPLAY` or `DISPLAY` before DEsk starts, because DEsk then uses a `desk-N` socket and a `wl-copy` against `wayland-0` does nothing. The suite does not assert this behavior yet.
+- The X11 clipboard bridge check runs under pixman, not on a real seat. The X11 `CLIPBOARD` owner is the Xwayland XWM window, and it clears when the Wayland client drops the selection. The probe must create a requestor window and must not export `WAYLAND_DISPLAY` or `DISPLAY` before DEsk starts, because DEsk then uses a `desk-N` socket and a `wl-copy` against `wayland-0` does nothing. The check runs after `start_desk` sets the names. It also keeps one X11 client connected so Xwayland does not restart between the short probes, and its write probe waits for DEsk to focus its window because Xwayland refuses an X11 to Wayland transfer without a focused X11 surface. The check proves the bridge path, not a paste between two real applications.
 
 These limits are intentional. They keep the test repeatable on a machine without a GPU or a physical seat. A GL/DRM host or a real boot is still needed for the other stubs above.
 
@@ -204,13 +204,13 @@ Result:
     Host checks: 8 passed, 0 failed, 0 skipped
     Image facts: 34 passed, 0 failed, 0 skipped
     Scenarios:   6 passed, 0 failed, 0 skipped
-    suite map run: 92 checks matched the map, 1 skipped
+    suite map run: 93 checks matched the map, 1 skipped
     OVERALL: PASS
 
-The run contains 49 scenario checks:
+The run contains 50 scenario checks:
 
 - `boot`: 10 checks. The process exits 0. The log has the DEsk version, pixman renderer, first-frame, first-start, running, screenshot-capture, and chrome-dump lines. The grim screenshot and the cairo dump are both 1280x800 PNGs with thousands of colors.
-- `interactive`: 9 checks. The log has Xwayland up, the `XWAYLAND-OK` window line, and `the desk is up`. The X11 probe received the XTest key. The regular, primary, and image clipboard roundtrips passed. The `grim` PNG is 1280x800 with about 18500 colors.
+- `interactive`: 10 checks. The log has Xwayland up, the `XWAYLAND-OK` window line, and `the desk is up`. The X11 probe received the XTest key. The regular, primary, and image clipboard roundtrips passed. The X11 clipboard owner was `0x200001`, the Xwayland XWM window. The X11 client read the Wayland value as `UTF8_STRING` and `STRING`, and `wl-paste` read the X11 value. The `grim` PNG is 1280x800 with about 18500 colors.
 - `idle`: 3 checks. The log has `lock: locked` and the idle dark line with `the door locked first`. DEsk was still running.
 - `session`: 5 checks. `desk-session` started DEsk, the autostart probe ran with `XDG_CURRENT_DESKTOP=DEsk` and `XDG_SESSION_TYPE=wayland`, the log has the autostart entry, and the screenshot is a valid 1280x800 PNG.
 - `pam`: 17 checks. The `desk`, `login`, `greetd`, `system-auth`, and `su` stacks accepted the right password and rejected a wrong one. oo7 owned `org.freedesktop.secrets`, stored and read a secret, migrated the legacy `login.keyring`, and rejected a wrong keyring password with `Incorrect secret`.
@@ -218,15 +218,15 @@ The run contains 49 scenario checks:
 
 The host checks reported:
 
-- `build-xwayland-client`: used the existing probe.
+- `build-x11-probes`: used the existing `xwayland-input` and `x11clip` binaries.
 - `manifest-contract`: 250 contract packages, 0 unavailable.
 - `install-contract`: 250 contract packages, 0 unavailable.
 - `parity-matrix`: 444 rows, 382 runtime, 141 gaps.
 - `image-verifier`: 250 contract packages and the DEsk session files.
 - `image-version`: `DEsk v0.2.2 (BETA)`.
 - `image-facts`: 34 passed, 0 failed, 0 skipped.
-- `suite-map`: 92 checks (69 active, 22 optional), 16 stubs, 0 warnings.
+- `suite-map`: 93 checks (70 active, 22 optional), 15 stubs, 0 warnings.
 
-The per-scenario logs and the full DEsk logs are under `build/logs/`. The harness builds the X11 probe from source when it is missing or older than `tests/headless/xwayland-input.c`.
+The per-scenario logs and the full DEsk logs are under `build/logs/`. The harness builds each X11 probe from source when it is missing or older than its `.c` file.
 
 Not tested in this report: ScreenCast, a Screenshot portal request, a locked-screen screenshot, unlocking the lock screen, real-seat input, Super+L, a graphical greetd login, first-user setup, a login-time keyring unlock, password-change re-encryption, a portal app-id secret read, a Flatpak app, a bootc-deployed disk, a live rollback, and IBus. Those are the stubs in `docs/headless-suite-map.md`.

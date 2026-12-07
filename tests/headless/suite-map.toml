@@ -16,7 +16,7 @@
 #   gl-drm    needs a GL/DRM host, a real seat, or a real boot
 
 [[check]]
-id = "build-xwayland-client"
+id = "build-x11-probes"
 group = "host"
 status = "active"
 
@@ -319,6 +319,11 @@ group = "interactive"
 status = "active"
 
 [[check]]
+id = "x11-clipboard-bridge"
+group = "interactive"
+status = "active"
+
+[[check]]
 id = "interactive-screenshot"
 group = "interactive"
 status = "active"
@@ -552,11 +557,6 @@ reason = "A live rollback needs a deployed bootc system with two deployments."
 id = "ibus-input"
 needs = "gl-drm"
 reason = "IBus input needs a real keyboard and a GL/DRM host. The suite does not test input methods."
-
-[[stub]]
-id = "x11-clipboard-bridge"
-needs = "infra"
-reason = "A temporary probe measured the bridge working under pixman in both directions: an X11 client read a wl-copy value as UTF8_STRING and STRING, and wl-paste read a value owned by an X11 client. The suite has no permanent check. Adding one needs an X11 probe that creates a requestor window, waits for Xwayland is up, and starts DEsk without WAYLAND_DISPLAY or DISPLAY in its environment. No GL/DRM host is needed."
 
 [[stub]]
 id = "screenshot-diff"
